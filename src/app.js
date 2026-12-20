@@ -268,8 +268,8 @@ function views() {
   if (r === 'kitch') return [['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']];
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['call', 'أوردر تليفون']);
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['web', 'أوردرات الموقع'], ['holds', 'الهولد'], ['track', 'متابعة الأوردرات']);
-  if (r === 'cash') v.push(['branch', 'أوردرات الفرع'], ['pos', 'فاتورة جديدة']);
-  if (r === 'sup' || r === 'admin') v.push(['live', 'كل الأوردرات'], ['pos', 'فاتورة جديدة']);
+  if (r === 'cash') v.push(['branch', 'أوردرات الفرع'], ['pos', 'فاتورة جديدة'], ['tables', 'الترابيزات']);
+  if (r === 'sup' || r === 'admin') v.push(['live', 'كل الأوردرات'], ['pos', 'فاتورة جديدة'], ['tables', 'الترابيزات']);
   if (r === 'cash') v.push(['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']);
   if (r === 'sup' || r === 'admin') v.push(['kitchen', 'شاشة المطبخ']);
   v.push(['history', 'سجل الأوردرات']);
@@ -324,6 +324,7 @@ function render() {
     branch: S.orders.filter(o => o.branch === ME.branch && o.status === 'new').length,
     live: S.orders.filter(o => o.status === 'new').length,
     kitchen: S.orders.filter(o => o.branch === (ME.branch || KB) && o.status === 'new').length,
+    tables: S.orders.filter(o => o.branch === (ME.branch || KB) && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).length,
   };
   const keepScroll = window.scrollY;
   app.innerHTML = `<div class="top"><div class="brand"><i></i>شرمب زون</div>
@@ -332,7 +333,7 @@ function render() {
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; render(); scrollTo(0, 0); });
   $('#out').onclick = logout;
   const m = $('#main');
-  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen })[VIEW](m);
+  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen, tables: vTables })[VIEW](m);
   window.scrollTo(0, keepScroll);
 }
 
@@ -662,7 +663,7 @@ function orderCard(o, actions) {
     ${stepper(o)}
     <div class="sm"><b>${TYPES[o.type]}</b>${o.type === 'dine' ? ' · ترابيزة ' + esc(o.table) : ''} · فرع ${esc(br(o.branch).n)} · ${fmtT(o.at)} <span class="mut">(من ${mins} د)</span> ${o.src === 'call' ? '<span class="pill">كول سنتر</span>' : o.src === 'web' ? '<span class="pill" style="color:var(--blue)">الموقع</span>' : ''}</div>
     ${o.cust ? `<div class="sm">${esc(o.cust.n)} · <a href="tel:${esc(o.cust.phone)}" style="color:var(--gold)">${esc(o.cust.phone)}</a>${o.addr ? '<br>' + esc((area(o.area) || {}).n || '') + ' · ' + esc(o.addr) : ''}</div>` : ''}
-    <ul>${o.lines.map(l => `<li>${l.q} × ${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.note ? ' <span style="color:var(--gold)">· ' + esc(l.note) + '</span>' : ''}</li>`).join('')}</ul>
+    <ul>${o.lines.map(l => `<li>${l.q} × ${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.note ? ' <span style="color:var(--gold)">· ' + esc(l.note) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}</li>`).join('')}</ul>
     ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
     <div class="row sm" style="justify-content:space-between"><span>الإجمالي <b class="num">${money(c.total)}</b></span><span class="mut">${o.src === 'web' ? 'من الموقع' : ''}</span></div>
     ${payBadge(o)}
@@ -670,9 +671,61 @@ function orderCard(o, actions) {
     <div class="row w acts"></div>`;
   const a = $('.acts', el);
   actions.forEach(([t, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn sm ' + cls; b.textContent = t; b.onclick = fn; a.appendChild(b); });
+  if (canAdd(o)) { const ab = document.createElement('button'); ab.className = 'btn sm'; ab.textContent = '+ زوّد أصناف'; ab.onclick = () => addItemsDialog(o); a.appendChild(ab); }
   const pb = document.createElement('button'); pb.className = 'btn sm'; pb.textContent = 'طباعة'; pb.onclick = () => printReceipt(o); a.appendChild(pb);
   const db = document.createElement('button'); db.className = 'btn sm'; db.textContent = 'التفاصيل'; db.onclick = () => detail(o); a.appendChild(db);
   return el;
+}
+/* ---------- adding items to an order that is already placed (customer wants more) ---------- */
+const ADD_OK = ['web', 'hold', 'new', 'prep', 'ready'];
+function canAdd(o) { return ME && ME.role !== 'kitch' && ADD_OK.includes(o.status) && !(o.type === 'delivery' && o.status === 'ready' && o.driverId) && (ME.role !== 'cash' || o.branch === ME.branch); }
+function addLinesTo(o, lines) {
+  const round = (o.adds || 0) + 1; o.adds = round;
+  lines.forEach(({ key, ...l }) => o.lines.push({ ...l, add: round }));
+  log(o, 'إضافة: ' + lines.map(l => l.q + ' × ' + l.n + (l.l ? ' (' + l.l + ')' : '')).join('، '));
+  if (o.status === 'ready') { o.status = 'prep'; (o.times = o.times || {}).prep = now(); log(o, 'رجع المطبخ عشان الإضافة'); }
+  if (o.status === 'hold' && o.hold) o.hold.need = Math.ceil(calc(o).total * S.settings.depositPct / 100);
+  audit('إضافة أصناف', o, lines.map(l => l.q + ' × ' + l.n).join('، '));
+  save('order');
+}
+function addItemsDialog(o) {
+  if (!canAdd(o)) return toast('الأوردر ده مينفعش يتزود عليه دلوقتي.');
+  const d = { lines: [], branch: o.branch, type: o.type };
+  modal(`<h2>زوّد أصناف على #${o.no || '…'}${o.type === 'dine' ? ' · ترابيزة ' + esc(o.table) : ''} <button class="btn sm" data-x>✕</button></h2>
+    <p class="sm mut">الأصناف الجديدة هتتضاف على نفس الحساب${['new', 'prep', 'ready'].includes(o.status) ? '، وهتظهر في المطبخ مكتوب عليها "إضافة"' : ''}.</p>
+    <div id="amw"></div><h3 style="margin:12px 0 6px">الإضافة</h3><div class="cart" id="acl"></div><div id="att" class="sm"></div>
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="aok">ضيف على الأوردر</button></div>`, mk => {
+    mk.querySelector('.modal').classList.add('wide');
+    const upd = () => { $('#acl', mk).innerHTML = cartLines(d, upd); const t = d.lines.reduce((a, l) => a + l.p * l.q, 0); $('#att', mk).innerHTML = d.lines.length ? 'الإضافة: <b class="num">' + money(t) + '</b> · الحساب الجديد للأوردر بعد الضرايب: <b class="num">' + money(calc({ ...o, lines: o.lines.concat(d.lines) }).total) + '</b>' : ''; };
+    menuWidget($('#amw', mk), d, upd); upd();
+    $('#aok', mk).onclick = () => {
+      if (!d.lines.length) return toast('اختار الأصناف الأول.');
+      const offL = d.lines.filter(l => isOff(o.branch, l.id)); if (offL.length) return toast('أصناف واقفة في الفرع: ' + offL.map(l => l.n).join('، '));
+      if (!canAdd(o)) { close(); return toast('حالة الأوردر اتغيرت ومينفعش يتزود عليه.'); }
+      addLinesTo(o, d.lines); close(); toast('اتضافت الأصناف على #' + (o.no || '…')); render();
+    };
+  });
+}
+
+/* ---------- dining room: one open bill per table ---------- */
+const openTable = (branch, table) => S.orders.find(o => o.branch === branch && o.type === 'dine' && String(o.table) === String(table) && !['done', 'cancel'].includes(o.status));
+function vTables(m) {
+  const bid = ME.branch || KB || (S.branches[0] || {}).id; KB = bid;
+  const ts = S.orders.filter(o => o.branch === bid && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).sort((a, b) => (parseInt(a.table) || 0) - (parseInt(b.table) || 0) || String(a.table).localeCompare(String(b.table)));
+  m.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">الترابيزات المفتوحة · فرع ${esc(br(bid).n)}</h2>
+    ${ME.branch ? '' : `<select id="tbb" style="width:auto">${S.branches.map(b => `<option value="${b.id}" ${b.id === bid ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select>`}
+    <button class="btn p" id="tnew">+ ترابيزة جديدة</button></div>
+    ${ts.length ? '' : '<p class="mut">مفيش ترابيزات مفتوحة دلوقتي.</p>'}
+    <div class="tgrid">${ts.map(o => { const c = calc(o); return `<div class="tcard ${o.status}"><div class="tnum">${esc(o.table)}</div>
+      <div class="sm">#${o.no || '…'} · من ${Math.round((now() - o.at) / 60000)} د · ${o.lines.reduce((a, l) => a + l.q, 0)} صنف</div>
+      <div class="ttot num">${money(c.total)} ج</div><div class="sm mut">${o.status === 'prep' ? 'في المطبخ' : 'اتقدم'}</div>
+      <div class="row w"><button class="btn sm" data-ta="${o.id}">+ زوّد</button><button class="btn sm" data-tv="${o.id}">الحساب</button><button class="btn sm ok" data-tp="${o.id}">دفع وقفل</button></div></div>`; }).join('')}</div>`;
+  const f = id => S.orders.find(o => o.id === id);
+  if ($('#tbb', m)) $('#tbb', m).onchange = e => { KB = e.target.value; render(); };
+  $('#tnew', m).onclick = () => { PD = { type: 'dine', table: '', lines: [], branch: bid, name: '', phone: '' }; VIEW = 'pos'; render(); };
+  m.querySelectorAll('[data-ta]').forEach(b => b.onclick = () => addItemsDialog(f(b.dataset.ta)));
+  m.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => detail(f(b.dataset.tv)));
+  m.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => payDialog(f(b.dataset.tp)));
 }
 function setStatus(o, s, txt) { o.status = s; (o.times = o.times || {})[s] = now(); log(o, txt || ST[s]); save('order'); render(); }
 function branchActions(o) {
@@ -763,7 +816,7 @@ function vKitchen(m) {
     <div class="kgrid">${act.map(o => { const a = age(o); return `<div class="kt ${o.status} ${a >= 25 ? 'late' : ''}">
       <div class="kh"><span class="kno">#${o.no || '…'}</span><span class="kty">${kind(o)}</span><span class="kage">${a} د</span></div>
       ${o.status === 'new' ? '<div class="knew">أوردر جديد</div>' : ''}
-      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
+      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
       ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
       ${o.status === 'new' ? `<button class="btn p kbtn" data-kp="${o.id}">ابدأ التحضير</button>` : `<button class="btn kbtn kok" data-kr="${o.id}">✓ جاهز</button>`}
     </div>`; }).join('')}</div>
@@ -834,7 +887,7 @@ function vPos(m) {
       <div id="tb"><label>رقم الترابيزة</label><input id="tn" inputmode="numeric" value="${esc(d.table)}"></div>
       <label>اسم العميل (اختياري)</label><input id="cn" value="${esc(d.name)}">
       <label>موبايل (اختياري)</label><input id="cp" inputmode="tel" value="${esc(d.phone)}">
-      <div class="sm mut" style="margin-top:10px">${S.orders.filter(o => o.branch === d.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).map(o => 'ترابيزة ' + esc(o.table) + ' مفتوحة (#' + o.no + ')').join('<br>')}</div>
+      <div class="sm mut" style="margin-top:10px">${S.orders.filter(o => o.branch === d.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).map(o => 'ترابيزة ' + esc(o.table) + ' مفتوحة (#' + o.no + ')').join('<br>')}${S.orders.some(o => o.branch === d.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)) ? '<br>لو كتبت رقم ترابيزة مفتوحة، الطلب هيتضاف على حسابها.' : ''}</div>
     </div>
     <div class="card" id="pmw"></div>
     <div class="card cartc"><h3>الفاتورة</h3><div class="cart" id="pcl"></div><div id="ptt"></div><div id="padj"></div>
@@ -846,16 +899,19 @@ function vPos(m) {
   if ($('#pb')) $('#pb').onchange = e => { PD = { ...d, branch: e.target.value }; render(); };
   $('#tn').oninput = e => d.table = e.target.value.trim(); $('#cn').oninput = e => d.name = e.target.value; $('#cp').oninput = e => d.phone = e.target.value;
   $('#pclr').onclick = () => { PD = null; render(); };
+  let merged = false;
   const make = () => {
     if (!d.lines.length) { toast('الفاتورة فاضية.'); return null; }
     if (d.type === 'dine' && !d.table) { toast('اكتب رقم الترابيزة.'); return null; }
     const offL = d.lines.filter(l => isOff(d.branch, l.id)); if (offL.length) { toast('أصناف واقفة: ' + offL.map(l => l.n).join('، ')); return null; }
+    const ot = d.type === 'dine' && openTable(d.branch, d.table); merged = !!ot;
+    if (ot) { if (d.disc || d.noTax || d.noService) { toast('ترابيزة ' + d.table + ' مفتوحة. الخصم يتعمل من حسابها في "الترابيزات".'); return null; } addLinesTo(ot, d.lines); PD = null; toast('اتضاف على حساب ترابيزة ' + ot.table + ' (#' + (ot.no || '…') + ')'); return ot; }
     const p = normPhone(d.phone);
     const o = { id: uid(), no: ONLINE ? null : S.settings.nextNo++, at: now(), src: 'pos', type: d.type, table: d.type === 'dine' ? d.table : null, branch: d.branch, cust: d.name.trim() || p ? { n: d.name.trim() || 'عميل', phone: p } : null, lines: d.lines.map(({ key, ...l }) => l), disc: d.disc || null, noTax: d.noTax || null, noService: d.noService || null, status: 'prep', times: { prep: now() }, by: ME.id, log: [] };
     o._approvals = d._approvals; flushApprovals(o); log(o, 'فاتورة من الكاشير');
     S.orders.unshift(o); PD = null; save('order'); return o;
   };
-  $('#popen').onclick = () => { const o = make(); if (o) { toast('الفاتورة #' + o.no + ' اتبعتت وهتلاقيها في أوردرات الفرع'); render(); } };
+  $('#popen').onclick = () => { const o = make(); if (o) { if (!merged) toast('الفاتورة #' + o.no + ' اتبعتت وهتلاقيها في أوردرات الفرع'); render(); } };
   $('#ppay').onclick = () => { const o = make(); if (o) { render(); payDialog(o); } };
 }
 function vStock(m) {
