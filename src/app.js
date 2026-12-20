@@ -147,12 +147,14 @@ async function push() {
   })();
   return pushing;
 }
+// Update records in place: open dialogs hold references to them, and a poll must not leave those edits on a detached copy.
+function refill(t, v) { if (t === v) return; Object.keys(t).forEach(k => { delete t[k]; }); Object.assign(t, v); }
 function mergePull(r, first) {
   const n = idsOf('new'), w = idsOf('web');
-  Object.entries(r.docs || {}).forEach(([k, v]) => { const local = JSON.stringify(S[k]); if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, JSON.stringify(v)); } });
-  (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) S.users[i] = u; else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
-  (r.customers || []).forEach(c => { const i = S.customers.findIndex(x => x.phone === c.phone); const dirty = i >= 0 && SYNCED.customers.get(c.phone) !== JSON.stringify(S.customers[i]); if (dirty && !first) return; if (i >= 0) S.customers[i] = c; else S.customers.push(c); SYNCED.customers.set(c.phone, JSON.stringify(c)); });
-  (r.orders || []).forEach(o => { const i = S.orders.findIndex(x => x.id === o.id); const dirty = i >= 0 && SYNCED.orders.get(o.id) !== JSON.stringify(S.orders[i]); if (dirty && !first) return; if (i >= 0) S.orders[i] = o; else S.orders.unshift(o); SYNCED.orders.set(o.id, JSON.stringify(o)); });
+  Object.entries(r.docs || {}).forEach(([k, v]) => { const js = JSON.stringify(v), local = JSON.stringify(S[k]); if (!first && js === local) { SYNCED.docs.set(k, js); return; } if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, js); } });
+  (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) refill(S.users[i], u); else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
+  (r.customers || []).forEach(c => { const i = S.customers.findIndex(x => x.phone === c.phone); const dirty = i >= 0 && SYNCED.customers.get(c.phone) !== JSON.stringify(S.customers[i]); if (dirty && !first) return; if (i >= 0) refill(S.customers[i], c); else S.customers.push(c); SYNCED.customers.set(c.phone, JSON.stringify(c)); });
+  (r.orders || []).forEach(o => { const i = S.orders.findIndex(x => x.id === o.id); const dirty = i >= 0 && SYNCED.orders.get(o.id) !== JSON.stringify(S.orders[i]); if (dirty && !first) return; if (i >= 0) refill(S.orders[i], o); else S.orders.unshift(o); SYNCED.orders.set(o.id, JSON.stringify(o)); });
   if ((r.orders || []).length) S.orders.sort((a, b) => b.at - a.at);
   if ((r.audit || []).length) { const have = new Set(S.audit.map(a => a.k)); r.audit.forEach(a => { if (!have.has(a.k)) S.audit.push(a); }); S.audit.sort((a, b) => b.at - a.at); }
   if (r.me) { ME = S.users.find(u => u.id === r.me.id) || r.me; }
