@@ -1,0 +1,5 @@
+node_modules/
+dist/
+supabase/seed.sql
+supabase/pins.txt
+supabase/install.sql
