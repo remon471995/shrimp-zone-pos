@@ -1,0 +1,254 @@
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" tabindex="-1">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <button class="skip" id="skip" type="button">تخطي الدخلة</button>
+  <span class="welcome" id="welcome" hidden>أهلاً برجوعك</span>
+  <div class="stage">
+    <button class="emblem" id="emblem" type="button" aria-label="صينية شرمب زون، اضغط عليها">
+      <span class="halo"></span><span class="halo b"></span>
+      <span class="tilt"><span class="float"><img class="trayimg" src="img/tray.webp" alt="" width="700" height="700" draggable="false"></span></span>
+    </button>
+    <img class="logo" src="img/logo.png" alt="Shrimp Zone" width="364" height="162">
+    <p class="tagline">هاني فود · ملك السي فود</p>
+    <h2 class="ih" id="introTitle">مرحباً بك في شرمب زون<span>عالم الجمبري والبحريات</span></h2>
+    <div class="row">
+      <button class="btn pri" id="enter" type="button">ادخل الآن</button>
+      <button class="btn gh" type="button" data-enter="menu">ادخل إلى القائمة</button>
+    </div>
+    <p class="hint" aria-hidden="true"><i></i>مرّر لتحت للدخول</p>
+  </div>
+  <div class="edge" aria-hidden="true">
+    <svg viewBox="0 0 1200 80" preserveAspectRatio="none">
+      <path d="M0 0H1200V40C1125 70 1050 10 975 40C900 70 825 10 750 40C675 70 600 10 525 40C450 70 375 10 300 40C225 70 150 10 75 40C37 55 0 40 0 40Z" fill="#071019"/>
+      <path d="M0 40C37 55 75 40 75 40C150 10 225 70 300 40C375 10 450 70 525 40C600 10 675 70 750 40C825 10 900 70 975 40C1050 10 1125 70 1200 40" fill="none" stroke="#FF5A2A" stroke-width="4"/>
+      <path d="M0 52C75 30 150 74 300 52C450 30 525 74 600 52C750 30 825 74 900 52C1050 30 1125 74 1200 52" fill="none" stroke="#FFB347" stroke-width="2" stroke-opacity=".7"/>
+    </svg>
+  </div>
+</div>
+
+<div id="site">
+<a class="skiplink" href="#menu">انتقل إلى المنيو</a>
+<div class="ownbar" id="ownbar" hidden><div class="wrap"><p><b>انت داخل كصاحب الصفحة.</b> <span>تقدر تعدّل المنيو والأسعار والصور من هنا.</span></p><button class="btn" id="ownEdit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>لوحة التحكم</button></div></div>
+<div class="promo" id="promo"><div class="wrap"><a href="#event"><i aria-hidden="true"></i><span class="pl-l">أجواء كريسماس في فرع شيراتون، الخميس الساعة 8</span><span class="pl-s">كريسماس شيراتون، الخميس الساعة 8</span><u>التفاصيل</u></a></div></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="شرمب زون، أول الصفحة"><img src="img/logo.png" alt="" width="364" height="162"></a>
+    <nav class="nav" aria-label="أقسام الصفحة"><a href="#menu">المنيو</a><a href="#trays">الصواني</a><a href="#sauces">الصوصات</a><a href="#branches">الفروع</a></nav>
+    <a class="hot" href="tel:15911"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span class="vh">الخط الساخن </span>15911</a>
+    <button class="cartbtn" id="cartBtn" type="button" aria-controls="drawer" aria-expanded="false" aria-label="طلبك">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <b id="count" aria-hidden="true">0</b>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="hTitle">
+    <div class="wrap hgrid">
+      <div class="htext">
+        <span class="kick">هاني فود · ملك السي فود</span>
+        <h1 id="hTitle" tabindex="-1">جمبري وبحريات على أصولها</h1>
+        <p class="lead">وجبات وصواني وطواجن بحري من 6 فروع في القاهرة والجيزة والساحل. الأسعار شاملة الضريبة، والطلب على 15911.</p>
+        <div class="hcta">
+          <a class="btn pri" href="tel:15911"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اطلب على 15911</a>
+          <a class="btn gh" href="#menu">شوف المنيو</a>
+        </div>
+      </div>
+
+      <div class="viz" id="viz">
+        <div class="sq">
+          <div class="disc" aria-hidden="true">
+            <div class="dl" style="--c:#FFB347"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 16V8C33 0 67 16 100 8S167 0 200 8S267 16 300 8S367 0 400 8V16Z"/></svg></div>
+            <div class="dl" style="--c:#FF5A2A"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 16V8C33 0 67 16 100 8S167 0 200 8S267 16 300 8S367 0 400 8V16Z"/></svg></div>
+            <div class="dl" style="--c:#8E1F12"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 16V8C33 0 67 16 100 8S167 0 200 8S267 16 300 8S367 0 400 8V16Z"/></svg></div>
+            <div class="dl" style="--c:#F4F7F9"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 16V8C33 0 67 16 100 8S167 0 200 8S267 16 300 8S367 0 400 8V16Z"/></svg></div>
+            <div class="dl" style="--c:#0F4A4F"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 16V8C33 0 67 16 100 8S167 0 200 8S267 16 300 8S367 0 400 8V16Z"/></svg></div>
+          </div>
+          <div id="dish" role="img" aria-label="صينية زلزال بتتجهز: فيليه كرسبي، بلح بحر وجمبري بالصوص، جمبري مقلي وكابوريا، استاكوزا وجمبري مشوي، وطبق سي فود في النص">
+            <div class="base"></div>
+            <img class="full" src="img/tray.webp" alt="" width="700" height="700" draggable="false">
+            <div id="pieces"></div>
+            <div class="steam" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <span class="tag" data-s="1" style="--x:22%;--y:42%" aria-hidden="true"><i></i>فيليه كرسبي</span>
+          <span class="tag" data-s="2" style="--x:50%;--y:19%" aria-hidden="true"><i></i>بلح بحر وجمبري بالصوص</span>
+          <span class="tag" data-s="3" style="--x:67%;--y:70%" aria-hidden="true"><i></i>جمبري مقلي وكابوريا</span>
+          <span class="tag" data-s="4" style="--x:32%;--y:73%" aria-hidden="true"><i></i>استاكوزا وجمبري مشوي</span>
+          <span class="tag" data-s="5" style="--x:50%;--y:61%" aria-hidden="true"><i></i>طبق سي فود في النص</span>
+        </div>
+        <div class="cap">
+          <div class="prog" aria-hidden="true"><div class="segs"><i></i><i></i><i></i><i></i><i></i></div><span>بنجهّز صينية زلزال</span></div>
+          <div class="chip">
+            <div class="ci"><b id="hcN">صينية زلزال</b><span id="hcP">5,150 ج.م</span></div>
+            <div id="hcC" data-ctl="trays:8:0" data-lbl="أضف"></div>
+            <button class="ib" id="again" type="button" aria-label="شوف تركيب الصينية تاني"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="facts">
+        <li><a href="#menu"><b><span dir="ltr" id="fItems">100+</span></b><span>صنف<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></a></li>
+        <li id="fTraysLi"><a href="#trays"><b id="fTrays">17</b><span>صينية<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></a></li>
+        <li><a href="#branches"><b>6</b><span>فروع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec teal" id="trays" aria-labelledby="trTitle">
+    <div class="wrap">
+      <div class="split">
+        <div class="sh">
+          <span class="kick">عرض الصواني</span>
+          <h2 id="trTitle">صواني على مقاس عزومتك</h2>
+          <p id="trLead">من صينية يلا بينا بـ 1,750 ج.م لحد صينية المماليك بـ 19,950 ج.م. كل الصواني بالأرز، والأسعار شاملة الضريبة.</p>
+          <a class="btn gh" href="#menu" data-cat="trays" id="trAll">كل الصواني (<span id="trN">17</span>)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        </div>
+        <figure class="kingfig"><img src="img/king.jpg" alt="هاني فود، ملك السي فود، على العرش قدام صواني بحري" width="1600" height="828" loading="lazy"></figure>
+      </div>
+      <div class="tgrid" id="trayGrid"></div>
+      <p class="fine">الصور من صوانينا للتوضيح، ومكونات كل صينية زي المنيو بالظبط.</p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="menu" aria-labelledby="mTitle">
+    <div class="wrap mhead">
+      <div class="sh">
+        <span class="kick">المنيو</span>
+        <h2 id="mTitle" tabindex="-1">المنيو كامل بالأسعار</h2>
+        <p>بالجنيه المصري وشامل الضريبة. اختار قسم أو دوّر على صنف، وضيفه لطلبك.</p>
+      </div>
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="دوّر في المنيو، مثلاً ديناميت" aria-label="دوّر في المنيو" autocomplete="off" enterkeyhint="search">
+        <button class="qx" id="qx" type="button" aria-label="امسح البحث" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="tbar"><div class="wrap"><div class="tabs" role="tablist" id="tabs" aria-label="أقسام المنيو"></div></div></div>
+    <div class="wrap mwrap" id="mwrap">
+      <p class="mstat" id="mstat" role="status"></p>
+      <div class="mlist" id="grid" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <section class="sec coral" id="sauces" aria-labelledby="saTitle">
+    <div class="wrap">
+      <div class="sh">
+        <span class="kick">تجربة شرمب زون</span>
+        <h2 id="saTitle">الصوص بيفرق</h2>
+        <p>بحريات طازة وصوصات على مزاجك. ودي صوصات المنيو، تقدر تضيفها لأي طلب.</p>
+      </div>
+      <div class="pillars">
+        <div class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 7c3-3 6-3 10 0s7 3 10 0M2 12c3-3 6-3 10 0s7 3 10 0M2 17c3-3 6-3 10 0s7 3 10 0"/></svg><div><h3>طازة من البحر</h3><p>جمبري واستاكوزا وكابوريا وبلح بحر وسبيط في كل أقسام المنيو.</p></div></div>
+        <div class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg><div><h3>صوصات جريئة</h3><p>من الثومية والزبادي بالخيار لحد الديناميت والتارتار والباربكيو.</p></div></div>
+        <div class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><div><h3>تحضير سريع</h3><p>جهّز طلبك من هنا، وبعدين كلّمنا على 15911 أو اطلب من أقرب فرع.</p></div></div>
+      </div>
+      <div class="sgrid" id="sgrid"></div>
+    </div>
+  </section>
+
+  <section class="sec event" id="event" aria-labelledby="evTitle">
+    <div class="wrap ev">
+      <img src="img/xmas.jpg" alt="بوستر أجواء الكريسماس في شرمب زون فرع شيراتون، يوم الخميس الساعة 8" width="900" height="900" loading="lazy">
+      <div class="sh">
+        <span class="kick">حدث خاص في فرع شيراتون</span>
+        <h2 id="evTitle">أجواء كريسماس أوروبا في شرمب زون</h2>
+        <ul class="evchips">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>الخميس، الساعة 8</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>فرع شيراتون، مول سكاي لاين</li>
+        </ul>
+        <p>أجواء كريسماس أوروبا هتكون موجودة في شرمب زون، في فرع شيراتون يوم الخميس الساعة 8. لأي استفسار كلّمنا على الخط الساخن.</p>
+        <div class="cta">
+          <a class="btn pri" href="tel:15911">اتصل 15911</a>
+          <a class="btn gh" href="https://www.google.com/maps/search/?api=1&amp;query=Shrimp%20Zone%20Sky%20Line%20Mall%20Sheraton%20Cairo" target="_blank" rel="noopener">الاتجاهات</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt" id="branches" aria-labelledby="brTitle">
+    <div class="wrap">
+      <div class="sh">
+        <span class="kick">الفروع والطلب</span>
+        <h2 id="brTitle">6 فروع وخط ساخن واحد</h2>
+        <p>اطلب على 15911 من أي مكان، أو زور أقرب فرع ليك.</p>
+      </div>
+      <div class="bgrid">
+        <div id="regions"></div>
+        <aside class="callcard" aria-labelledby="ccTitle">
+          <span class="kick" id="ccTitle">الخط الساخن</span>
+          <a class="bignum" href="tel:15911">15911</a>
+          <p>جهّز طلبك من المنيو، وبعدين كلّمنا نأكده معاك.</p>
+          <p class="hrs" id="hrs" hidden></p>
+          <div class="cta">
+            <a class="btn pri" href="tel:15911">اتصل 15911</a>
+            <a class="btn wa" id="waCall" href="https://wa.me/" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z"/></svg>واتساب</a>
+            <button class="btn gh" type="button" data-open-cart>شوف طلبك</button>
+          </div>
+          <div class="soc">
+            <a href="https://www.facebook.com/shrimpzone1/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg><span>فيسبوك<small dir="ltr">shrimpzone1</small></span></a>
+            <a href="https://www.instagram.com/shrimpzone1/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg><span>إنستجرام<small dir="ltr">@shrimpzone1</small></span></a>
+            <a href="https://www.tiktok.com/@shrimpzone0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11a4 4 0 1 1-4-4"/><path d="M14 3c0 3 2 5 5 5"/></svg><span>تيك توك<small dir="ltr">@shrimpzone0</small></span></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fbrand"><img src="img/logo.png" alt="Shrimp Zone" width="364" height="162" loading="lazy"><span>هاني فود · ملك السي فود</span></div>
+      <nav class="fnav" aria-label="روابط الفوتر"><a href="#menu">المنيو</a><a href="#trays">الصواني</a><a href="#sauces">الصوصات</a><a href="#branches">الفروع</a><a href="tel:15911">الخط الساخن 15911</a></nav>
+    </div>
+    <div class="fl">
+      <span>© <span id="yr">2026</span> شرمب زون. الأسعار شاملة ضريبة القيمة المضافة.</span>
+      <button class="linkbtn" id="replay" type="button">شاهد الدخلة تاني</button>
+    </div>
+  </div>
+</footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" inert>
+  <div class="dh">
+    <h2 id="dTitle">طلبك</h2><span class="dn" id="dCount"></span>
+    <button class="x" id="close" type="button" aria-label="اقفل الطلب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dbody">
+    <div id="cartItems"></div>
+    <div class="dform" id="dform">
+      <div class="wf" id="webForm" hidden>
+        <div class="seg" role="group" aria-label="نوع الطلب"><button type="button" data-k="delivery" aria-pressed="true">توصيل للبيت</button><button type="button" data-k="pickup" aria-pressed="false">استلام من الفرع</button></div>
+        <label for="cName">الاسم</label>
+        <input id="cName" type="text" autocomplete="name" maxlength="60">
+        <label for="cPhone">رقم الموبايل</label>
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" maxlength="16">
+        <div class="wf" id="addrBox"><label for="cAddr">العنوان بالتفصيل</label>
+        <textarea id="cAddr" rows="2" maxlength="300" autocomplete="street-address" placeholder="المنطقة، الشارع، رقم العمارة والدور"></textarea></div>
+      </div>
+      <div class="wf" id="brBox"><label for="branchSel">الفرع</label>
+      <select id="branchSel"></select></div>
+      <div class="gap"></div>
+      <label for="notes">ملاحظات <span class="sm">(اختياري)</span></label>
+      <textarea id="notes" rows="2" placeholder="مثلاً: العنوان، أو من غير بصل"></textarea>
+    </div>
+  </div>
+  <div class="dfoot" id="dfoot">
+    <div class="tot"><span>الإجمالي</span><b id="tot">0 ج.م</b></div>
+    <p class="sm">الأسعار شاملة الضريبة.</p>
+    <p class="ferr" id="fErr" role="alert" hidden></p>
+    <button class="btn pri wide" id="sendBtn" type="button" hidden>ابعت الطلب</button>
+    <a class="btn pri wide" id="callBtn" href="tel:15911"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اتصل واطلب · 15911</a>
+    <a class="btn wa wide" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z"/></svg>ابعت الطلب واتساب</a>
+    <button class="btn gh wide" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>انسخ تفاصيل الطلب</span></button>
+    <textarea id="copyBox" readonly hidden aria-label="تفاصيل الطلب"></textarea>
+    <button class="linkbtn" id="clear" type="button">امسح الطلب</button>
+  </div>
+</aside>
+<button class="obar" id="obar" type="button" aria-controls="drawer"><span class="n" id="obN">0</span><span>عرض الطلب</span><span class="t" id="obT">0 ج.م</span></button>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbN" hidden>
+  <figure><img id="lbImg" alt=""><figcaption><b id="lbN"></b><span id="lbP"></span></figcaption></figure>
+  <button class="x" id="lbX" type="button" aria-label="اقفل الصورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastA" hidden></button></div>
+<div class="vh" id="live" aria-live="polite"></div>
