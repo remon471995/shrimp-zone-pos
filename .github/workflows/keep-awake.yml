@@ -1,0 +1,29 @@
+# Keeps the free Supabase project from pausing (it pauses after 7 days with no activity).
+# Every day it makes one small database call; once a month it records the date so GitHub keeps the schedule running.
+name: keep-database-awake
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Touch the database
+        run: |
+          code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST "https://gbydohydazgpryyydmnu.supabase.co/rest/v1/rpc/sz_pull" \
+            -H "apikey: sb_publishable_Vzb9-umDkvDwJZrSVN7qcg_aT1equTl" -H "Content-Type: application/json" \
+            -d '{"p_token":"00000000-0000-0000-0000-000000000000","p_since":0}')
+          echo "HTTP $code"; cat /tmp/out; echo
+          # 400 "no_session" means the database answered
+          grep -q no_session /tmp/out
+      - uses: actions/checkout@v4
+      - name: Monthly note so the schedule stays on
+        run: |
+          if [ "$(date -u +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            date -u +%F > .keepalive
+            git config user.name "keep-awake-bot"; git config user.email "actions@users.noreply.github.com"
+            git add .keepalive && git commit -m "keep-awake: $(date -u +%F)" && git push || true
+          fi
