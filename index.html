@@ -132,6 +132,24 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .paid.none{background:#3d1a10;color:#ffb199;border:1px solid #6b2a18}
 .st.web{background:#0f2a3d;color:var(--blue)}
 .oc.web{border-inline-start-color:var(--blue);animation:pulse 1.6s ease-in-out infinite}
+/* kitchen screen */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.kt{background:var(--bg2);border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.kt.new{border-top-color:var(--coral);animation:pulse 1.6s ease-in-out infinite}
+.kt.late{border-color:var(--bad)}
+.kt.late .kage{background:var(--bad);color:#fff}
+.kh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kno{font-size:28px;font-weight:800}
+.kty{font-size:15px;color:var(--mut);flex:1}
+.kage{font-size:16px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card)}
+.knew{color:var(--coral);font-weight:700}
+.kl{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:20px;line-height:1.4}
+.kl b{color:var(--gold)}
+.kv{font-size:15px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.kn{font-size:15px;color:var(--gold)}
+.kbtn{min-height:58px;font-size:22px;margin-top:auto}
+.kok{background:var(--ok);border-color:var(--ok);color:#06210f;font-weight:800}
+.kready{display:inline-flex;align-items:center;gap:8px;font-size:15px}
 </style></head><body><div id="app"></div><div id="receipt"></div>
 <script type="application/json" id="menu">{"cats":[{"id":"meals","n":"وجبات","vl":[],"items":[{"id":"meals:0","n":"جمبري بترفلاي","p":[525],"d":"جمبري بترفلاي + أرز صيادية"},{"id":"meals:1","n":"جمبري مشوي فرن","p":[495],"d":"جمبري قشر وسط مشوي في الفرن مع خضار + أرز صيادية"},{"id":"meals:2","n":"جمبري زبدة","p":[595],"d":"جمبري مخلي مع زبدة وثوم وخضار + أرز صيادية"},{"id":"meals:3","n":"جمبري سويت اند ساور","p":[595],"d":"جمبري مخلي مع صوص سويت اند ساور + أرز صيادية"},{"id":"meals:4","n":"جمبري مكسيكي","p":[550],"d":"جمبري مخلي مكسيكي حار مع صوص باربكيو + أرز صيادية"},{"id":"meals:5","n":"جمبري اسكندراني","p":[495],"d":"جمبري قشر على الطريقة الاسكندراني + أرز صيادية"},{"id":"meals:6","n":"جمبري مقلي راس وديل كرسبي","p":[525],"d":"جمبري كرسبي راس وديل + أرز صيادية"},{"id":"meals:7","n":"فيليه مقلي كرسبي","p":[320],"d":"سمك فيليه مقلي + أرز صيادية"},{"id":"meals:8","n":"فيليه تارتار","p":[350],"d":"سمك فيليه مقلي مع صوص التارتار + أرز صيادية"},{"id":"meals:9","n":"سالمون بالصوص الحار أو زبدة وثوم","p":[750],"d":"سالمون مشوي مع صوص حار + أرز صيادية"},{"id":"meals:10","n":"سالمون بكريمة الليمون","p":[750],"d":"سالمون مشوي مع صوص + أرز صيادية"}]},{"id":"mini","n":"ميني صواني","vl":[],"items":[{"id":"mini:0","n":"المفتري","p":[850],"d":"3 جمبري بترفلاي + 3 جمبري مشوي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + شرمب شوت + أرز"},{"id":"mini:1","n":"العتاولة","p":[925],"d":"3 جمبري بترفلاي + 3 جمبري راس وديل كرسبي + 5 جمبري مقلي + 2 فيليه كرسبي + 3 بلح بحر + 1 كابوريا + شرمب شوت + أرز"},{"id":"mini:2","n":"هاني فود","p":[925],"d":"5 جمبري بترفلاي + 2 جمبري راس وديل كرسبي + 5 جمبري مقلي + 1 كابوريا + 2 بلح بحر + شرمب شوت + أرز"},{"id":"mini:3","n":"الهنا","p":[695],"d":"3 جمبري بترفلاي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + 2 فيليه كرسبي + شرمب شوت + أرز"}]},{"id":"trays","n":"عرض الصواني","vl":[],"items":[{"id":"trays:0","n":"صينية يلا بينا","p":[1750],"d":"¼ ك فيليه كرسبي + ¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:1","n":"الكيس الحراري","p":[1950],"d":"¾ ك جمبري + ¼ ك بلح بحر + أرز"},{"id":"trays:2","n":"صينية ابن حلال","p":[2995],"d":"¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + ¼ ك جمبري ديناميت + ¼ ك فيليه كرسبي + ¼ طاجن الوحش + أرز + 4 توت كوليسترول"},{"id":"trays:3","n":"صينية الفياجرا","p":[3200],"d":"½ ك جمبري مشوي + ½ ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك كابوريا اسكندراني + أرز"},{"id":"trays:4","n":"صينية البترفلاي","p":[3250],"d":"1 ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك فيليه كرسبي + أرز"},{"id":"trays:5","n":"صينية شرمباوي","p":[3950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك فيليه كرسبي بصوص التارتار + ½ ك بلح بحر + أرز"},{"id":"trays:6","n":"صينية هاني فود","p":[4500],"d":"2 استاكوزا + ½ ك جمبري بترفلاي + ¼ ك جمبري ديناميت + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:7","n":"المزاج العالي","p":[4750],"d":"2 استاكوزا + ½ ك كابوريا اسكندراني + ¼ ك سبيط كرسبي + ¼ ك جمبري بترفلاي + ¼ ك جمبري مشوي + ¼ ك بلح بحر + أرز"},{"id":"trays:8","n":"صينية زلزال","p":[5150],"d":"2 استاكوزا + ¼ ك جمبري مشوي + ½ ك جمبري بترفلاي + ¼ ك بلح البحر + ¼ ك جمبري راس وديل كرسبي + ¼ ك فيليه كرسبي + ¼ ك كابوريا + أرز"},{"id":"trays:9","n":"صينية مزاجنجي","p":[5450],"d":"½ ك جمبري راس وديل كرسبي + ½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + أرز"},{"id":"trays:10","n":"تورتة الفورسيزون","p":[6950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:11","n":"صينية عم المجال","p":[9495],"d":"1 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + ½ ك جمبري ديناميت + ½ ك بلح بحر + 1 ك فيليه كرسبي + أرز"},{"id":"trays:12","n":"صينية شرمب زون","p":[10950],"d":"3 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري مشوي + 1 ك فيليه كرسبي + ½ ك جمبري راس وديل كرسبي + ½ ك سبيط كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:13","n":"صينية نمبر وان","p":[10950],"d":"1.5 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + 1.5 ك فيليه كرسبي + ½ ك سبيط كرسبي + 1 ك بلح بحر + أرز"},{"id":"trays:14","n":"صينية ملوك الفسفور","p":[14950],"d":"5 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مشوي + ½ ك جمبري زبدة + ½ ك سبيط كرسبي + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:15","n":"صينية كينج زون","p":[18650],"d":"6 استاكوزا + 1 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري مشوي + 1 ك سبيط كرسبي + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:16","n":"صينية المماليك","p":[19950],"d":"8 استاكوزا + 1.5 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري اسكندراني + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1.5 ك كابوريا اسكندراني + أرز"}]},{"id":"tagines","n":"الطواجن","vl":[],"items":[{"id":"tagines:0","n":"طاجن ديناميت","p":[750],"d":"بيض سبيط، جمبري، سبيط"},{"id":"tagines:1","n":"طاجن كافيار","p":[895],"d":"كافيار، فيليه، جمبري، بلح بحر، سبيط"},{"id":"tagines:2","n":"طاجن بيض سبيط صيادية أو وايت صوص","p":[895],"d":""},{"id":"tagines:3","n":"طاجن جمبري وايت صوص","p":[695],"d":""},{"id":"tagines:4","n":"طاجن هاني فود","p":[850],"d":"بلح بحر، كابوريا، بيض سبيط، جمبري، سبيط"},{"id":"tagines:5","n":"طاجن جمبري صيادية","p":[650],"d":""},{"id":"tagines:6","n":"طاجن سي فود وايت صوص","p":[650],"d":""},{"id":"tagines:7","n":"طاجن سي فود صيادية","p":[650],"d":""},{"id":"tagines:8","n":"طاجن جمبري بالمايونيز والموتزاريلا","p":[695],"d":"جمبري مقلي غرقان في المايونيز والموتزاريلا على الأرز"},{"id":"tagines:9","n":"طاجن الوحش أبو سمنة بلدي","p":[995],"d":""},{"id":"tagines:10","n":"طاجن القنبلة","p":[850],"d":"جمبري، سبيط، بطارخ، بيض سبيط، فيليه"}]},{"id":"soup","n":"الشوربة","vl":[],"items":[{"id":"soup:0","n":"شوربة جمبري بيسك","p":[310],"d":""},{"id":"soup:1","n":"شوربة سي فود بالكريمة","p":[375],"d":""},{"id":"soup:2","n":"شوربة هاني فود","p":[695],"d":""},{"id":"soup:3","n":"ملوخية بالجمبري","p":[275],"d":""},{"id":"soup:4","n":"شرمب شوت","p":[75],"d":""},{"id":"soup:5","n":"توت كوليسترول","p":[50],"d":""}]},{"id":"pasta","n":"الباستا","vl":[],"items":[{"id":"pasta:0","n":"باستا فرن جمبري كريمة","p":[450],"d":""},{"id":"pasta:1","n":"باستا فرن سي فود كريمة","p":[495],"d":""},{"id":"pasta:2","n":"باستا ريد صوص بالجمبري","p":[395],"d":""},{"id":"pasta:3","n":"باستا فرن جمبري مكس تشيز","p":[495],"d":""},{"id":"pasta:4","n":"باستا ألفريدو جمبري","p":[425],"d":""},{"id":"pasta:5","n":"باستا ألفريدو بالكافيار","p":[795],"d":""},{"id":"pasta:6","n":"باستا هاني فود","p":[595],"d":""}]},{"id":"rice","n":"الأرز","vl":["صغير","كبير"],"items":[{"id":"rice:0","n":"أرز صيادية سادة","p":[60],"d":""},{"id":"rice:1","n":"أرز جمبري ديناميت","p":[250,320],"d":""},{"id":"rice:2","n":"أرز جمبري تارتار","p":[250,320],"d":""},{"id":"rice:3","n":"أرز جمبري مقلي","p":[250,320],"d":""},{"id":"rice:4","n":"أرز فيليه كرسبي","p":[160,190],"d":""}]},{"id":"sand","n":"السندوتشات","vl":["بلدي","فينو"],"items":[{"id":"sand:0","n":"ساندوتش جمبري ديناميت حار","p":[165,220],"d":""},{"id":"sand:1","n":"ساندوتش جمبري تارتار","p":[165,220],"d":""},{"id":"sand:2","n":"ساندوتش جمبري بالمايونيز","p":[165,220],"d":""},{"id":"sand:3","n":"ساندوتش جمبري حار بالجبنة","p":[165,220],"d":""},{"id":"sand:4","n":"ساندوتش جمبري مقلي","p":[165,220],"d":""},{"id":"sand:5","n":"ساندوتش جمبري كرسبي","p":[165,220],"d":""},{"id":"sand:6","n":"ساندوتش جمبري فاهيتا","p":[165,220],"d":""},{"id":"sand:7","n":"ساندوتش سبيط كرسبي","p":[185,220],"d":""},{"id":"sand:8","n":"ساندوتش سمك فيليه كرسبي","p":[95,150],"d":""}]},{"id":"starters","n":"مقبلات","vl":[],"items":[{"id":"starters:0","n":"فرايز","p":[70],"d":""},{"id":"starters:1","n":"فرايز مكس صوصات","p":[120],"d":""},{"id":"starters:2","n":"فرايز شرمب ديناميت","p":[295],"d":""},{"id":"starters:3","n":"شرمب ديناميت","p":[275],"d":""},{"id":"starters:4","n":"شرمب تارتار","p":[275],"d":""},{"id":"starters:5","n":"شرمب مايونيز","p":[275],"d":""}]},{"id":"salads","n":"السلطات والصوصات","vl":[],"items":[{"id":"salads:0","n":"طحينة","p":[45],"d":""},{"id":"salads:1","n":"بابا غنوج","p":[50],"d":""},{"id":"salads:2","n":"سلطة خضرا","p":[45],"d":""},{"id":"salads:3","n":"سلطة سيزر","p":[195],"d":""},{"id":"salads:4","n":"سلطة سيزر جمبري","p":[395],"d":""},{"id":"salads:5","n":"سلطة بنجر","p":[50],"d":""},{"id":"salads:6","n":"سلطة رنجة","p":[110],"d":""},{"id":"salads:7","n":"مخلل","p":[30],"d":""},{"id":"salads:8","n":"رنجة بالكافيار","p":[220],"d":""},{"id":"salads:9","n":"ثومية","p":[40],"d":""},{"id":"salads:10","n":"باذنجان مخلل","p":[40],"d":""},{"id":"salads:11","n":"طماطم متبلة","p":[45],"d":""},{"id":"salads:12","n":"كفر عيش","p":[20],"d":""},{"id":"salads:13","n":"زيتون تفاح مخلل","p":[50],"d":""},{"id":"salads:14","n":"زبادي بالخيار","p":[50],"d":""},{"id":"salads:15","n":"جرجير وليمون وفلفل","p":[25],"d":""},{"id":"salads:16","n":"صوص ديناميت","p":[50],"d":""},{"id":"salads:17","n":"صوص باربكيو","p":[50],"d":""},{"id":"salads:18","n":"صوص تارتار","p":[50],"d":""},{"id":"salads:19","n":"صوص بترفلاي","p":[50],"d":""},{"id":"salads:20","n":"صوص بهاريز","p":[195],"d":""}]},{"id":"drinks","n":"مشروبات","vl":[],"items":[{"id":"drinks:0","n":"مشروب غازي","p":[30],"d":""},{"id":"drinks:1","n":"مياه","p":[20],"d":""},{"id":"drinks:2","n":"ليمون نعناع","p":[50],"d":""},{"id":"drinks:3","n":"شاي","p":[25],"d":""},{"id":"drinks:4","n":"جوافة نعناع","p":[80],"d":""},{"id":"drinks:5","n":"إسبريسو","p":[60],"d":""},{"id":"drinks:6","n":"عصير برتقال","p":[60],"d":""},{"id":"drinks:7","n":"آيس كريم","p":[40],"d":""},{"id":"drinks:8","n":"قهوة","p":[40],"d":""}]}]}</script>
 <script>window.SZ_CONFIG={"url":"https://gbydohydazgpryyydmnu.supabase.co","key":"sb_publishable_Vzb9-umDkvDwJZrSVN7qcg_aT1equTl"};</script>
@@ -150,7 +168,8 @@ const fmtD = t => new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', mont
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const normPhone = p => { let s = String(p || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (s.startsWith('0020')) s = s.slice(4); if (s.startsWith('20') && s.length === 12) s = '0' + s.slice(2); return s; };
 
-const ROLES = { admin: 'أدمن', sup: 'مشرف', call: 'كول سنتر', cash: 'كاشير' };
+const ROLES = { admin: 'أدمن', sup: 'مشرف', call: 'كول سنتر', cash: 'كاشير', kitch: 'مطبخ' };
+const BR_ROLES = ['cash', 'kitch'];
 const TYPES = { delivery: 'دليفري', pickup: 'استلام من الفرع', dine: 'صالة' };
 const ST = { web: 'من الموقع: مستني تأكيد', hold: 'هولد: مستني المقدم', new: 'جديد', prep: 'بيتجهز', ready: 'جاهز', out: 'مع الطيار', done: 'اتقفل', cancel: 'ملغي' };
 const stLabel = o => o.status === 'done' && o.type === 'delivery' ? 'وصل للعميل' : o.status === 'ready' && o.type === 'delivery' ? 'جاهز، مستني طيار' : ST[o.status];
@@ -192,6 +211,7 @@ function seed() {
     { id: 'u4', n: 'أحمد (كول سنتر)', role: 'call', pin: '3334' },
   ];
   branches.forEach((b, i) => users.push({ id: 'c' + b.id, n: 'كاشير ' + b.n, role: 'cash', pin: '40' + String(i + 1).padStart(2, '0'), branch: b.id }));
+  branches.forEach((b, i) => users.push({ id: 'k' + b.id, n: 'مطبخ ' + b.n, role: 'kitch', pin: '50' + String(i + 1).padStart(2, '0'), branch: b.id }));
   return {
     v: 2,
     settings: { vat: 14, vatIncluded: true, service: 12, serviceOn: { dine: true, pickup: false, delivery: false }, tourism: 1, tourismOn: { dine: true, pickup: false, delivery: false }, depositPct: 50, nextNo: 1001 },
@@ -216,15 +236,20 @@ function save(evt) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} bc && bc.postMessage(evt || 'sync');
 }
 function notifyNew(beforeN, beforeW) {
-  const fresh = S.orders.filter(o => o.status === 'new' && !beforeN.has(o.id) && (!ME || ME.role !== 'cash' || o.branch === ME.branch));
-  if (fresh.length && ME && (ME.role === 'cash' || ME.role === 'sup' || ME.role === 'admin')) { ding(); toast('وصل أوردر جديد #' + fresh.map(o => o.no || '…').join('، #')); }
+  const fresh = S.orders.filter(o => o.status === 'new' && !beforeN.has(o.id) && (!ME || !BR_ROLES.includes(ME.role) || o.branch === ME.branch));
+  if (fresh.length && ME && (BR_ROLES.includes(ME.role) || ME.role === 'sup' || ME.role === 'admin')) { ding(); toast('وصل أوردر جديد #' + fresh.map(o => o.no || '…').join('، #')); }
   const freshW = S.orders.filter(o => o.status === 'web' && !beforeW.has(o.id));
-  if (freshW.length && ME && ME.role !== 'cash') { ding(); toast('أوردر جديد من الموقع #' + freshW.map(o => o.no || '…').join('، #')); }
+  if (freshW.length && ME && !BR_ROLES.includes(ME.role)) { ding(); toast('أوردر جديد من الموقع #' + freshW.map(o => o.no || '…').join('، #')); }
 }
 const idsOf = st => new Set(S.orders.filter(o => o.status === st).map(o => o.id));
+function notifyReady(beforeR) {
+  if (!ME || ME.role === 'kitch') return;
+  const r = S.orders.filter(o => o.status === 'ready' && !beforeR.has(o.id) && (ME.role !== 'cash' || o.branch === ME.branch) && (ME.role !== 'call' || o.type !== 'dine'));
+  if (r.length) { ding(); toast('المطبخ: الأوردر #' + r.map(o => o.no || '…').join('، #') + ' جاهز' + (r.some(o => o.type === 'delivery') ? '، يخرج مع الطيار' : '')); }
+}
 function external(evt) {
-  const n = idsOf('new'), w = idsOf('web');
-  S = load(); notifyNew(n, w); render();
+  const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
+  S = load(); notifyNew(n, w); notifyReady(rd); render();
 }
 bc && (bc.onmessage = e => external(e.data));
 window.addEventListener('storage', e => { if (e.key === KEY && !bc && !ONLINE) external(); });
@@ -287,7 +312,7 @@ async function push() {
 // Update records in place: open dialogs hold references to them, and a poll must not leave those edits on a detached copy.
 function refill(t, v) { if (t === v) return; Object.keys(t).forEach(k => { delete t[k]; }); Object.assign(t, v); }
 function mergePull(r, first) {
-  const n = idsOf('new'), w = idsOf('web');
+  const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
   Object.entries(r.docs || {}).forEach(([k, v]) => { const js = JSON.stringify(v), local = JSON.stringify(S[k]); if (!first && js === local) { SYNCED.docs.set(k, js); return; } if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, js); } });
   (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) refill(S.users[i], u); else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
   (r.customers || []).forEach(c => { const i = S.customers.findIndex(x => x.phone === c.phone); const dirty = i >= 0 && SYNCED.customers.get(c.phone) !== JSON.stringify(S.customers[i]); if (dirty && !first) return; if (i >= 0) refill(S.customers[i], c); else S.customers.push(c); SYNCED.customers.set(c.phone, JSON.stringify(c)); });
@@ -296,7 +321,7 @@ function mergePull(r, first) {
   if ((r.audit || []).length) { const have = new Set(S.audit.map(a => a.k)); r.audit.forEach(a => { if (!have.has(a.k)) S.audit.push(a); }); S.audit.sort((a, b) => b.at - a.at); }
   if (r.me) { ME = S.users.find(u => u.id === r.me.id) || r.me; }
   REV = Math.max(REV, +r.rev || 0);
-  if (!first) notifyNew(n, w);
+  if (!first) { notifyNew(n, w); notifyReady(rd); }
   const changed = first || Object.keys(r.docs || {}).length || (r.staff || []).length || (r.customers || []).length || (r.orders || []).length;
   return changed;
 }
@@ -379,7 +404,7 @@ async function login(pin) {
     return false;
   }
   const u = S.users.find(u => u.pin === pin && !u.off); if (!u) return false;
-  if (u.role === 'cash' && S.settings.geoLock) {
+  if (BR_ROLES.includes(u.role) && S.settings.geoLock) {
     const b = br(u.branch); if (typeof b.lat !== 'number') return loginErr('موقع الفرع لسه متحددش. الأدمن يحدده من الإعدادات > المناطق والفروع.');
     let c; try { $('#err').textContent = 'بيحدد مكانك عشان يتأكد إنك في الفرع...'; c = await getPos(); } catch (g) { return loginErr(g.code === 1 ? 'لازم تسمح للبرنامج يعرف الموقع عشان تدخل من الفرع.' : 'مقدرناش نحدد مكان الجهاز.'); }
     const d = distM({ lat: c.latitude, lng: c.longitude }, b); if (d > (b.r || 150) + Math.min(c.accuracy || 0, 300)) return loginErr(`إنت مش في الفرع (الجهاز بعيد عن الفرع حوالي ${fmtDist(d)}). الدخول بيوزر الفرع من الفرع بس.`);
@@ -391,15 +416,17 @@ function fmtDist(m) { return !isFinite(m) ? '' : m >= 1000 ? (Math.round(m / 100
 function distM(a, b) { const R = 6371000, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2)); }
 function parseLatLng(t) { t = (t || '').trim(); const m = t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/^(-?\d+(?:\.\d+)?)\s*[,،]\s*(-?\d+(?:\.\d+)?)$/); if (!m) return null; const lat = +m[1], lng = +m[2]; return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null; }
 function logout() { if (ONLINE) { push().finally(() => { if (TOKEN) rpc('sz_logout', { p_token: TOKEN }).catch(() => {}); TOKEN = null; try { localStorage.removeItem('sz-token'); } catch (e) {} clearInterval(pollT); ME = null; S = emptyState(); render(); }); return; } ME = null; sessionStorage.removeItem('sz-me'); render(); }
-function defaultView() { return { call: 'call', cash: 'branch', sup: 'live', admin: 'live' }[ME.role]; }
+function defaultView() { return { call: 'call', cash: 'branch', kitch: 'kitchen', sup: 'live', admin: 'live' }[ME.role]; }
 function views() {
   const r = ME.role;
   const v = [];
+  if (r === 'kitch') return [['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']];
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['call', 'أوردر تليفون']);
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['web', 'أوردرات الموقع'], ['holds', 'الهولد'], ['track', 'متابعة الأوردرات']);
   if (r === 'cash') v.push(['branch', 'أوردرات الفرع'], ['pos', 'فاتورة جديدة']);
   if (r === 'sup' || r === 'admin') v.push(['live', 'كل الأوردرات'], ['pos', 'فاتورة جديدة']);
-  if (r === 'cash') v.push(['stock', 'الأصناف الواقفة']);
+  if (r === 'cash') v.push(['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']);
+  if (r === 'sup' || r === 'admin') v.push(['kitchen', 'شاشة المطبخ']);
   v.push(['history', 'سجل الأوردرات']);
   if (r !== 'call') v.push(['reports', 'التقارير']);
   if (r === 'sup' || r === 'admin') v.push(['audit', 'سجل الموافقات']);
@@ -451,6 +478,7 @@ function render() {
     web: S.orders.filter(o => o.status === 'web').length,
     branch: S.orders.filter(o => o.branch === ME.branch && o.status === 'new').length,
     live: S.orders.filter(o => o.status === 'new').length,
+    kitchen: S.orders.filter(o => o.branch === (ME.branch || KB) && o.status === 'new').length,
   };
   const keepScroll = window.scrollY;
   app.innerHTML = `<div class="top"><div class="brand"><i></i>شرمب زون</div>
@@ -459,7 +487,7 @@ function render() {
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; render(); scrollTo(0, 0); });
   $('#out').onclick = logout;
   const m = $('#main');
-  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock })[VIEW](m);
+  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen })[VIEW](m);
   window.scrollTo(0, keepScroll);
 }
 
@@ -876,6 +904,32 @@ function printReceipt(o) {
 }
 
 /* ---------- branch screens ---------- */
+/* ---------- kitchen screen: what to cook now, and "ready" for the driver or the counter ---------- */
+let KB = '';
+function vKitchen(m) {
+  const bid = ME.branch || KB || (S.branches[0] || {}).id; KB = bid;
+  const age = o => Math.max(0, Math.round((now() - ((o.times && (o.times.prep || o.times.new)) || o.at)) / 60000));
+  const act = S.orders.filter(o => o.branch === bid && (o.status === 'new' || o.status === 'prep')).sort((a, b) => a.at - b.at);
+  const ready = S.orders.filter(o => o.branch === bid && o.status === 'ready' && now() - ((o.times && o.times.ready) || 0) < 30 * 60000).sort((a, b) => b.times.ready - a.times.ready);
+  const kind = o => o.type === 'delivery' ? '🛵 دليفري' : o.type === 'pickup' ? '🛍 استلام من الفرع' : '🍽 ترابيزة ' + esc(o.table || '');
+  m.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">المطبخ · فرع ${esc(br(bid).n)} <span class="mut sm">${act.length ? act.length + ' أوردر بيتعمل' : ''}</span></h2>
+    ${ME.branch ? '' : `<select id="kb" style="width:auto">${S.branches.map(b => `<option value="${b.id}" ${b.id === bid ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select>`}</div>
+    ${act.length ? '' : '<p class="mut" style="font-size:20px;margin:30px 0">مفيش أوردرات بتتعمل دلوقتي.</p>'}
+    <div class="kgrid">${act.map(o => { const a = age(o); return `<div class="kt ${o.status} ${a >= 25 ? 'late' : ''}">
+      <div class="kh"><span class="kno">#${o.no || '…'}</span><span class="kty">${kind(o)}</span><span class="kage">${a} د</span></div>
+      ${o.status === 'new' ? '<div class="knew">أوردر جديد</div>' : ''}
+      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
+      ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
+      ${o.status === 'new' ? `<button class="btn p kbtn" data-kp="${o.id}">ابدأ التحضير</button>` : `<button class="btn kbtn kok" data-kr="${o.id}">✓ جاهز</button>`}
+    </div>`; }).join('')}</div>
+    ${ready.length ? `<h3 style="margin:22px 0 8px">جاهز (آخر نص ساعة)</h3><div class="row w">${ready.map(o => `<span class="pill kready">#${o.no || '…'} · ${o.type === 'delivery' ? 'مستني طيار' : o.type === 'pickup' ? 'مستني العميل' : 'اتقدم'} · من ${Math.round((now() - o.times.ready) / 60000)} د <button class="btn sm" data-kb="${o.id}">رجّعه</button></span>`).join('')}</div>` : ''}`;
+  const find = id => S.orders.find(o => o.id === id);
+  if ($('#kb', m)) $('#kb', m).onchange = e => { KB = e.target.value; render(); };
+  m.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => { const o = find(b.dataset.kp); if (o && o.status === 'new') setStatus(o, 'prep', 'المطبخ بدأ التحضير'); });
+  m.querySelectorAll('[data-kr]').forEach(b => b.onclick = () => { const o = find(b.dataset.kr); if (o && o.status === 'prep') { setStatus(o, 'ready', 'المطبخ: جاهز'); toast('الأوردر #' + (o.no || '…') + ' جاهز' + (o.type === 'delivery' ? '، الطيار يقدر ياخده' : '')); } });
+  m.querySelectorAll('[data-kb]').forEach(b => b.onclick = () => { const o = find(b.dataset.kb); if (o && o.status === 'ready') setStatus(o, 'prep', 'المطبخ رجّع الأوردر للتحضير'); });
+}
+setInterval(() => { if (ME && VIEW === 'kitchen' && !document.querySelector('.mask')) render(); }, 30000);
 function vBranch(m) {
   const mine = S.orders.filter(o => o.branch === ME.branch && !['done', 'cancel', 'hold', 'web'].includes(o.status));
   const holds = S.orders.filter(o => o.branch === ME.branch && o.status === 'hold').length;
@@ -1137,14 +1191,14 @@ function vAdmin(m) {
         <label>الرقم السري (4 لـ 8 أرقام)${ONLINE && !isNew ? ' <span class="mut">سيبه فاضي لو مش هتغيره</span>' : ''}</label><input id="up" inputmode="numeric" autocomplete="off" value="${ONLINE ? '' : esc(u.pin)}">
         <label><input type="checkbox" id="uo" style="width:auto" ${u.off ? 'checked' : ''}> إيقاف المستخدم</label>
         <div class="row" style="margin-top:12px"><button class="btn p grow" id="us">حفظ</button></div>`, mk => {
-        const bw = () => $('#ubw', mk).classList.toggle('hide', $('#ur', mk).value !== 'cash'); bw(); $('#ur', mk).onchange = bw;
+        const bw = () => $('#ubw', mk).classList.toggle('hide', !BR_ROLES.includes($('#ur', mk).value)); bw(); $('#ur', mk).onchange = bw;
         $('#us', mk).onclick = () => {
           const n = $('#un', mk).value.trim(), pin = $('#up', mk).value.trim(), role = $('#ur', mk).value;
           if (n.length < 2) return toast('اكتب الاسم.'); if ((pin || isNew || !ONLINE) && !/^\d{4,8}$/.test(pin)) return toast('الرقم السري لازم يكون 4 لـ 8 أرقام.');
           if (!ONLINE && S.users.some(x => x.pin === pin && x.id !== u.id)) return toast('الرقم السري ده مستخدم قبل كده.');
           if (u.id === ME.id && (role !== 'admin' || $('#uo', mk).checked)) return toast('مينفعش تشيل صلاحية الأدمن من نفسك.');
           if (ONLINE && !pin) delete u.pin;
-          Object.assign(u, { n, ...(pin ? { pin } : {}), role, branch: role === 'cash' ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
+          Object.assign(u, { n, ...(pin ? { pin } : {}), role, branch: BR_ROLES.includes(role) ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
           if (isNew) S.users.push(u); audit(isNew ? 'إضافة مستخدم' : 'تعديل مستخدم', null, n + ' · ' + ROLES[role]); save(); close(); render();
         };
       });

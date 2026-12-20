@@ -13,7 +13,8 @@ const fmtD = t => new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', mont
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const normPhone = p => { let s = String(p || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (s.startsWith('0020')) s = s.slice(4); if (s.startsWith('20') && s.length === 12) s = '0' + s.slice(2); return s; };
 
-const ROLES = { admin: 'أدمن', sup: 'مشرف', call: 'كول سنتر', cash: 'كاشير' };
+const ROLES = { admin: 'أدمن', sup: 'مشرف', call: 'كول سنتر', cash: 'كاشير', kitch: 'مطبخ' };
+const BR_ROLES = ['cash', 'kitch'];
 const TYPES = { delivery: 'دليفري', pickup: 'استلام من الفرع', dine: 'صالة' };
 const ST = { web: 'من الموقع: مستني تأكيد', hold: 'هولد: مستني المقدم', new: 'جديد', prep: 'بيتجهز', ready: 'جاهز', out: 'مع الطيار', done: 'اتقفل', cancel: 'ملغي' };
 const stLabel = o => o.status === 'done' && o.type === 'delivery' ? 'وصل للعميل' : o.status === 'ready' && o.type === 'delivery' ? 'جاهز، مستني طيار' : ST[o.status];
@@ -55,6 +56,7 @@ function seed() {
     { id: 'u4', n: 'أحمد (كول سنتر)', role: 'call', pin: '3334' },
   ];
   branches.forEach((b, i) => users.push({ id: 'c' + b.id, n: 'كاشير ' + b.n, role: 'cash', pin: '40' + String(i + 1).padStart(2, '0'), branch: b.id }));
+  branches.forEach((b, i) => users.push({ id: 'k' + b.id, n: 'مطبخ ' + b.n, role: 'kitch', pin: '50' + String(i + 1).padStart(2, '0'), branch: b.id }));
   return {
     v: 2,
     settings: { vat: 14, vatIncluded: true, service: 12, serviceOn: { dine: true, pickup: false, delivery: false }, tourism: 1, tourismOn: { dine: true, pickup: false, delivery: false }, depositPct: 50, nextNo: 1001 },
@@ -79,15 +81,20 @@ function save(evt) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} bc && bc.postMessage(evt || 'sync');
 }
 function notifyNew(beforeN, beforeW) {
-  const fresh = S.orders.filter(o => o.status === 'new' && !beforeN.has(o.id) && (!ME || ME.role !== 'cash' || o.branch === ME.branch));
-  if (fresh.length && ME && (ME.role === 'cash' || ME.role === 'sup' || ME.role === 'admin')) { ding(); toast('وصل أوردر جديد #' + fresh.map(o => o.no || '…').join('، #')); }
+  const fresh = S.orders.filter(o => o.status === 'new' && !beforeN.has(o.id) && (!ME || !BR_ROLES.includes(ME.role) || o.branch === ME.branch));
+  if (fresh.length && ME && (BR_ROLES.includes(ME.role) || ME.role === 'sup' || ME.role === 'admin')) { ding(); toast('وصل أوردر جديد #' + fresh.map(o => o.no || '…').join('، #')); }
   const freshW = S.orders.filter(o => o.status === 'web' && !beforeW.has(o.id));
-  if (freshW.length && ME && ME.role !== 'cash') { ding(); toast('أوردر جديد من الموقع #' + freshW.map(o => o.no || '…').join('، #')); }
+  if (freshW.length && ME && !BR_ROLES.includes(ME.role)) { ding(); toast('أوردر جديد من الموقع #' + freshW.map(o => o.no || '…').join('، #')); }
 }
 const idsOf = st => new Set(S.orders.filter(o => o.status === st).map(o => o.id));
+function notifyReady(beforeR) {
+  if (!ME || ME.role === 'kitch') return;
+  const r = S.orders.filter(o => o.status === 'ready' && !beforeR.has(o.id) && (ME.role !== 'cash' || o.branch === ME.branch) && (ME.role !== 'call' || o.type !== 'dine'));
+  if (r.length) { ding(); toast('المطبخ: الأوردر #' + r.map(o => o.no || '…').join('، #') + ' جاهز' + (r.some(o => o.type === 'delivery') ? '، يخرج مع الطيار' : '')); }
+}
 function external(evt) {
-  const n = idsOf('new'), w = idsOf('web');
-  S = load(); notifyNew(n, w); render();
+  const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
+  S = load(); notifyNew(n, w); notifyReady(rd); render();
 }
 bc && (bc.onmessage = e => external(e.data));
 window.addEventListener('storage', e => { if (e.key === KEY && !bc && !ONLINE) external(); });
@@ -150,7 +157,7 @@ async function push() {
 // Update records in place: open dialogs hold references to them, and a poll must not leave those edits on a detached copy.
 function refill(t, v) { if (t === v) return; Object.keys(t).forEach(k => { delete t[k]; }); Object.assign(t, v); }
 function mergePull(r, first) {
-  const n = idsOf('new'), w = idsOf('web');
+  const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
   Object.entries(r.docs || {}).forEach(([k, v]) => { const js = JSON.stringify(v), local = JSON.stringify(S[k]); if (!first && js === local) { SYNCED.docs.set(k, js); return; } if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, js); } });
   (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) refill(S.users[i], u); else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
   (r.customers || []).forEach(c => { const i = S.customers.findIndex(x => x.phone === c.phone); const dirty = i >= 0 && SYNCED.customers.get(c.phone) !== JSON.stringify(S.customers[i]); if (dirty && !first) return; if (i >= 0) refill(S.customers[i], c); else S.customers.push(c); SYNCED.customers.set(c.phone, JSON.stringify(c)); });
@@ -159,7 +166,7 @@ function mergePull(r, first) {
   if ((r.audit || []).length) { const have = new Set(S.audit.map(a => a.k)); r.audit.forEach(a => { if (!have.has(a.k)) S.audit.push(a); }); S.audit.sort((a, b) => b.at - a.at); }
   if (r.me) { ME = S.users.find(u => u.id === r.me.id) || r.me; }
   REV = Math.max(REV, +r.rev || 0);
-  if (!first) notifyNew(n, w);
+  if (!first) { notifyNew(n, w); notifyReady(rd); }
   const changed = first || Object.keys(r.docs || {}).length || (r.staff || []).length || (r.customers || []).length || (r.orders || []).length;
   return changed;
 }
@@ -242,7 +249,7 @@ async function login(pin) {
     return false;
   }
   const u = S.users.find(u => u.pin === pin && !u.off); if (!u) return false;
-  if (u.role === 'cash' && S.settings.geoLock) {
+  if (BR_ROLES.includes(u.role) && S.settings.geoLock) {
     const b = br(u.branch); if (typeof b.lat !== 'number') return loginErr('موقع الفرع لسه متحددش. الأدمن يحدده من الإعدادات > المناطق والفروع.');
     let c; try { $('#err').textContent = 'بيحدد مكانك عشان يتأكد إنك في الفرع...'; c = await getPos(); } catch (g) { return loginErr(g.code === 1 ? 'لازم تسمح للبرنامج يعرف الموقع عشان تدخل من الفرع.' : 'مقدرناش نحدد مكان الجهاز.'); }
     const d = distM({ lat: c.latitude, lng: c.longitude }, b); if (d > (b.r || 150) + Math.min(c.accuracy || 0, 300)) return loginErr(`إنت مش في الفرع (الجهاز بعيد عن الفرع حوالي ${fmtDist(d)}). الدخول بيوزر الفرع من الفرع بس.`);
@@ -254,15 +261,17 @@ function fmtDist(m) { return !isFinite(m) ? '' : m >= 1000 ? (Math.round(m / 100
 function distM(a, b) { const R = 6371000, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); return 2 * R * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2)); }
 function parseLatLng(t) { t = (t || '').trim(); const m = t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/^(-?\d+(?:\.\d+)?)\s*[,،]\s*(-?\d+(?:\.\d+)?)$/); if (!m) return null; const lat = +m[1], lng = +m[2]; return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null; }
 function logout() { if (ONLINE) { push().finally(() => { if (TOKEN) rpc('sz_logout', { p_token: TOKEN }).catch(() => {}); TOKEN = null; try { localStorage.removeItem('sz-token'); } catch (e) {} clearInterval(pollT); ME = null; S = emptyState(); render(); }); return; } ME = null; sessionStorage.removeItem('sz-me'); render(); }
-function defaultView() { return { call: 'call', cash: 'branch', sup: 'live', admin: 'live' }[ME.role]; }
+function defaultView() { return { call: 'call', cash: 'branch', kitch: 'kitchen', sup: 'live', admin: 'live' }[ME.role]; }
 function views() {
   const r = ME.role;
   const v = [];
+  if (r === 'kitch') return [['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']];
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['call', 'أوردر تليفون']);
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['web', 'أوردرات الموقع'], ['holds', 'الهولد'], ['track', 'متابعة الأوردرات']);
   if (r === 'cash') v.push(['branch', 'أوردرات الفرع'], ['pos', 'فاتورة جديدة']);
   if (r === 'sup' || r === 'admin') v.push(['live', 'كل الأوردرات'], ['pos', 'فاتورة جديدة']);
-  if (r === 'cash') v.push(['stock', 'الأصناف الواقفة']);
+  if (r === 'cash') v.push(['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']);
+  if (r === 'sup' || r === 'admin') v.push(['kitchen', 'شاشة المطبخ']);
   v.push(['history', 'سجل الأوردرات']);
   if (r !== 'call') v.push(['reports', 'التقارير']);
   if (r === 'sup' || r === 'admin') v.push(['audit', 'سجل الموافقات']);
@@ -314,6 +323,7 @@ function render() {
     web: S.orders.filter(o => o.status === 'web').length,
     branch: S.orders.filter(o => o.branch === ME.branch && o.status === 'new').length,
     live: S.orders.filter(o => o.status === 'new').length,
+    kitchen: S.orders.filter(o => o.branch === (ME.branch || KB) && o.status === 'new').length,
   };
   const keepScroll = window.scrollY;
   app.innerHTML = `<div class="top"><div class="brand"><i></i>شرمب زون</div>
@@ -322,7 +332,7 @@ function render() {
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; render(); scrollTo(0, 0); });
   $('#out').onclick = logout;
   const m = $('#main');
-  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock })[VIEW](m);
+  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen })[VIEW](m);
   window.scrollTo(0, keepScroll);
 }
 
@@ -739,6 +749,32 @@ function printReceipt(o) {
 }
 
 /* ---------- branch screens ---------- */
+/* ---------- kitchen screen: what to cook now, and "ready" for the driver or the counter ---------- */
+let KB = '';
+function vKitchen(m) {
+  const bid = ME.branch || KB || (S.branches[0] || {}).id; KB = bid;
+  const age = o => Math.max(0, Math.round((now() - ((o.times && (o.times.prep || o.times.new)) || o.at)) / 60000));
+  const act = S.orders.filter(o => o.branch === bid && (o.status === 'new' || o.status === 'prep')).sort((a, b) => a.at - b.at);
+  const ready = S.orders.filter(o => o.branch === bid && o.status === 'ready' && now() - ((o.times && o.times.ready) || 0) < 30 * 60000).sort((a, b) => b.times.ready - a.times.ready);
+  const kind = o => o.type === 'delivery' ? '🛵 دليفري' : o.type === 'pickup' ? '🛍 استلام من الفرع' : '🍽 ترابيزة ' + esc(o.table || '');
+  m.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">المطبخ · فرع ${esc(br(bid).n)} <span class="mut sm">${act.length ? act.length + ' أوردر بيتعمل' : ''}</span></h2>
+    ${ME.branch ? '' : `<select id="kb" style="width:auto">${S.branches.map(b => `<option value="${b.id}" ${b.id === bid ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select>`}</div>
+    ${act.length ? '' : '<p class="mut" style="font-size:20px;margin:30px 0">مفيش أوردرات بتتعمل دلوقتي.</p>'}
+    <div class="kgrid">${act.map(o => { const a = age(o); return `<div class="kt ${o.status} ${a >= 25 ? 'late' : ''}">
+      <div class="kh"><span class="kno">#${o.no || '…'}</span><span class="kty">${kind(o)}</span><span class="kage">${a} د</span></div>
+      ${o.status === 'new' ? '<div class="knew">أوردر جديد</div>' : ''}
+      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
+      ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
+      ${o.status === 'new' ? `<button class="btn p kbtn" data-kp="${o.id}">ابدأ التحضير</button>` : `<button class="btn kbtn kok" data-kr="${o.id}">✓ جاهز</button>`}
+    </div>`; }).join('')}</div>
+    ${ready.length ? `<h3 style="margin:22px 0 8px">جاهز (آخر نص ساعة)</h3><div class="row w">${ready.map(o => `<span class="pill kready">#${o.no || '…'} · ${o.type === 'delivery' ? 'مستني طيار' : o.type === 'pickup' ? 'مستني العميل' : 'اتقدم'} · من ${Math.round((now() - o.times.ready) / 60000)} د <button class="btn sm" data-kb="${o.id}">رجّعه</button></span>`).join('')}</div>` : ''}`;
+  const find = id => S.orders.find(o => o.id === id);
+  if ($('#kb', m)) $('#kb', m).onchange = e => { KB = e.target.value; render(); };
+  m.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => { const o = find(b.dataset.kp); if (o && o.status === 'new') setStatus(o, 'prep', 'المطبخ بدأ التحضير'); });
+  m.querySelectorAll('[data-kr]').forEach(b => b.onclick = () => { const o = find(b.dataset.kr); if (o && o.status === 'prep') { setStatus(o, 'ready', 'المطبخ: جاهز'); toast('الأوردر #' + (o.no || '…') + ' جاهز' + (o.type === 'delivery' ? '، الطيار يقدر ياخده' : '')); } });
+  m.querySelectorAll('[data-kb]').forEach(b => b.onclick = () => { const o = find(b.dataset.kb); if (o && o.status === 'ready') setStatus(o, 'prep', 'المطبخ رجّع الأوردر للتحضير'); });
+}
+setInterval(() => { if (ME && VIEW === 'kitchen' && !document.querySelector('.mask')) render(); }, 30000);
 function vBranch(m) {
   const mine = S.orders.filter(o => o.branch === ME.branch && !['done', 'cancel', 'hold', 'web'].includes(o.status));
   const holds = S.orders.filter(o => o.branch === ME.branch && o.status === 'hold').length;
@@ -1000,14 +1036,14 @@ function vAdmin(m) {
         <label>الرقم السري (4 لـ 8 أرقام)${ONLINE && !isNew ? ' <span class="mut">سيبه فاضي لو مش هتغيره</span>' : ''}</label><input id="up" inputmode="numeric" autocomplete="off" value="${ONLINE ? '' : esc(u.pin)}">
         <label><input type="checkbox" id="uo" style="width:auto" ${u.off ? 'checked' : ''}> إيقاف المستخدم</label>
         <div class="row" style="margin-top:12px"><button class="btn p grow" id="us">حفظ</button></div>`, mk => {
-        const bw = () => $('#ubw', mk).classList.toggle('hide', $('#ur', mk).value !== 'cash'); bw(); $('#ur', mk).onchange = bw;
+        const bw = () => $('#ubw', mk).classList.toggle('hide', !BR_ROLES.includes($('#ur', mk).value)); bw(); $('#ur', mk).onchange = bw;
         $('#us', mk).onclick = () => {
           const n = $('#un', mk).value.trim(), pin = $('#up', mk).value.trim(), role = $('#ur', mk).value;
           if (n.length < 2) return toast('اكتب الاسم.'); if ((pin || isNew || !ONLINE) && !/^\d{4,8}$/.test(pin)) return toast('الرقم السري لازم يكون 4 لـ 8 أرقام.');
           if (!ONLINE && S.users.some(x => x.pin === pin && x.id !== u.id)) return toast('الرقم السري ده مستخدم قبل كده.');
           if (u.id === ME.id && (role !== 'admin' || $('#uo', mk).checked)) return toast('مينفعش تشيل صلاحية الأدمن من نفسك.');
           if (ONLINE && !pin) delete u.pin;
-          Object.assign(u, { n, ...(pin ? { pin } : {}), role, branch: role === 'cash' ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
+          Object.assign(u, { n, ...(pin ? { pin } : {}), role, branch: BR_ROLES.includes(role) ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
           if (isNew) S.users.push(u); audit(isNew ? 'إضافة مستخدم' : 'تعديل مستخدم', null, n + ' · ' + ROLES[role]); save(); close(); render();
         };
       });
