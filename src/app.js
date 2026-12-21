@@ -157,6 +157,7 @@ async function push() {
 // Update records in place: open dialogs hold references to them, and a poll must not leave those edits on a detached copy.
 function refill(t, v) { if (t === v) return; Object.keys(t).forEach(k => { delete t[k]; }); Object.assign(t, v); }
 function mergePull(r, first) {
+  const before = first ? '' : JSON.stringify([S.orders, S.users, S.customers, DOCS.map(k => S[k])]);
   const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
   Object.entries(r.docs || {}).forEach(([k, v]) => { const js = JSON.stringify(v), local = JSON.stringify(S[k]); if (!first && js === local) { SYNCED.docs.set(k, js); return; } if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, js); } });
   (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) refill(S.users[i], u); else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
@@ -167,7 +168,7 @@ function mergePull(r, first) {
   if (r.me) { ME = S.users.find(u => u.id === r.me.id) || r.me; }
   REV = Math.max(REV, +r.rev || 0);
   if (!first) { notifyNew(n, w); notifyReady(rd); }
-  const changed = first || Object.keys(r.docs || {}).length || (r.staff || []).length || (r.customers || []).length || (r.orders || []).length;
+  const changed = first || JSON.stringify([S.orders, S.users, S.customers, DOCS.map(k => S[k])]) !== before;
   return changed;
 }
 async function pull(first) {
@@ -340,7 +341,7 @@ document.addEventListener('input', e => { const a = e.target; if (numField(a) &&
 /* ---------- render ---------- */
 function render() {
   const app = $('#app');
-  if (!ME) return renderLogin(app);
+  if (!ME) { MDRAFT = null; return renderLogin(app); }
   if (!VIEW || !views().some(v => v[0] === VIEW)) VIEW = defaultView();
   const cnt = {
     holds: S.orders.filter(o => o.status === 'hold').length,
@@ -1052,38 +1053,66 @@ function custDialog(c, after) {
 }
 
 /* ---------- menu editor ---------- */
-let MCAT = null;
+let MCAT = null, MDRAFT = null, MBASE = '';
+// The editor works on a draft copy of the menu: nothing reaches the call center or the branches until "حفظ المنيو",
+// and what is typed is copied into the draft as it is typed, so a screen refresh never loses it.
+const menuDirty = () => !!MDRAFT && JSON.stringify(MDRAFT) !== MBASE;
 function vMenuAdmin(ab) {
-  const cats = M().cats;
+  if (!MDRAFT || (!menuDirty() && MBASE !== JSON.stringify(S.menu))) { MBASE = JSON.stringify(S.menu); MDRAFT = JSON.parse(MBASE); }
+  const cats = MDRAFT.cats;
   if (!cats.some(c => c.id === MCAT)) MCAT = cats[0] && cats[0].id;
   const c = cats.find(c => c.id === MCAT);
+  const dirty = menuDirty();
   ab.innerHTML = `<div class="row w" style="margin-bottom:10px"><div class="cats grow" style="margin:0">${cats.map(x => `<button class="btn sm ${x.id === MCAT ? 'on' : ''}" data-mc="${x.id}">${esc(x.n)} <span class="mut">${x.items.length}</span></button>`).join('')}</div><button class="btn sm" id="ncat">+ قسم جديد</button></div>
+    ${dirty ? '<div class="alert" id="mdirty"><b>فيه تعديلات لسه متحفظتش.</b> دوس "حفظ المنيو" عشان تظهر عند الكول سنتر والفروع والموقع. <button class="btn sm" id="mundo">إلغاء التعديلات</button></div>' : ''}
     ${c ? `<div class="card"><div class="row w"><label style="margin:0">اسم القسم</label><input id="cn" value="${esc(c.n)}" style="width:220px"><label style="margin:0">أسماء الأحجام <span class="mut">(لو الصنف ليه أكتر من سعر، افصل بفاصلة: صغير، كبير)</span></label><input id="cv" value="${esc(c.vl.join('، '))}" style="width:200px"><button class="btn sm bad" id="dcat">حذف القسم</button></div>
       <table style="margin-top:12px"><tr><th style="width:24%">الصنف</th><th>المكونات</th><th style="width:16%">السعر${c.vl.length > 1 ? ' (' + esc(c.vl.join(' / ')) + ')' : ''}</th><th style="width:70px">متاح</th><th style="width:60px"></th></tr>
-      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}"></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea></td><td><input data-k="p" value="${esc(i.p.join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
+      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}" placeholder="اسم الصنف"></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea></td><td><input data-k="p" inputmode="decimal" value="${esc(i.p.filter(x => x > 0).join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
       <div class="row w" style="margin-top:12px"><button class="btn" id="nit">+ صنف جديد</button><button class="btn g grow" id="smenu">حفظ المنيو</button></div>
       <p class="sm mut">"متاح" بيقفل الصنف في كل الفروع. لقفله في فرع واحد بس، الكاشير يستخدم "الأصناف الواقفة". الأسعار شاملة القيمة المضافة لو كده متظبط في الإعدادات.</p></div>` : '<p class="mut">مفيش أقسام. ضيف قسم.</p>'}`;
-  ab.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { if (c) collect(true); MCAT = b.dataset.mc; render(); });
-  const collect = quiet => {
-    if (!c) return true;
+  const prices = t => toLatin(t).split(/[\/،,]/).map(x => +x.trim() || 0);
+  const collect = () => {
+    if (!c) return;
     c.n = $('#cn', ab).value.trim() || c.n;
     c.vl = $('#cv', ab).value.split(/[،,]/).map(x => x.trim()).filter(Boolean);
-    let bad = '';
     ab.querySelectorAll('[data-mi]').forEach(r => {
       const i = c.items.find(i => i.id === r.dataset.mi); if (!i) return;
-      const n = $('[data-k="n"]', r).value.trim(), p = $('[data-k="p"]', r).value.split(/[\/،,]/).map(x => +String(x).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) || 0);
-      if (!n) bad = bad || 'في صنف من غير اسم.'; if (!p.some(x => x > 0)) bad = bad || ('الصنف "' + (n || '؟') + '" محتاج سعر.');
-      i.n = n || i.n; i.d = $('[data-k="d"]', r).value.trim(); if (p.some(x => x > 0)) i.p = p; i.off = !$('[data-k="on"]', r).checked || undefined;
+      i.n = $('[data-k="n"]', r).value.trim(); i.d = $('[data-k="d"]', r).value.trim(); i.p = prices($('[data-k="p"]', r).value);
+      if ($('[data-k="on"]', r).checked) delete i.off; else i.off = true;
     });
-    if (bad && !quiet) { toast(bad); return false; }
-    save(); return true;
   };
-  $('#ncat').onclick = () => ask('اسم القسم الجديد', '', n => { if (!n) return; const id = 'c' + uid(); M().cats.push({ id, n, vl: [], items: [] }); MCAT = id; audit('إضافة قسم', null, n); save(); render(); });
+  const showDirty = () => { if (!$('#mdirty', ab) && menuDirty()) render(); };
+  ab.addEventListener('input', () => collect()); ab.addEventListener('change', () => { collect(); showDirty(); });
+  ab.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { collect(); MCAT = b.dataset.mc; render(); });
+  $('#ncat').onclick = () => { collect(); ask('اسم القسم الجديد', '', n => { if (!n) return; const id = 'c' + uid(); MDRAFT.cats.push({ id, n, vl: [], items: [] }); MCAT = id; render(); }); };
+  if ($('#mundo', ab)) $('#mundo', ab).onclick = () => sure('تلغي كل التعديلات اللي متحفظتش؟', () => { MDRAFT = null; MBASE = ''; render(); });
   if (!c) return;
-  $('#dcat').onclick = () => sure(`تحذف قسم "${c.n}" وكل أصنافه (${c.items.length})؟`, () => { M().cats = M().cats.filter(x => x !== c); audit('حذف قسم', null, c.n); save(); render(); });
-  $('#nit').onclick = () => { collect(true); c.items.push({ id: c.id + ':' + uid(), n: '', p: [0], d: '' }); render(); const rows = ab.querySelectorAll('[data-mi]'); const last = rows[rows.length - 1]; last && $('[data-k="n"]', last).focus(); };
-  ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const i = c.items.find(i => i.id === b.dataset.del); sure(`تحذف "${i.n || 'الصنف'}" من المنيو؟`, () => { collect(true); c.items = c.items.filter(x => x !== i); audit('حذف صنف', null, i.n); save(); render(); }); });
-  $('#smenu').onclick = () => { if (collect(false)) { audit('تعديل المنيو', null, c.n); save(); toast('اتحفظ المنيو، وظهر عند الكول سنتر والفروع.'); render(); } };
+  $('#dcat').onclick = () => { collect(); sure(`تحذف قسم "${c.n}" وكل أصنافه (${c.items.length})؟`, () => { MDRAFT.cats = MDRAFT.cats.filter(x => x !== c); render(); }); };
+  $('#nit').onclick = () => { collect(); c.items.push({ id: c.id + ':' + uid(), n: '', p: [], d: '' }); render(); const rows = $('#ab').querySelectorAll('[data-mi]'); const last = rows[rows.length - 1]; last && $('[data-k="n"]', last).focus(); };
+  ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { collect(); const i = c.items.find(i => i.id === b.dataset.del); sure(`تحذف "${i.n || 'الصنف'}" من المنيو؟`, () => { c.items = c.items.filter(x => x !== i); render(); }); });
+  $('#smenu').onclick = () => {
+    collect();
+    // a row left completely empty is just dropped
+    MDRAFT.cats.forEach(x => { x.items = x.items.filter(i => i.n || i.d || i.p.some(v => v > 0)); });
+    for (const x of MDRAFT.cats) for (const i of x.items) {
+      if (!i.n) { MCAT = x.id; render(); return toast(`في قسم "${x.n}" صنف من غير اسم.`); }
+      if (!i.p.some(v => v > 0)) { MCAT = x.id; render(); return toast(`الصنف "${i.n}" في قسم "${x.n}" محتاج سعر.`); }
+    }
+    // someone else saved the menu while this draft was open: keep the items and sections they added
+    if (MBASE && JSON.stringify(S.menu) !== MBASE) {
+      const base = JSON.parse(MBASE), ids = n => new Set(n.cats.flatMap(x => x.items.map(i => i.id))), bIds = ids(base), dIds = ids(MDRAFT);
+      S.menu.cats.forEach(sc => {
+        if (!base.cats.some(x => x.id === sc.id) && !MDRAFT.cats.some(x => x.id === sc.id)) { MDRAFT.cats.push(JSON.parse(JSON.stringify(sc))); return; }
+        const dc = MDRAFT.cats.find(x => x.id === sc.id); if (!dc) return;
+        sc.items.forEach(i => { if (!bIds.has(i.id) && !dIds.has(i.id)) dc.items.push(JSON.parse(JSON.stringify(i))); });
+      });
+    }
+    const was = JSON.parse(JSON.stringify(S.menu)), names = n => n.cats.flatMap(x => x.items.map(i => i.id));
+    const added = names(MDRAFT).filter(id => !names(was).includes(id)).length, removed = names(was).filter(id => !names(MDRAFT).includes(id)).length;
+    S.menu = JSON.parse(JSON.stringify(MDRAFT)); MBASE = JSON.stringify(S.menu);
+    audit('تعديل المنيو', null, [added && ('إضافة ' + added + ' صنف'), removed && ('حذف ' + removed + ' صنف')].filter(Boolean).join('، ') || 'تعديل أسعار/أسماء');
+    save(); toast('اتحفظ المنيو، وظهر عند الكول سنتر والفروع والموقع.'); render();
+  };
 }
 
 /* ---------- admin ---------- */
