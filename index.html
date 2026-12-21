@@ -394,6 +394,7 @@ function calc(o) {
 let ME = null, VIEW = null;
 const sess = ONLINE ? null : sessionStorage.getItem('sz-me'); if (sess) ME = S.users.find(u => u.id === sess) || null;
 async function login(pin) {
+  pin = toLatin(pin || "").replace(/\s/g, "");
   if (ONLINE) {
     const msg = t => { const el = $('#err'); if (el) el.textContent = t; };
     let args = { p_pin: pin };
@@ -478,6 +479,29 @@ function sure(msg, cb) {
 }
 function close() { closeFn && closeFn(); closeFn = null; }
 
+/* ---------- keyboard: numbers work from the physical keyboard too ---------- */
+// Arabic keyboard layouts type ٠١٢٣٤٥٦٧٨٩ (or ۰۱۲…); number fields and PINs need 0-9, so convert as they are typed.
+const toLatin = t => String(t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/٫/g, '.');
+const numField = el => el && el.tagName === 'INPUT' && /^(numeric|decimal|tel)$/.test(el.inputMode || el.getAttribute('inputmode') || '');
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'checkbox';
+  const latin = e.key.length === 1 ? toLatin(e.key) : e.key;
+  if (typing) {
+    if (numField(a) && latin !== e.key) { e.preventDefault(); a.setRangeText(latin, a.selectionStart, a.selectionEnd, 'end'); a.dispatchEvent(new Event('input', { bubbles: true })); }
+    return;
+  }
+  // nothing focused (e.g. after tapping the on-screen keypad): send digits, Backspace and Enter to the PIN box on screen
+  const pin = document.querySelector('.mask #spin') || document.querySelector('#pin');
+  if (!pin) return;
+  if (/^[0-9]$/.test(latin) || e.key === 'Backspace' || e.key === 'Enter') {
+    e.preventDefault(); pin.focus();
+    if (e.key === 'Enter') { pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return; }
+    if (e.key === 'Backspace') pin.value = pin.value.slice(0, -1); else pin.value += latin;
+    pin.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}, true);
+document.addEventListener('input', e => { const a = e.target; if (numField(a) && /[٠-٩۰-۹٫]/.test(a.value)) a.value = toLatin(a.value); }, true);
 /* ---------- render ---------- */
 function render() {
   const app = $('#app');
@@ -514,7 +538,7 @@ function renderLogin(app) {
   </div></div>`;
   const inp = $('#pin');
   const go = async () => { if ($('#err')) $('#err').textContent = ''; const ok = await login(inp.value); if (ok === 'shown') { inp.value = ''; return; } if (!ok && $('#err')) { $('#err').textContent = 'الرقم السري غلط، أو اليوزر ده موقوف.'; inp.value = ''; } };
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'مسح') inp.value = ''; else if (k === 'دخول') go(); else inp.value += k; });
+  app.querySelectorAll('[data-k]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const k = b.dataset.k; if (k === 'مسح') inp.value = ''; else if (k === 'دخول') go(); else inp.value += k; inp.focus(); }; });
   inp.onkeydown = e => e.key === 'Enter' && go(); inp.focus();
 }
 
@@ -600,7 +624,7 @@ function adjustButtons(o, after) {
 function discountDialog(o, after) {
   modal(`<h2>خصم على الفاتورة <button class="btn sm" data-x>✕</button></h2>
     <div class="seg" id="dk"><button data-k="pct" class="on">نسبة %</button><button data-k="amt">مبلغ ثابت</button></div>
-    <label>القيمة</label><input id="dv" type="number" min="0" value="${o.disc ? o.disc.val : ''}">
+    <label>القيمة</label><input id="dv" type="text" inputmode="decimal" min="0" value="${o.disc ? o.disc.val : ''}">
     <label>السبب</label><input id="dr" placeholder="مثلاً: عميل دايم، تأخير في الأوردر..." value="${esc(o.disc ? o.disc.reason : '')}">
     <div class="row" style="margin-top:12px">${o.disc ? '<button class="btn bad" id="drm">شيل الخصم</button>' : ''}<button class="btn p grow" id="dok">طلب موافقة المشرف</button></div>`, m => {
     let k = o.disc ? o.disc.kind : 'pct';
@@ -723,7 +747,7 @@ function depositDialog(o, after) {
   modal(`<h2>${isHold ? 'تسجيل المقدم' : 'تسجيل دفع أونلاين'} · #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2>
     <p class="sm">العميل ${esc(o.cust.n)} · ${esc(o.cust.phone)}<br>الإجمالي ${money(c.total)} ج${already ? ' · مدفوع قبل كده ' + money(already) : ''}${isHold ? ` · المقدم المطلوب <b style="color:var(--gold)">${money(need)} ج</b>` : ''}</p>
     <label>طريقة الدفع</label><select id="pm"><option value="instapay">إنستاباي</option><option value="wallet">فودافون كاش</option><option value="card">لينك دفع / فيزا</option></select>
-    <label>المبلغ اللي اتدفع</label><div class="row"><input id="pa" type="number" value="${isHold ? need : c.due}"><button class="btn sm" id="pfull">الفاتورة كلها (${money(c.due)})</button></div>
+    <label>المبلغ اللي اتدفع</label><div class="row"><input id="pa" type="text" inputmode="decimal" value="${isHold ? need : c.due}"><button class="btn sm" id="pfull">الفاتورة كلها (${money(c.due)})</button></div>
     <label>رقم العملية / المرجع</label><input id="pr" placeholder="رقم التحويل">
     <div class="row" style="margin-top:12px"><button class="btn" data-x>${isHold ? 'لسه مدفعش (يفضل هولد)' : 'رجوع'}</button><button class="btn ok grow" id="pok">${isHold ? 'اتدفع، ابعت للفرع' : 'سجّل الدفع'}</button></div>`, m => {
     $('#pfull', m).onclick = () => $('#pa', m).value = c.due;
@@ -926,7 +950,7 @@ function payDialog(o) {
   const c = calc(o);
   modal(`<h2>${o.type === 'delivery' ? 'وصل للعميل' : 'تحصيل'} · #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2>${totalsHtml(o)}
     <label>طريقة الدفع</label><div class="seg" id="pm">${Object.entries(PAYS).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div>
-    <label>المبلغ المستلم</label><input id="rc" type="number" value="${c.due}">
+    <label>المبلغ المستلم</label><input id="rc" type="text" inputmode="decimal" value="${c.due}">
     <div id="chg" class="sm" style="margin-top:6px"></div>
     <div class="row" style="margin-top:12px"><button class="btn ok grow" id="pk">تم الدفع، اقفل الأوردر</button><button class="btn" id="pp">قفل وطباعة</button></div>`, m => {
     let k = 'cash'; const seg = () => m.querySelectorAll('#pm button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); seg();
@@ -1273,10 +1297,10 @@ function vAdmin(m) {
   }
   if (ATAB === 'areas') {
     ab.innerHTML = `<div class="card"><div class="row"><h3 class="grow">المناطق: كل منطقة تتبع أقرب فرع ومصاريف التوصيل بتاعتها</h3><button class="btn p sm" id="na">+ منطقة</button></div>
-      <table><tr><th>المنطقة</th><th>الفرع المسؤول</th><th>التوصيل</th><th></th></tr>${S.areas.map(a => `<tr><td><input data-an="${a.id}" value="${esc(a.n)}"></td><td><select data-ab="${a.id}">${S.branches.map(b => `<option value="${b.id}" ${a.branch === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></td><td style="width:110px"><input type="number" data-af="${a.id}" value="${a.fee}"></td><td><button class="btn sm bad" data-ad="${a.id}">حذف</button></td></tr>`).join('')}</table>
+      <table><tr><th>المنطقة</th><th>الفرع المسؤول</th><th>التوصيل</th><th></th></tr>${S.areas.map(a => `<tr><td><input data-an="${a.id}" value="${esc(a.n)}"></td><td><select data-ab="${a.id}">${S.branches.map(b => `<option value="${b.id}" ${a.branch === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></td><td style="width:110px"><input type="text" inputmode="decimal" data-af="${a.id}" value="${a.fee}"></td><td><button class="btn sm bad" data-ad="${a.id}">حذف</button></td></tr>`).join('')}</table>
       <div class="row" style="margin-top:10px"><button class="btn g" id="sa">حفظ المناطق</button></div></div>
       <div class="card" style="margin-top:14px"><h3>الفروع</h3><p class="sm mut">مكان الفرع: الصق لينك جوجل ماب للفرع أو الإحداثيات (مثلاً 30.0921, 31.3264)، أو افتح البرنامج على جهاز الفرع نفسه ودوس "📍 من الجهاز ده". النطاق هو المسافة المسموحة حوالين الفرع بالمتر.</p>
-      <table><tr><th>الفرع</th><th>العنوان</th><th>المكان</th><th>النطاق (متر)</th><th></th></tr>${S.branches.map(b => `<tr><td style="width:130px"><input data-bn="${b.id}" value="${esc(b.n)}"></td><td><input data-ba="${b.id}" value="${esc(b.addr)}"></td><td style="min-width:210px"><input data-bl="${b.id}" placeholder="لينك جوجل ماب أو إحداثيات" value="${typeof b.lat === 'number' ? b.lat + ', ' + b.lng : ''}"></td><td style="width:90px"><input type="number" data-br="${b.id}" value="${b.r || 150}" min="30" max="2000"></td><td style="white-space:nowrap"><button class="btn sm" data-here="${b.id}">📍 من الجهاز ده</button>${typeof b.lat === 'number' ? ` <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${b.lat},${b.lng}">شوفه</a>` : ''}</td></tr>`).join('')}</table>
+      <table><tr><th>الفرع</th><th>العنوان</th><th>المكان</th><th>النطاق (متر)</th><th></th></tr>${S.branches.map(b => `<tr><td style="width:130px"><input data-bn="${b.id}" value="${esc(b.n)}"></td><td><input data-ba="${b.id}" value="${esc(b.addr)}"></td><td style="min-width:210px"><input data-bl="${b.id}" placeholder="لينك جوجل ماب أو إحداثيات" value="${typeof b.lat === 'number' ? b.lat + ', ' + b.lng : ''}"></td><td style="width:90px"><input type="text" inputmode="decimal" data-br="${b.id}" value="${b.r || 150}" min="30" max="2000"></td><td style="white-space:nowrap"><button class="btn sm" data-here="${b.id}">📍 من الجهاز ده</button>${typeof b.lat === 'number' ? ` <a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${b.lat},${b.lng}">شوفه</a>` : ''}</td></tr>`).join('')}</table>
       <div class="row" style="margin-top:10px"><button class="btn g" id="sb">حفظ الفروع</button><button class="btn" id="nb">+ فرع جديد</button></div></div>`;
     $('#na').onclick = () => { S.areas.push({ id: uid(), n: 'منطقة جديدة', branch: S.branches[0].id, fee: 25 }); save(); render(); };
     ab.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => sure('تحذف المنطقة دي؟', () => { S.areas = S.areas.filter(a => a.id !== b.dataset.ad); save(); render(); }));
@@ -1299,13 +1323,13 @@ function vAdmin(m) {
     const chk = (k, t) => `<label style="display:inline-flex;gap:6px;align-items:center;margin-inline-end:14px"><input type="checkbox" style="width:auto" data-on="${k}:${t}" ${st[k][t] ? 'checked' : ''}>${TYPES[t]}</label>`;
     const on = k => `<div>${Object.keys(TYPES).map(t => chk(k, t)).join('')}</div>`;
     ab.innerHTML = `<div class="card" style="max-width:620px"><h3>الضرايب والخدمة</h3>
-      <label>القيمة المضافة %</label><input id="sv" type="number" step="0.1" value="${st.vat}">
+      <label>القيمة المضافة %</label><input id="sv" type="text" inputmode="decimal" step="0.1" value="${st.vat}">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="si" style="width:auto" ${st.vatIncluded ? 'checked' : ''}> أسعار المنيو شاملة القيمة المضافة</label>
-      <label>الخدمة (سيرفيس) % <span class="mut">(0 = مفيش)</span></label><input id="ss" type="number" step="0.1" value="${st.service}"><label>تتحسب على:</label>${on('serviceOn')}
-      <label>ضريبة السياحة % <span class="mut">(0 = مفيش)</span></label><input id="su" type="number" step="0.1" value="${st.tourism}"><label>تتحسب على:</label>${on('tourismOn')}
+      <label>الخدمة (سيرفيس) % <span class="mut">(0 = مفيش)</span></label><input id="ss" type="text" inputmode="decimal" step="0.1" value="${st.service}"><label>تتحسب على:</label>${on('serviceOn')}
+      <label>ضريبة السياحة % <span class="mut">(0 = مفيش)</span></label><input id="su" type="text" inputmode="decimal" step="0.1" value="${st.tourism}"><label>تتحسب على:</label>${on('tourismOn')}
       <p class="sm mut">الحسبة: الخدمة وضريبة السياحة على قيمة الأكل بعد الخصم، والقيمة المضافة على الأكل + الخدمة. مصاريف التوصيل لكل منطقة من تبويب "المناطق والفروع".</p>
       <h3 style="margin-top:14px">الهولد</h3>
-      <label>نسبة المقدم لأول أوردر دليفري %</label><input id="sd" type="number" value="${st.depositPct}">
+      <label>نسبة المقدم لأول أوردر دليفري %</label><input id="sd" type="text" inputmode="decimal" value="${st.depositPct}">
       <div class="row" style="margin-top:12px"><button class="btn g" id="ssv">حفظ</button></div></div>
       ${ME.role === 'admin' && !ONLINE ? `<div class="card" style="max-width:620px;margin-top:14px"><h3>بيانات التجربة</h3><p class="sm mut">ترجّع السيستم زي ما كان أول مرة (بيمسح كل الأوردرات والتعديلات من الجهاز ده).</p><button class="btn bad" id="rst">مسح بيانات التجربة</button></div>` : ''}`;
     $('#ssv').onclick = () => {
