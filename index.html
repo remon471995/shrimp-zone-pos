@@ -455,7 +455,7 @@ function needSup(what, cb) {
     <p id="serr" class="sm" style="color:var(--bad)"></p>
     <div class="row"><button class="btn p grow" id="sok">موافقة</button></div>`, m => {
     const go = async () => { const pin = $('#spin', m).value; let u = null; if (ONLINE) { try { u = await rpc('sz_check_sup', { p_token: TOKEN, p_pin: pin }); } catch (e) { $('#serr', m).textContent = e.code === 'too_many' ? 'محاولات كتير. استنى دقيقة.' : 'مفيش اتصال بالسيرفر.'; return; } if (u) u = S.users.find(x => x.id === u.id) || u; } else u = S.users.find(u => u.pin === pin && (u.role === 'sup' || u.role === 'admin') && !u.off); if (!u) { $('#serr', m).textContent = 'الرقم ده مش لمشرف.'; return; } close(); cb(u); };
-    $('#sok', m).onclick = go; $('#spin', m).onkeydown = e => e.key === 'Enter' && go(); setTimeout(() => $('#spin', m).focus(), 30);
+    $('#sok', m).onclick = go; $('#spin', m).onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#spin', m).focus(), 30);
   });
 }
 let closeFn = null;
@@ -471,7 +471,7 @@ function modal(html, init) {
 function ask(title, val, cb, ph = '') {
   modal(`<h2>${esc(title)} <button class="btn sm" data-x>✕</button></h2><input id="askv" value="${esc(val || '')}" placeholder="${esc(ph)}"><div class="row" style="margin-top:12px"><button class="btn" data-x>رجوع</button><button class="btn p grow" id="askok">تمام</button></div>`, m => {
     const go = () => { const v = $('#askv', m).value.trim(); close(); cb(v); };
-    $('#askok', m).onclick = go; $('#askv', m).onkeydown = e => e.key === 'Enter' && go(); setTimeout(() => $('#askv', m).focus(), 30);
+    $('#askok', m).onclick = go; $('#askv', m).onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#askv', m).focus(), 30);
   });
 }
 function sure(msg, cb) {
@@ -539,7 +539,7 @@ function renderLogin(app) {
   const inp = $('#pin');
   const go = async () => { if ($('#err')) $('#err').textContent = ''; const ok = await login(inp.value); if (ok === 'shown') { inp.value = ''; return; } if (!ok && $('#err')) { $('#err').textContent = 'الرقم السري غلط، أو اليوزر ده موقوف.'; inp.value = ''; } };
   app.querySelectorAll('[data-k]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const k = b.dataset.k; if (k === 'مسح') inp.value = ''; else if (k === 'دخول') go(); else inp.value += k; inp.focus(); }; });
-  inp.onkeydown = e => e.key === 'Enter' && go(); inp.focus();
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); }; inp.focus();
 }
 
 /* ---------- menu + cart widget (shared by call center and POS) ---------- */
