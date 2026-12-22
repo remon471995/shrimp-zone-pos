@@ -96,7 +96,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .mask{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
 .modal{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(480px,100%);max-height:92vh;overflow:auto}
 .modal h2{display:flex;justify-content:space-between;align-items:center}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:60;box-shadow:0 8px 30px #0008}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:70;box-shadow:0 8px 30px #0008}
 .alert{background:#3d1a10;border:1px solid var(--coral);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .note{background:#2a2412;border:1px solid #5a4520;color:var(--gold);border-radius:10px;padding:8px 12px;font-size:13.5px}
 /* receipt */
@@ -155,3 +155,12 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .tnum{font-size:34px;font-weight:800;line-height:1}
 .tnum::before{content:"ترابيزة ";font-size:15px;font-weight:600;color:var(--mut)}
 .ttot{font-size:20px;font-weight:700;color:var(--gold)}
+/* item options, nested picker, receipt preview */
+.modl{color:var(--gold)}
+.km{font-size:17px;color:var(--coral);font-weight:700}
+.mask.sub{z-index:60;background:rgba(0,0,0,.55)}
+.mods{display:grid;gap:6px}
+.mod{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;margin:0}
+.mod:has(input:checked){border-color:var(--gold);background:rgba(255,179,71,.08)}
+.rcpt{background:#fff;color:#000;padding:12px;border-radius:8px;font-size:13px;max-width:330px;margin:0 auto;font-family:Tahoma,sans-serif}
+.rcpt table{width:100%}.rcpt td{color:#000;border:0;padding:1px 0}.rcpt hr{border:0;border-top:1px dashed #000}.rcpt .c{text-align:center}.rcpt .l{text-align:left}.rcpt .sm{font-size:.9em}

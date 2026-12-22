@@ -101,7 +101,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .mask{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}
 .modal{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(480px,100%);max-height:92vh;overflow:auto}
 .modal h2{display:flex;justify-content:space-between;align-items:center}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:60;box-shadow:0 8px 30px #0008}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:70;box-shadow:0 8px 30px #0008}
 .alert{background:#3d1a10;border:1px solid var(--coral);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .note{background:#2a2412;border:1px solid #5a4520;color:var(--gold);border-radius:10px;padding:8px 12px;font-size:13.5px}
 /* receipt */
@@ -160,6 +160,15 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .tnum{font-size:34px;font-weight:800;line-height:1}
 .tnum::before{content:"ترابيزة ";font-size:15px;font-weight:600;color:var(--mut)}
 .ttot{font-size:20px;font-weight:700;color:var(--gold)}
+/* item options, nested picker, receipt preview */
+.modl{color:var(--gold)}
+.km{font-size:17px;color:var(--coral);font-weight:700}
+.mask.sub{z-index:60;background:rgba(0,0,0,.55)}
+.mods{display:grid;gap:6px}
+.mod{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;margin:0}
+.mod:has(input:checked){border-color:var(--gold);background:rgba(255,179,71,.08)}
+.rcpt{background:#fff;color:#000;padding:12px;border-radius:8px;font-size:13px;max-width:330px;margin:0 auto;font-family:Tahoma,sans-serif}
+.rcpt table{width:100%}.rcpt td{color:#000;border:0;padding:1px 0}.rcpt hr{border:0;border-top:1px dashed #000}.rcpt .c{text-align:center}.rcpt .l{text-align:left}.rcpt .sm{font-size:.9em}
 </style></head><body><div id="app"></div><div id="receipt"></div>
 <script type="application/json" id="menu">{"cats":[{"id":"meals","n":"وجبات","vl":[],"items":[{"id":"meals:0","n":"جمبري بترفلاي","p":[525],"d":"جمبري بترفلاي + أرز صيادية"},{"id":"meals:1","n":"جمبري مشوي فرن","p":[495],"d":"جمبري قشر وسط مشوي في الفرن مع خضار + أرز صيادية"},{"id":"meals:2","n":"جمبري زبدة","p":[595],"d":"جمبري مخلي مع زبدة وثوم وخضار + أرز صيادية"},{"id":"meals:3","n":"جمبري سويت اند ساور","p":[595],"d":"جمبري مخلي مع صوص سويت اند ساور + أرز صيادية"},{"id":"meals:4","n":"جمبري مكسيكي","p":[550],"d":"جمبري مخلي مكسيكي حار مع صوص باربكيو + أرز صيادية"},{"id":"meals:5","n":"جمبري اسكندراني","p":[495],"d":"جمبري قشر على الطريقة الاسكندراني + أرز صيادية"},{"id":"meals:6","n":"جمبري مقلي راس وديل كرسبي","p":[525],"d":"جمبري كرسبي راس وديل + أرز صيادية"},{"id":"meals:7","n":"فيليه مقلي كرسبي","p":[320],"d":"سمك فيليه مقلي + أرز صيادية"},{"id":"meals:8","n":"فيليه تارتار","p":[350],"d":"سمك فيليه مقلي مع صوص التارتار + أرز صيادية"},{"id":"meals:9","n":"سالمون بالصوص الحار أو زبدة وثوم","p":[750],"d":"سالمون مشوي مع صوص حار + أرز صيادية"},{"id":"meals:10","n":"سالمون بكريمة الليمون","p":[750],"d":"سالمون مشوي مع صوص + أرز صيادية"}]},{"id":"mini","n":"ميني صواني","vl":[],"items":[{"id":"mini:0","n":"المفتري","p":[850],"d":"3 جمبري بترفلاي + 3 جمبري مشوي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + شرمب شوت + أرز"},{"id":"mini:1","n":"العتاولة","p":[925],"d":"3 جمبري بترفلاي + 3 جمبري راس وديل كرسبي + 5 جمبري مقلي + 2 فيليه كرسبي + 3 بلح بحر + 1 كابوريا + شرمب شوت + أرز"},{"id":"mini:2","n":"هاني فود","p":[925],"d":"5 جمبري بترفلاي + 2 جمبري راس وديل كرسبي + 5 جمبري مقلي + 1 كابوريا + 2 بلح بحر + شرمب شوت + أرز"},{"id":"mini:3","n":"الهنا","p":[695],"d":"3 جمبري بترفلاي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + 2 فيليه كرسبي + شرمب شوت + أرز"}]},{"id":"trays","n":"عرض الصواني","vl":[],"items":[{"id":"trays:0","n":"صينية يلا بينا","p":[1750],"d":"¼ ك فيليه كرسبي + ¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:1","n":"الكيس الحراري","p":[1950],"d":"¾ ك جمبري + ¼ ك بلح بحر + أرز"},{"id":"trays:2","n":"صينية ابن حلال","p":[2995],"d":"¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + ¼ ك جمبري ديناميت + ¼ ك فيليه كرسبي + ¼ طاجن الوحش + أرز + 4 توت كوليسترول"},{"id":"trays:3","n":"صينية الفياجرا","p":[3200],"d":"½ ك جمبري مشوي + ½ ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك كابوريا اسكندراني + أرز"},{"id":"trays:4","n":"صينية البترفلاي","p":[3250],"d":"1 ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك فيليه كرسبي + أرز"},{"id":"trays:5","n":"صينية شرمباوي","p":[3950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك فيليه كرسبي بصوص التارتار + ½ ك بلح بحر + أرز"},{"id":"trays:6","n":"صينية هاني فود","p":[4500],"d":"2 استاكوزا + ½ ك جمبري بترفلاي + ¼ ك جمبري ديناميت + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:7","n":"المزاج العالي","p":[4750],"d":"2 استاكوزا + ½ ك كابوريا اسكندراني + ¼ ك سبيط كرسبي + ¼ ك جمبري بترفلاي + ¼ ك جمبري مشوي + ¼ ك بلح بحر + أرز"},{"id":"trays:8","n":"صينية زلزال","p":[5150],"d":"2 استاكوزا + ¼ ك جمبري مشوي + ½ ك جمبري بترفلاي + ¼ ك بلح البحر + ¼ ك جمبري راس وديل كرسبي + ¼ ك فيليه كرسبي + ¼ ك كابوريا + أرز"},{"id":"trays:9","n":"صينية مزاجنجي","p":[5450],"d":"½ ك جمبري راس وديل كرسبي + ½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + أرز"},{"id":"trays:10","n":"تورتة الفورسيزون","p":[6950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:11","n":"صينية عم المجال","p":[9495],"d":"1 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + ½ ك جمبري ديناميت + ½ ك بلح بحر + 1 ك فيليه كرسبي + أرز"},{"id":"trays:12","n":"صينية شرمب زون","p":[10950],"d":"3 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري مشوي + 1 ك فيليه كرسبي + ½ ك جمبري راس وديل كرسبي + ½ ك سبيط كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:13","n":"صينية نمبر وان","p":[10950],"d":"1.5 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + 1.5 ك فيليه كرسبي + ½ ك سبيط كرسبي + 1 ك بلح بحر + أرز"},{"id":"trays:14","n":"صينية ملوك الفسفور","p":[14950],"d":"5 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مشوي + ½ ك جمبري زبدة + ½ ك سبيط كرسبي + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:15","n":"صينية كينج زون","p":[18650],"d":"6 استاكوزا + 1 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري مشوي + 1 ك سبيط كرسبي + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:16","n":"صينية المماليك","p":[19950],"d":"8 استاكوزا + 1.5 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري اسكندراني + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1.5 ك كابوريا اسكندراني + أرز"}]},{"id":"tagines","n":"الطواجن","vl":[],"items":[{"id":"tagines:0","n":"طاجن ديناميت","p":[750],"d":"بيض سبيط، جمبري، سبيط"},{"id":"tagines:1","n":"طاجن كافيار","p":[895],"d":"كافيار، فيليه، جمبري، بلح بحر، سبيط"},{"id":"tagines:2","n":"طاجن بيض سبيط صيادية أو وايت صوص","p":[895],"d":""},{"id":"tagines:3","n":"طاجن جمبري وايت صوص","p":[695],"d":""},{"id":"tagines:4","n":"طاجن هاني فود","p":[850],"d":"بلح بحر، كابوريا، بيض سبيط، جمبري، سبيط"},{"id":"tagines:5","n":"طاجن جمبري صيادية","p":[650],"d":""},{"id":"tagines:6","n":"طاجن سي فود وايت صوص","p":[650],"d":""},{"id":"tagines:7","n":"طاجن سي فود صيادية","p":[650],"d":""},{"id":"tagines:8","n":"طاجن جمبري بالمايونيز والموتزاريلا","p":[695],"d":"جمبري مقلي غرقان في المايونيز والموتزاريلا على الأرز"},{"id":"tagines:9","n":"طاجن الوحش أبو سمنة بلدي","p":[995],"d":""},{"id":"tagines:10","n":"طاجن القنبلة","p":[850],"d":"جمبري، سبيط، بطارخ، بيض سبيط، فيليه"}]},{"id":"soup","n":"الشوربة","vl":[],"items":[{"id":"soup:0","n":"شوربة جمبري بيسك","p":[310],"d":""},{"id":"soup:1","n":"شوربة سي فود بالكريمة","p":[375],"d":""},{"id":"soup:2","n":"شوربة هاني فود","p":[695],"d":""},{"id":"soup:3","n":"ملوخية بالجمبري","p":[275],"d":""},{"id":"soup:4","n":"شرمب شوت","p":[75],"d":""},{"id":"soup:5","n":"توت كوليسترول","p":[50],"d":""}]},{"id":"pasta","n":"الباستا","vl":[],"items":[{"id":"pasta:0","n":"باستا فرن جمبري كريمة","p":[450],"d":""},{"id":"pasta:1","n":"باستا فرن سي فود كريمة","p":[495],"d":""},{"id":"pasta:2","n":"باستا ريد صوص بالجمبري","p":[395],"d":""},{"id":"pasta:3","n":"باستا فرن جمبري مكس تشيز","p":[495],"d":""},{"id":"pasta:4","n":"باستا ألفريدو جمبري","p":[425],"d":""},{"id":"pasta:5","n":"باستا ألفريدو بالكافيار","p":[795],"d":""},{"id":"pasta:6","n":"باستا هاني فود","p":[595],"d":""}]},{"id":"rice","n":"الأرز","vl":["صغير","كبير"],"items":[{"id":"rice:0","n":"أرز صيادية سادة","p":[60],"d":""},{"id":"rice:1","n":"أرز جمبري ديناميت","p":[250,320],"d":""},{"id":"rice:2","n":"أرز جمبري تارتار","p":[250,320],"d":""},{"id":"rice:3","n":"أرز جمبري مقلي","p":[250,320],"d":""},{"id":"rice:4","n":"أرز فيليه كرسبي","p":[160,190],"d":""}]},{"id":"sand","n":"السندوتشات","vl":["بلدي","فينو"],"items":[{"id":"sand:0","n":"ساندوتش جمبري ديناميت حار","p":[165,220],"d":""},{"id":"sand:1","n":"ساندوتش جمبري تارتار","p":[165,220],"d":""},{"id":"sand:2","n":"ساندوتش جمبري بالمايونيز","p":[165,220],"d":""},{"id":"sand:3","n":"ساندوتش جمبري حار بالجبنة","p":[165,220],"d":""},{"id":"sand:4","n":"ساندوتش جمبري مقلي","p":[165,220],"d":""},{"id":"sand:5","n":"ساندوتش جمبري كرسبي","p":[165,220],"d":""},{"id":"sand:6","n":"ساندوتش جمبري فاهيتا","p":[165,220],"d":""},{"id":"sand:7","n":"ساندوتش سبيط كرسبي","p":[185,220],"d":""},{"id":"sand:8","n":"ساندوتش سمك فيليه كرسبي","p":[95,150],"d":""}]},{"id":"starters","n":"مقبلات","vl":[],"items":[{"id":"starters:0","n":"فرايز","p":[70],"d":""},{"id":"starters:1","n":"فرايز مكس صوصات","p":[120],"d":""},{"id":"starters:2","n":"فرايز شرمب ديناميت","p":[295],"d":""},{"id":"starters:3","n":"شرمب ديناميت","p":[275],"d":""},{"id":"starters:4","n":"شرمب تارتار","p":[275],"d":""},{"id":"starters:5","n":"شرمب مايونيز","p":[275],"d":""}]},{"id":"salads","n":"السلطات والصوصات","vl":[],"items":[{"id":"salads:0","n":"طحينة","p":[45],"d":""},{"id":"salads:1","n":"بابا غنوج","p":[50],"d":""},{"id":"salads:2","n":"سلطة خضرا","p":[45],"d":""},{"id":"salads:3","n":"سلطة سيزر","p":[195],"d":""},{"id":"salads:4","n":"سلطة سيزر جمبري","p":[395],"d":""},{"id":"salads:5","n":"سلطة بنجر","p":[50],"d":""},{"id":"salads:6","n":"سلطة رنجة","p":[110],"d":""},{"id":"salads:7","n":"مخلل","p":[30],"d":""},{"id":"salads:8","n":"رنجة بالكافيار","p":[220],"d":""},{"id":"salads:9","n":"ثومية","p":[40],"d":""},{"id":"salads:10","n":"باذنجان مخلل","p":[40],"d":""},{"id":"salads:11","n":"طماطم متبلة","p":[45],"d":""},{"id":"salads:12","n":"كفر عيش","p":[20],"d":""},{"id":"salads:13","n":"زيتون تفاح مخلل","p":[50],"d":""},{"id":"salads:14","n":"زبادي بالخيار","p":[50],"d":""},{"id":"salads:15","n":"جرجير وليمون وفلفل","p":[25],"d":""},{"id":"salads:16","n":"صوص ديناميت","p":[50],"d":""},{"id":"salads:17","n":"صوص باربكيو","p":[50],"d":""},{"id":"salads:18","n":"صوص تارتار","p":[50],"d":""},{"id":"salads:19","n":"صوص بترفلاي","p":[50],"d":""},{"id":"salads:20","n":"صوص بهاريز","p":[195],"d":""}]},{"id":"drinks","n":"مشروبات","vl":[],"items":[{"id":"drinks:0","n":"مشروب غازي","p":[30],"d":""},{"id":"drinks:1","n":"مياه","p":[20],"d":""},{"id":"drinks:2","n":"ليمون نعناع","p":[50],"d":""},{"id":"drinks:3","n":"شاي","p":[25],"d":""},{"id":"drinks:4","n":"جوافة نعناع","p":[80],"d":""},{"id":"drinks:5","n":"إسبريسو","p":[60],"d":""},{"id":"drinks:6","n":"عصير برتقال","p":[60],"d":""},{"id":"drinks:7","n":"آيس كريم","p":[40],"d":""},{"id":"drinks:8","n":"قهوة","p":[40],"d":""}]}]}</script>
 <script>window.SZ_CONFIG={"url":"https://gbydohydazgpryyydmnu.supabase.co","key":"sb_publishable_Vzb9-umDkvDwJZrSVN7qcg_aT1equTl"};</script>
@@ -238,12 +247,13 @@ function seed() {
 const SB = window.SZ_CONFIG && window.SZ_CONFIG.url ? window.SZ_CONFIG : null;
 const ONLINE = !!SB;
 let S = ONLINE ? emptyState() : load();
-function emptyState() { return { v: 2, settings: { vat: 14, vatIncluded: true, service: 0, serviceOn: {}, tourism: 0, tourismOn: {}, depositPct: 50 }, branches: [], areas: [], users: [], drivers: [], menu: { cats: [] }, off: {}, customers: [], orders: [], audit: [] }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) { if (!s.drivers) s.drivers = seedDrivers(s.branches); if (!s.menu) s.menu = JSON.parse(JSON.stringify(MENU0)); return s; } } catch (e) {} const s = seed(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} return s; }
+function emptyState() { return { v: 2, settings: { vat: 14, vatIncluded: true, service: 0, serviceOn: {}, tourism: 0, tourismOn: {}, depositPct: 50 }, branches: [], areas: [], users: [], drivers: [], menu: { cats: [] }, off: {}, customers: [], orders: [], audit: [], shifts: [] }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) { if (!s.drivers) s.drivers = seedDrivers(s.branches); if (!s.menu) s.menu = JSON.parse(JSON.stringify(MENU0)); if (!s.shifts) s.shifts = []; return s; } } catch (e) {} const s = seed(); s.shifts = s.shifts || []; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} return s; }
 const bc = !ONLINE && 'BroadcastChannel' in window ? new BroadcastChannel('sz-pos') : null;
 function save(evt) {
   if (ONLINE) { schedulePush(); return; }
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} bc && bc.postMessage(evt || 'sync');
+  setTimeout(() => autoPrintKitchen(), 0);
 }
 function notifyNew(beforeN, beforeW) {
   const fresh = S.orders.filter(o => o.status === 'new' && !beforeN.has(o.id) && (!ME || !BR_ROLES.includes(ME.role) || o.branch === ME.branch));
@@ -259,7 +269,7 @@ function notifyReady(beforeR) {
 }
 function external(evt) {
   const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
-  S = load(); notifyNew(n, w); notifyReady(rd); render();
+  S = load(); notifyNew(n, w); notifyReady(rd); render(); autoPrintKitchen();
 }
 bc && (bc.onmessage = e => external(e.data));
 window.addEventListener('storage', e => { if (e.key === KEY && !bc && !ONLINE) external(); });
@@ -275,7 +285,7 @@ async function rpc(fn, args) {
 }
 function netState(ok) { if (ok === NET_OK) return; NET_OK = ok; const b = $('#net'); if (b) b.classList.toggle('hide', ok); if (!ok) toast('مفيش اتصال بالسيرفر. التعديلات هتتبعت أول ما النت يرجع.'); }
 function snapshot() {
-  SYNCED = { orders: new Map(S.orders.map(o => [o.id, JSON.stringify(o)])), customers: new Map(S.customers.map(c => [c.phone, JSON.stringify(c)])), docs: new Map(DOCS.map(k => [k, JSON.stringify(S[k === 'menu' ? 'menu' : k])])), users: new Map(S.users.map(u => [u.id, JSON.stringify(u)])) };
+  SYNCED = { orders: new Map(S.orders.map(o => [o.id, JSON.stringify(o)])), customers: new Map(S.customers.map(c => [c.phone, JSON.stringify(c)])), docs: new Map(DOCS.map(k => [k, JSON.stringify(S[k === 'menu' ? 'menu' : k])])), users: new Map(S.users.map(u => [u.id, JSON.stringify(u)])), shifts: new Map((S.shifts || []).map(x => [x.id, JSON.stringify(x)])) };
 }
 function diff() {
   const p = {}, ord = S.orders.filter(o => SYNCED.orders.get(o.id) !== JSON.stringify(o));
@@ -283,6 +293,7 @@ function diff() {
   const cu = S.customers.filter(c => SYNCED.customers.get(c.phone) !== JSON.stringify(c)); if (cu.length) p.customers = cu;
   const docs = {}; DOCS.forEach(k => { if (SYNCED.docs.get(k) !== JSON.stringify(S[k])) docs[k] = S[k]; }); if (Object.keys(docs).length) p.docs = docs;
   const st = S.users.filter(u => SYNCED.users.get(u.id) !== JSON.stringify(u)); if (st.length) p.staff = st;
+  const sh = (S.shifts || []).filter(x => SYNCED.shifts.get(x.id) !== JSON.stringify(x)); if (sh.length) p.shifts = sh;
   if (AUDIT_Q.length) p.audit = AUDIT_Q.slice();
   return Object.keys(p).length ? p : null;
 }
@@ -292,7 +303,7 @@ async function push() {
   if (pushing) { await pushing; return schedulePush(); }
   const p = diff(); if (!p) return;
   if (ME && ME.role !== 'admin') delete p.staff;
-  const sent = { orders: (p.orders || []).map(o => [o.id, JSON.stringify(o)]), customers: (p.customers || []).map(c => [c.phone, JSON.stringify(c)]), docs: Object.keys(p.docs || {}).map(k => [k, JSON.stringify(S[k])]), staff: (p.staff || []).map(u => u.id), audit: (p.audit || []).length };
+  const sent = { orders: (p.orders || []).map(o => [o.id, JSON.stringify(o)]), customers: (p.customers || []).map(c => [c.phone, JSON.stringify(c)]), docs: Object.keys(p.docs || {}).map(k => [k, JSON.stringify(S[k])]), staff: (p.staff || []).map(u => u.id), shifts: (p.shifts || []).map(x => [x.id, JSON.stringify(x)]), audit: (p.audit || []).length };
   pushing = (async () => {
     try {
       const staffOut = (p.staff || []).map(u => ({ ...u }));
@@ -302,16 +313,18 @@ async function push() {
       (r.orders || []).forEach(x => { const o = S.orders.find(o => o.id === x.id); if (o && o.no !== x.no) { o.no = x.no; renum = true; } });
       sent.orders.forEach(([id, js]) => { const o = S.orders.find(o => o.id === id); SYNCED.orders.set(id, o ? JSON.stringify(o) : js); });
       sent.customers.forEach(([k, js]) => SYNCED.customers.set(k, js));
+      sent.shifts.forEach(([k, js]) => SYNCED.shifts.set(k, js));
       sent.docs.forEach(([k, js]) => SYNCED.docs.set(k, js));
       sent.staff.forEach(id => { const u = S.users.find(u => u.id === id); if (u) { delete u.pin; SYNCED.users.set(id, JSON.stringify(u)); } });
       AUDIT_Q.splice(0, sent.audit);
-      if (renum) render();
+      if (renum) { render(); autoPrintKitchen(); }
     } catch (e) {
       if (e.code === 'no_session') return sessionEnded();
       if (e.code === 'pin_taken' || e.code === 'self_lock' || e.code === 'forbidden' || e.code === 'bad_pin') {
         toast({ pin_taken: 'الرقم السري ده مستخدم لموظف تاني. اختار رقم تاني.', self_lock: 'مينفعش تشيل صلاحية الأدمن من نفسك.', forbidden: 'معندكش صلاحية للتعديل ده.', bad_pin: 'الرقم السري لازم يكون 4 لـ 8 أرقام.' }[e.code]);
         (p.staff || []).forEach(u => { const old = SYNCED.users.get(u.id); const i = S.users.findIndex(x => x.id === u.id); if (old && i >= 0) S.users[i] = JSON.parse(old); else if (i >= 0) S.users.splice(i, 1); });
         DOCS.forEach(k => { if (p.docs && p.docs[k]) S[k] = JSON.parse(SYNCED.docs.get(k)); });
+        (p.shifts || []).forEach(x => { const old = SYNCED.shifts.get(x.id), i = S.shifts.findIndex(y => y.id === x.id); if (old && i >= 0) S.shifts[i] = JSON.parse(old); else if (i >= 0) S.shifts.splice(i, 1); });
         render(); return;
       }
       netState(false); clearTimeout(pushT); pushT = setTimeout(push, 4000);
@@ -322,25 +335,27 @@ async function push() {
 // Update records in place: open dialogs hold references to them, and a poll must not leave those edits on a detached copy.
 function refill(t, v) { if (t === v) return; Object.keys(t).forEach(k => { delete t[k]; }); Object.assign(t, v); }
 function mergePull(r, first) {
-  const before = first ? '' : JSON.stringify([S.orders, S.users, S.customers, DOCS.map(k => S[k])]);
+  const before = first ? '' : JSON.stringify([S.orders, S.users, S.customers, S.shifts, DOCS.map(k => S[k])]);
   const n = idsOf('new'), w = idsOf('web'), rd = idsOf('ready');
   Object.entries(r.docs || {}).forEach(([k, v]) => { const js = JSON.stringify(v), local = JSON.stringify(S[k]); if (!first && js === local) { SYNCED.docs.set(k, js); return; } if (first || local === SYNCED.docs.get(k)) { S[k] = v; SYNCED.docs.set(k, js); } });
   (r.staff || []).forEach(u => { const i = S.users.findIndex(x => x.id === u.id); const dirty = i >= 0 && SYNCED.users.get(u.id) !== JSON.stringify(S.users[i]); if (dirty && !first) return; if (i >= 0) refill(S.users[i], u); else S.users.push(u); SYNCED.users.set(u.id, JSON.stringify(u)); });
   (r.customers || []).forEach(c => { const i = S.customers.findIndex(x => x.phone === c.phone); const dirty = i >= 0 && SYNCED.customers.get(c.phone) !== JSON.stringify(S.customers[i]); if (dirty && !first) return; if (i >= 0) refill(S.customers[i], c); else S.customers.push(c); SYNCED.customers.set(c.phone, JSON.stringify(c)); });
   (r.orders || []).forEach(o => { const i = S.orders.findIndex(x => x.id === o.id); const dirty = i >= 0 && SYNCED.orders.get(o.id) !== JSON.stringify(S.orders[i]); if (dirty && !first) return; if (i >= 0) refill(S.orders[i], o); else S.orders.unshift(o); SYNCED.orders.set(o.id, JSON.stringify(o)); });
+  (r.shifts || []).forEach(x => { const i = S.shifts.findIndex(y => y.id === x.id); const dirty = i >= 0 && SYNCED.shifts.get(x.id) !== JSON.stringify(S.shifts[i]); if (dirty && !first) return; if (i >= 0) refill(S.shifts[i], x); else S.shifts.push(x); SYNCED.shifts.set(x.id, JSON.stringify(x)); });
   if ((r.orders || []).length) S.orders.sort((a, b) => b.at - a.at);
   if ((r.audit || []).length) { const have = new Set(S.audit.map(a => a.k)); r.audit.forEach(a => { if (!have.has(a.k)) S.audit.push(a); }); S.audit.sort((a, b) => b.at - a.at); }
   if (r.me) { ME = S.users.find(u => u.id === r.me.id) || r.me; }
   REV = Math.max(REV, +r.rev || 0);
   if (!first) { notifyNew(n, w); notifyReady(rd); }
-  const changed = first || JSON.stringify([S.orders, S.users, S.customers, DOCS.map(k => S[k])]) !== before;
+  const changed = first || JSON.stringify([S.orders, S.users, S.customers, S.shifts, DOCS.map(k => S[k])]) !== before;
   return changed;
 }
 async function pull(first) {
   try {
     const r = await rpc('sz_pull', { p_token: TOKEN, p_since: first ? 0 : Math.max(0, REV - 30) });
     netState(true);
-    if (mergePull(r, first) && !document.querySelector('.mask') && !isTyping()) render();
+    const ch = mergePull(r, first); autoPrintKitchen(first);
+    if (ch && !document.querySelector('.mask') && !isTyping()) render();
     else if (!first) pendingRender = true;
   } catch (e) { if (e.code === 'no_session') return sessionEnded(); netState(false); if (first) throw e; }
 }
@@ -437,8 +452,8 @@ function views() {
   if (r === 'call' || r === 'sup' || r === 'admin') v.push(['web', 'أوردرات الموقع'], ['holds', 'الهولد'], ['track', 'متابعة الأوردرات']);
   if (r === 'cash') v.push(['branch', 'أوردرات الفرع'], ['pos', 'فاتورة جديدة'], ['tables', 'الترابيزات']);
   if (r === 'sup' || r === 'admin') v.push(['live', 'كل الأوردرات'], ['pos', 'فاتورة جديدة'], ['tables', 'الترابيزات']);
-  if (r === 'cash') v.push(['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة']);
-  if (r === 'sup' || r === 'admin') v.push(['kitchen', 'شاشة المطبخ']);
+  if (r === 'cash') v.push(['kitchen', 'شاشة المطبخ'], ['stock', 'الأصناف الواقفة'], ['shift', 'الوردية']);
+  if (r === 'sup' || r === 'admin') v.push(['kitchen', 'شاشة المطبخ'], ['shift', 'الورديات']);
   v.push(['history', 'سجل الأوردرات']);
   if (r !== 'call') v.push(['reports', 'التقارير']);
   if (r === 'sup' || r === 'admin') v.push(['audit', 'سجل الموافقات']);
@@ -459,7 +474,7 @@ function needSup(what, cb) {
     $('#sok', m).onclick = go; $('#spin', m).onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#spin', m).focus(), 30);
   });
 }
-let closeFn = null;
+let closeFn = null, SHIFT_ASKED = false;
 function modal(html, init) {
   close();
   const mk = document.createElement('div'); mk.className = 'mask'; mk.innerHTML = `<div class="modal">${html}</div>`;
@@ -506,7 +521,7 @@ document.addEventListener('input', e => { const a = e.target; if (numField(a) &&
 /* ---------- render ---------- */
 function render() {
   const app = $('#app');
-  if (!ME) { MDRAFT = null; return renderLogin(app); }
+  if (!ME) { MDRAFT = null; SHIFT_ASKED = false; AP_INIT = false; return renderLogin(app); }
   if (!VIEW || !views().some(v => v[0] === VIEW)) VIEW = defaultView();
   const cnt = {
     holds: S.orders.filter(o => o.status === 'hold').length,
@@ -519,12 +534,13 @@ function render() {
   const keepScroll = window.scrollY;
   app.innerHTML = `<div class="top"><div class="brand"><i></i>شرمب زون</div>
     <div class="tabs">${views().map(([k, n]) => `<button class="btn ${k === VIEW ? 'on' : ''}" data-v="${k}">${n}${cnt[k] ? `<span class="badge">${cnt[k]}</span>` : ''}</button>`).join('')}</div>
-    <span id="net" class="pill ${NET_OK ? 'hide' : ''}" style="color:var(--bad);border-color:var(--bad)">⚠ مفيش اتصال</span><div class="who"><span class="pill">${ROLES[ME.role]}${ME.branch ? ' · فرع ' + esc(br(ME.branch).n) : ''}</span><b>${esc(ME.n)}</b><button class="btn sm" id="out">خروج</button></div></div><main id="main"></main>`;
+    <span id="net" class="pill ${NET_OK ? 'hide' : ''}" style="color:var(--bad);border-color:var(--bad)">⚠ مفيش اتصال</span><div class="who">${ME.role === 'cash' ? (myShift() ? '<span class="pill" style="color:var(--ok)">الوردية مفتوحة</span>' : '<button class="btn sm bad" id="shq">افتح الوردية</button>') : ''}<button class="btn sm" id="prset" title="إعدادات الطباعة">🖨</button><span class="pill">${ROLES[ME.role]}${ME.branch ? ' · فرع ' + esc(br(ME.branch).n) : ''}</span><b>${esc(ME.n)}</b><button class="btn sm" id="out">خروج</button></div></div><main id="main"></main>`;
   app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; render(); scrollTo(0, 0); });
-  $('#out').onclick = logout;
+  $('#out').onclick = logout; $('#prset').onclick = printSettings; if ($('#shq')) $('#shq').onclick = () => openShiftDialog();
   const m = $('#main');
-  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen, tables: vTables })[VIEW](m);
+  ({ web: vWeb, track: vTrack, customers: vCustomers, call: vCall, holds: vHolds, branch: vBranch, live: vLive, pos: vPos, history: vHistory, reports: vReports, audit: vAudit, admin: vAdmin, stock: vStock, kitchen: vKitchen, tables: vTables, shift: vShift })[VIEW](m);
   window.scrollTo(0, keepScroll);
+  if (ME.role === 'cash' && !SHIFT_ASKED && !myShift() && !document.querySelector('.mask')) { SHIFT_ASKED = true; setTimeout(() => { if (ME && !myShift() && !document.querySelector('.mask')) openShiftDialog(); }, 50); }
 }
 
 function renderLogin(app) {
@@ -545,9 +561,35 @@ function renderLogin(app) {
 
 /* ---------- menu + cart widget (shared by call center and POS) ---------- */
 function isOff(branch, itemId) { return !!(branch && S.off[branch] && S.off[branch][itemId]); }
-function addLine(draft, c, i, k) {
-  const key = i.id + ':' + k, ex = draft.lines.find(l => l.key === key);
-  if (ex) ex.q++; else draft.lines.push({ key, id: i.id, n: i.n, l: (i.p.filter(p => +p > 0).length > 1 && c.vl[k]) || '', p: +i.p[k], q: 1 });
+/* item options ("إضافات"): set per section (c.x) and per item (i.x) as [{n, p}] */
+const parseMods = t => String(t || '').split(/[،,\n]/).map(x => toLatin(x).trim()).filter(Boolean).map(x => { const m = x.match(/^(.*?)\s*\+\s*(\d+(?:\.\d+)?)\s*(?:ج|جنيه)?$/); return m ? { n: m[1].trim(), p: +m[2] } : { n: x, p: 0 }; }).filter(x => x.n).slice(0, 30);
+const modsStr = a => (a || []).map(x => x.n + (x.p ? ' +' + x.p : '')).join('، ');
+const modsOf = (c, i) => [...((c && c.x) || []), ...((i && i.x) || [])];
+const modNames = l => (l.m || []).map(x => x.n).join('، ');
+const modTxt = l => (l.m || []).map(x => x.n + (x.p ? ' +' + money(x.p) : '')).join('، ');
+const lnName = l => esc(l.n) + (l.l ? ' (' + esc(l.l) + ')' : '');
+function addLine(draft, c, i, k, mods) {
+  mods = mods || [];
+  const key = i.id + ':' + k + (mods.length ? ':' + mods.map(x => x.n).join('|') : ''), ex = draft.lines.find(l => l.key === key);
+  if (ex) { ex.q++; return; }
+  const l = { key, id: i.id, n: i.n, l: (i.p.filter(p => +p > 0).length > 1 && c.vl[k]) || '', p: +i.p[k] + mods.reduce((s, x) => s + x.p, 0), q: 1 };
+  if (mods.length) { l.m = mods.map(x => ({ n: x.n, p: x.p })); l.bp = +i.p[k]; }
+  draft.lines.push(l);
+}
+// add an item; if it has options, ask which ones first (in a small window over whatever is open)
+function chooseAdd(draft, c, i, k, onChange) {
+  const ms = modsOf(c, i);
+  if (!ms.length) { addLine(draft, c, i, k); onChange(); return; }
+  const mk = document.createElement('div'); mk.className = 'mask sub';
+  const sz = i.p.filter(p => +p > 0).length > 1 && c.vl[k] ? ' · ' + esc(c.vl[k]) : '';
+  mk.innerHTML = `<div class="modal"><h2>${esc(i.n)}${sz} <button class="btn sm" data-mx>✕</button></h2><p class="sm mut">اختار الإضافات (اختياري)</p>
+    <div class="mods">${ms.map((x, j) => `<label class="mod"><input type="checkbox" data-mj="${j}" style="width:auto"><span class="grow">${esc(x.n)}</span>${x.p ? '<b class="num">+' + money(x.p) + '</b>' : ''}</label>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-plain>من غير إضافات</button><button class="btn p grow" data-ok>أضف</button></div></div>`;
+  document.body.appendChild(mk);
+  const done = sel => { mk.remove(); if (sel) { addLine(draft, c, i, k, sel); onChange(); } };
+  mk.addEventListener('click', e => { if (e.target === mk || e.target.closest('[data-mx]')) done(null); });
+  mk.querySelector('[data-plain]').onclick = () => done([]);
+  mk.querySelector('[data-ok]').onclick = () => done(ms.filter((x, j) => mk.querySelector(`[data-mj="${j}"]`).checked));
 }
 const findItem = id => { for (const c of M().cats) { const i = c.items.find(i => i.id === id); if (i) return [c, i]; } return [null, null]; };
 function itemInfo(id, draft, onChange) {
@@ -558,7 +600,7 @@ function itemInfo(id, draft, onChange) {
     <h3 style="margin-top:12px">المكونات</h3>
     <div style="line-height:1.9">${i.d ? esc(i.d).split(/\s*[+،,]\s*/).map(x => `<span class="pill" style="margin:2px;font-weight:400">${x}</span>`).join('') : '<span class="mut">مفيش مكونات متسجلة للصنف ده. ضيفها من الإعدادات ← المنيو.</span>'}</div>
     ${off ? '<p style="color:var(--bad)">الصنف ده واقف دلوقتي.</p>' : draft ? `<div class="row w" style="margin-top:14px">${prices.map(([p, k]) => `<button class="btn p grow" data-ik="${k}">أضف ${prices.length > 1 && c.vl[k] ? esc(c.vl[k]) + ' · ' : ''}${money(p)} ج</button>`).join('')}</div>` : ''}`, m => {
-    m.querySelectorAll('[data-ik]').forEach(b => b.onclick = () => { addLine(draft, c, i, +b.dataset.ik); close(); onChange(); toast('اتضاف ' + i.n); });
+    m.querySelectorAll('[data-ik]').forEach(b => b.onclick = () => { close(); chooseAdd(draft, c, i, +b.dataset.ik, () => { onChange(); toast('اتضاف ' + i.n); }); });
   });
 }
 function menuWidget(el, draft, onChange) {
@@ -577,7 +619,7 @@ function menuWidget(el, draft, onChange) {
       }).join('') || '<p class="mut">مفيش أصناف بالاسم ده.</p>'}</div>`;
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { draft._cat = b.dataset.c; q = ''; draw(); });
     el.querySelectorAll('[data-info]').forEach(b => b.onclick = () => itemInfo(b.dataset.info, draft, onChange));
-    el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const [c, i] = findItem(b.dataset.add); addLine(draft, c, i, +b.dataset.k); onChange(); });
+    el.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const [c, i] = findItem(b.dataset.add); chooseAdd(draft, c, i, +b.dataset.k, onChange); });
     const s = $('#msq', el); s.oninput = () => { q = s.value.trim(); const pos = s.selectionStart; draw(); const n = $('#msq', el); n.focus(); n.setSelectionRange(pos, pos); };
   };
   draw();
@@ -589,7 +631,7 @@ function cartLines(draft, onChange) {
     document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const l = draft.lines[+b.dataset.i]; l.q += +b.dataset.q; if (l.q <= 0) draft.lines.splice(+b.dataset.i, 1); onChange(); });
     document.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { const l = draft.lines[+b.dataset.ln]; ask('ملاحظة على الصنف', l.note, t => { l.note = t; onChange(); }, 'مثلاً: حار زيادة، من غير بصل'); });
   });
-  return draft.lines.map((l, i) => `<div class="ln"><div><div class="b sm">${esc(l.n)}${l.l ? ' <span class="mut">(' + esc(l.l) + ')</span>' : ''}</div>
+  return draft.lines.map((l, i) => `<div class="ln"><div><div class="b sm">${esc(l.n)}${l.l ? ' <span class="mut">(' + esc(l.l) + ')</span>' : ''}</div>${l.m ? '<div class="sm modl">+ ' + esc(modTxt(l)) + '</div>' : ''}
     <div class="sm mut">${money(l.p)} × ${l.q} = <b style="color:var(--txt)">${money(l.p * l.q)}</b> · <a href="#" data-ln="${i}" style="color:var(--gold)" onclick="return false">${l.note ? esc(l.note) : 'ملاحظة'}</a></div></div>
     <div class="qty"><button class="btn" data-q="-1" data-i="${i}">−</button><b class="num">${l.q}</b><button class="btn" data-q="1" data-i="${i}">+</button></div><div></div></div>`).join('');
 }
@@ -853,7 +895,7 @@ function orderCard(o, actions) {
     ${stepper(o)}
     <div class="sm"><b>${TYPES[o.type]}</b>${o.type === 'dine' ? ' · ترابيزة ' + esc(o.table) : ''} · فرع ${esc(br(o.branch).n)} · ${fmtT(o.at)} <span class="mut">(من ${mins} د)</span> ${o.src === 'call' ? '<span class="pill">كول سنتر</span>' : o.src === 'web' ? '<span class="pill" style="color:var(--blue)">الموقع</span>' : ''}</div>
     ${o.cust ? `<div class="sm">${esc(o.cust.n)} · <a href="tel:${esc(o.cust.phone)}" style="color:var(--gold)">${esc(o.cust.phone)}</a>${o.addr ? '<br>' + esc((area(o.area) || {}).n || '') + ' · ' + esc(o.addr) : ''}</div>` : ''}
-    <ul>${o.lines.map(l => `<li>${l.q} × ${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.note ? ' <span style="color:var(--gold)">· ' + esc(l.note) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}</li>`).join('')}</ul>
+    <ul>${o.lines.map(l => `<li>${l.q} × ${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.m ? ' <span class="modl">+ ' + esc(modNames(l)) + '</span>' : ''}${l.note ? ' <span style="color:var(--gold)">· ' + esc(l.note) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}</li>`).join('')}</ul>
     ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
     <div class="row sm" style="justify-content:space-between"><span>الإجمالي <b class="num">${money(c.total)}</b></span><span class="mut">${o.src === 'web' ? 'من الموقع' : ''}</span></div>
     ${payBadge(o)}
@@ -909,13 +951,72 @@ function vTables(m) {
     <div class="tgrid">${ts.map(o => { const c = calc(o); return `<div class="tcard ${o.status}"><div class="tnum">${esc(o.table)}</div>
       <div class="sm">#${o.no || '…'} · من ${Math.round((now() - o.at) / 60000)} د · ${o.lines.reduce((a, l) => a + l.q, 0)} صنف</div>
       <div class="ttot num">${money(c.total)} ج</div><div class="sm mut">${o.status === 'prep' ? 'في المطبخ' : 'اتقدم'}</div>
-      <div class="row w"><button class="btn sm" data-ta="${o.id}">+ زوّد</button><button class="btn sm" data-tv="${o.id}">الحساب</button><button class="btn sm ok" data-tp="${o.id}">دفع وقفل</button></div></div>`; }).join('')}</div>`;
+      <div class="row w"><button class="btn sm" data-ta="${o.id}">+ زوّد</button><button class="btn sm" data-tv="${o.id}">الحساب</button><button class="btn sm" data-tm="${o.id}">نقل / دمج</button><button class="btn sm" data-ts="${o.id}">تقسيم</button><button class="btn sm ok" data-tp="${o.id}">دفع وقفل</button></div></div>`; }).join('')}</div>`;
   const f = id => S.orders.find(o => o.id === id);
   if ($('#tbb', m)) $('#tbb', m).onchange = e => { KB = e.target.value; render(); };
   $('#tnew', m).onclick = () => { PD = { type: 'dine', table: '', lines: [], branch: bid, name: '', phone: '' }; VIEW = 'pos'; render(); };
   m.querySelectorAll('[data-ta]').forEach(b => b.onclick = () => addItemsDialog(f(b.dataset.ta)));
   m.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => detail(f(b.dataset.tv)));
   m.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => payDialog(f(b.dataset.tp)));
+  m.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => moveTable(f(b.dataset.tm)));
+  m.querySelectorAll('[data-ts]').forEach(b => b.onclick = () => splitBill(f(b.dataset.ts)));
+}
+// move a table's bill to another table; if that table is open too, the two bills become one
+function moveTable(o) {
+  const others = S.orders.filter(x => x !== o && x.branch === o.branch && x.type === 'dine' && !['done', 'cancel'].includes(x.status));
+  modal(`<h2>نقل أو دمج ترابيزة ${esc(o.table)} <button class="btn sm" data-x>✕</button></h2>
+    <label>انقلها لترابيزة رقم</label><div class="row"><input id="mvt" inputmode="numeric"><button class="btn p" id="mvgo">انقل</button></div>
+    ${others.length ? `<label style="margin-top:14px">أو ادمجها في ترابيزة مفتوحة (الحسابين يبقوا حساب واحد)</label><div class="row w">${others.map(x => `<button class="btn" data-mg="${x.id}">ترابيزة ${esc(x.table)} <span class="mut sm">#${x.no || '…'}</span></button>`).join('')}</div>` : ''}`, mk => {
+    setTimeout(() => $('#mvt', mk).focus(), 30);
+    const go = () => {
+      const t = toLatin($('#mvt', mk).value).trim(); if (!t) return toast('اكتب رقم الترابيزة.'); if (t === String(o.table)) return toast('دي نفس الترابيزة.');
+      const ot = openTable(o.branch, t);
+      if (ot) { close(); return sure(`ترابيزة ${t} مفتوحة. تدمج حساب ترابيزة ${o.table} فيها؟`, () => mergeTables(o, ot)); }
+      const was = o.table; o.table = t; log(o, `اتنقلت من ترابيزة ${was} لترابيزة ${t}`); audit('نقل ترابيزة', o, `${was} ← ${t}`); save('order'); close(); render(); toast(`اتنقلت لترابيزة ${t}.`);
+    };
+    $('#mvgo', mk).onclick = go; $('#mvt', mk).onkeydown = e => { if (e.key === 'Enter') go(); };
+    mk.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { const ot = S.orders.find(x => x.id === b.dataset.mg); close(); mergeTables(o, ot); });
+  });
+}
+function mergeTables(src, dst) {
+  if (!src || !dst || src.status === 'done' || dst.status === 'done') return toast('الحساب ده اتقفل خلاص.');
+  if (src.disc || src.noTax || src.noService) return toast(`حساب ترابيزة ${src.table} عليه خصم أو شيل ضرايب. شيله الأول وبعدين ادمج.`);
+  src.lines.forEach(({ add, ...l }) => dst.lines.push(l)); // round tags belong to the old bill
+  if (dst.status === 'ready' && src.status !== 'ready') { dst.status = 'prep'; (dst.times = dst.times || {}).prep = now(); }
+  log(dst, `اتدمج فيها حساب ترابيزة ${src.table} (#${src.no || '…'})`);
+  src.status = 'cancel'; src.merged = { into: dst.id, no: dst.no, at: now() }; src.cancel = { by: ME.id, reason: `اتدمجت في ترابيزة ${dst.table} (#${dst.no || '…'})`, at: now() }; src.lines = []; (src.times = src.times || {}).cancel = now();
+  log(src, src.cancel.reason); audit('دمج ترابيزات', dst, `ترابيزة ${src.table} ← ترابيزة ${dst.table}`);
+  save('order'); render(); toast(`اتدمجت ترابيزة ${src.table} في ترابيزة ${dst.table}.`);
+}
+// split some items off a table's bill into a separate bill (e.g. 5 -> 5/2) that is paid on its own
+function splitBill(o) {
+  const take = o.lines.map(() => 0);
+  modal(`<h2>تقسيم حساب ترابيزة ${esc(o.table)} <button class="btn sm" data-x>✕</button></h2>
+    <p class="sm mut">اختار الأصناف اللي هتتحاسب لوحدها. هتطلع في حساب جديد على نفس الترابيزة. (لو عايز تقسم الحساب بالتساوي، استخدم "تقسيم الدفع" وانت بتحصّل.)</p>
+    <div id="spl"></div><div id="spt" class="sm" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="spok">افصلهم في حساب لوحده</button></div>`, mk => {
+    const draw = () => {
+      $('#spl', mk).innerHTML = o.lines.map((l, i) => `<div class="ln"><div><div class="b sm">${lnName(l)}</div>${l.m ? '<div class="sm modl">+ ' + esc(modNames(l)) + '</div>' : ''}<div class="sm mut">${money(l.p)} · موجود ${l.q}</div></div><div class="qty"><button class="btn" data-sq="-1" data-i="${i}">−</button><b class="num">${take[i]}</b><button class="btn" data-sq="1" data-i="${i}">+</button></div><div></div></div>`).join('');
+      mk.querySelectorAll('[data-sq]').forEach(b => b.onclick = () => { const i = +b.dataset.i; take[i] = Math.max(0, Math.min(o.lines[i].q, take[i] + +b.dataset.sq)); draw(); });
+      const moved = o.lines.map((l, i) => ({ ...l, q: take[i] })).filter(l => l.q > 0);
+      $('#spt', mk).innerHTML = moved.length ? 'الحساب الجديد: <b class="num">' + money(calc({ ...o, lines: moved, disc: null }).total) + '</b> ج' : '';
+    };
+    draw();
+    $('#spok', mk).onclick = () => {
+      const moved = o.lines.map((l, i) => ({ ...l, q: take[i] })).filter(l => l.q > 0);
+      if (!moved.length) return toast('اختار الأصناف الأول.');
+      const left = o.lines.map((l, i) => ({ ...l, q: l.q - take[i] })).filter(l => l.q > 0);
+      if (!left.length) return toast('مينفعش تنقل كل الأصناف. لو عايز تغير الترابيزة استخدم "نقل".');
+      const base = String(o.table).split('/')[0]; let k = 2; while (openTable(o.branch, base + '/' + k)) k++;
+      const n = { id: uid(), no: ONLINE ? null : S.settings.nextNo++, at: now(), src: 'pos', type: 'dine', table: base + '/' + k, branch: o.branch, cust: null, lines: moved, disc: null, noTax: o.noTax || null, noService: o.noService || null, status: o.status, times: { ...(o.times || {}) }, adds: o.adds || 0, by: ME.id, split: o.id, log: [] };
+      o.lines = left;
+      log(n, `اتفصل من حساب ترابيزة ${o.table} (#${o.no || '…'})`); log(o, `اتفصل منها حساب ترابيزة ${n.table}: ` + moved.map(l => l.q + ' × ' + l.n).join('، '));
+      audit('تقسيم حساب', o, `ترابيزة ${o.table} ← ${n.table}`);
+      // the split part was already sent to the kitchen with the original bill: don't print it again
+      try { const P = JSON.parse(localStorage.getItem('sz-printed')) || {}; P[n.id + ':0'] = now(); for (let r = 1; r <= (n.adds || 0); r++) P[n.id + ':' + r] = now(); localStorage.setItem('sz-printed', JSON.stringify(P)); } catch (e) {}
+      S.orders.unshift(n); save('order'); close(); render(); toast(`اتعمل حساب جديد: ترابيزة ${n.table}.`);
+    };
+  });
 }
 function setStatus(o, s, txt) { o.status = s; (o.times = o.times || {})[s] = now(); log(o, txt || ST[s]); save('order'); render(); }
 function branchActions(o) {
@@ -948,25 +1049,64 @@ function cancelOrder(o) {
   needSup('إلغاء الأوردر #' + o.no, sup => { o.status = 'cancel'; o.cancel = { by: sup.id, reason: r.trim(), at: now() }; log(o, 'اتلغى: ' + r.trim(), sup); audit('إلغاء أوردر', o, r.trim() + ' · طلب ' + ME.n, sup); save('order'); render(); }); });
 }
 function payDialog(o) {
+  if (ME.role === 'cash' && !myShift()) return openShiftDialog(() => payDialog(o));
   const c = calc(o);
   modal(`<h2>${o.type === 'delivery' ? 'وصل للعميل' : 'تحصيل'} · #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2>${totalsHtml(o)}
-    <label>طريقة الدفع</label><div class="seg" id="pm">${Object.entries(PAYS).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div>
-    <label>المبلغ المستلم</label><input id="rc" type="text" inputmode="decimal" value="${c.due}">
+    <div id="one"><label>طريقة الدفع</label><div class="seg" id="pm">${Object.entries(PAYS).map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}</div>
+    <label>المبلغ المستلم</label><input id="rc" type="text" inputmode="decimal" value="${c.due}"></div>
+    <div id="many" class="hide"><label>الدفع مقسم <span class="mut sm">(المطلوب ${money(c.due)} ج)</span></label><div id="prs"></div>
+      <div class="row w" style="margin-top:6px"><button class="btn sm" id="padd">+ طريقة دفع</button><span class="sm">قسّم بالتساوي على</span><input id="pn" type="text" inputmode="numeric" value="2" style="width:60px"><span class="sm">أشخاص</span><button class="btn sm" id="peq">قسّم</button></div></div>
     <div id="chg" class="sm" style="margin-top:6px"></div>
+    <button class="btn sm" id="psplit" style="margin-top:8px">تقسيم الدفع (أكتر من طريقة أو أكتر من شخص)</button>
     <div class="row" style="margin-top:12px"><button class="btn ok grow" id="pk">تم الدفع، اقفل الأوردر</button><button class="btn" id="pp">قفل وطباعة</button></div>`, m => {
-    let k = 'cash'; const seg = () => m.querySelectorAll('#pm button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); seg();
-    m.querySelectorAll('#pm button').forEach(b => b.onclick = () => { k = b.dataset.k; seg(); });
-    const chg = () => { const r = +$('#rc', m).value; $('#chg', m).innerHTML = r > c.due ? 'الباقي للعميل: <b>' + money(r - c.due) + '</b>' : ''; }; $('#rc', m).oninput = chg; chg();
-    const done = pr => { const r = +$('#rc', m).value; if (r < c.due) return toast('المبلغ أقل من المطلوب.'); o.pay = { method: k, amount: c.due, at: now(), by: ME.id }; o.closedAt = now(); close(); setStatus(o, 'done', (o.type === 'delivery' ? 'وصل للعميل واتحصل ' : 'اتقفل واتحصل ') + money(c.due) + ' ' + PAYS[k] + (o.driver ? ' (الطيار ' + o.driver + ')' : '')); if (pr) printReceipt(o); };
+    let k = 'cash', split = false, rows = [];
+    const seg = () => m.querySelectorAll('#pm button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); seg();
+    m.querySelectorAll('#pm button').forEach(b => b.onclick = () => { k = b.dataset.k; seg(); chg(); });
+    const sumRows = () => rows.reduce((s, r) => s + (+r.a || 0), 0);
+    const drawRows = () => {
+      $('#prs', m).innerHTML = rows.map((r, i) => `<div class="row" style="margin:4px 0"><select data-pm="${i}" style="width:auto">${Object.entries(PAYS).map(([kk, n]) => `<option value="${kk}" ${r.m === kk ? 'selected' : ''}>${n}</option>`).join('')}</select><input data-pa="${i}" type="text" inputmode="decimal" value="${r.a}" style="width:110px"><button class="btn sm bad" data-pdel="${i}">✕</button></div>`).join('');
+      m.querySelectorAll('[data-pm]').forEach(e => e.onchange = () => { rows[+e.dataset.pm].m = e.value; chg(); });
+      m.querySelectorAll('[data-pa]').forEach(e => e.oninput = () => { rows[+e.dataset.pa].a = toLatin(e.value); chg(); });
+      m.querySelectorAll('[data-pdel]').forEach(e => e.onclick = () => { rows.splice(+e.dataset.pdel, 1); if (!rows.length) rows.push({ m: 'cash', a: c.due }); drawRows(); chg(); });
+    };
+    const chg = () => {
+      if (!split) { const r = +$('#rc', m).value; $('#chg', m).innerHTML = r > c.due ? 'الباقي للعميل: <b>' + money(r - c.due) + '</b>' : ''; return; }
+      const t = sumRows(), left = Math.round((c.due - t) * 100) / 100;
+      $('#chg', m).innerHTML = left > 0 ? `<span style="color:var(--bad)">فاضل ${money(left)} ج</span>` : left < 0 ? 'الباقي للعميل: <b>' + money(-left) + '</b> (من الكاش)' : '<span style="color:var(--ok)">✓ المبلغ مظبوط</span>';
+    };
+    $('#rc', m).oninput = chg; chg();
+    $('#psplit', m).onclick = () => { split = !split; $('#one', m).classList.toggle('hide', split); $('#many', m).classList.toggle('hide', !split); $('#psplit', m).textContent = split ? 'رجوع لطريقة دفع واحدة' : 'تقسيم الدفع (أكتر من طريقة أو أكتر من شخص)'; if (split && !rows.length) { const h = Math.floor(c.due / 2 * 100) / 100; rows = [{ m: 'cash', a: h }, { m: 'card', a: Math.round((c.due - h) * 100) / 100 }]; } drawRows(); chg(); };
+    $('#padd', m).onclick = () => { rows.push({ m: 'cash', a: Math.max(0, Math.round((c.due - sumRows()) * 100) / 100) }); drawRows(); chg(); };
+    $('#peq', m).onclick = () => { const n = Math.min(20, Math.max(2, parseInt(toLatin($('#pn', m).value)) || 2)); const each = Math.floor(c.due / n * 100) / 100; rows = Array.from({ length: n }, (x, i) => ({ m: (rows[i] && rows[i].m) || 'cash', a: i === n - 1 ? Math.round((c.due - each * (n - 1)) * 100) / 100 : each })); drawRows(); chg(); };
+    const done = pr => {
+      let pays;
+      if (!split) { const r = +$('#rc', m).value; if (r < c.due - 0.001) return toast('المبلغ أقل من المطلوب.'); pays = [{ method: k, amount: c.due }]; }
+      else {
+        const rs = rows.map(r => ({ method: r.m, amount: Math.round((+r.a || 0) * 100) / 100 })).filter(r => r.amount > 0);
+        const t = rs.reduce((s, r) => s + r.amount, 0), non = rs.filter(r => r.method !== 'cash').reduce((s, r) => s + r.amount, 0);
+        if (t < c.due - 0.01) return toast('مجموع الدفع أقل من المطلوب.');
+        if (non > c.due + 0.01) return toast('الفيزا والتحويلات أكبر من المطلوب. الزيادة تبقى في الكاش بس.');
+        // extra cash is change given back: record only what was due
+        let extra = Math.round((t - c.due) * 100) / 100;
+        for (let i = rs.length - 1; i >= 0 && extra > 0; i--) if (rs[i].method === 'cash') { const cut = Math.min(rs[i].amount, extra); rs[i].amount = Math.round((rs[i].amount - cut) * 100) / 100; extra -= cut; }
+        const g = {}; rs.filter(r => r.amount > 0).forEach(r => { g[r.method] = Math.round(((g[r.method] || 0) + r.amount) * 100) / 100; });
+        pays = Object.entries(g).map(([method, amount]) => ({ method, amount }));
+      }
+      const sh = myShift();
+      o.pay = { method: pays.length > 1 ? 'mixed' : pays[0].method, amount: c.due, pays, at: now(), by: ME.id, shift: sh ? sh.id : null }; o.closedAt = now(); close();
+      setStatus(o, 'done', (o.type === 'delivery' ? 'وصل للعميل واتحصل ' : 'اتقفل واتحصل ') + money(c.due) + ' ' + pays.map(p => PAYS[p.method] + (pays.length > 1 ? ' ' + money(p.amount) : '')).join(' + ') + (o.driver ? ' (الطيار ' + o.driver + ')' : ''));
+      if (pr || DEV.autoR) printHTML([receiptHTML(o)]);
+    };
     $('#pk', m).onclick = () => done(false); $('#pp', m).onclick = () => done(true);
   });
 }
+const payParts = o => o.pay ? (o.pay.pays && o.pay.pays.length ? o.pay.pays : [{ method: o.pay.method || 'cash', amount: o.pay.amount }]) : [];
 function detail(o) {
   const c = calc(o);
   modal(`<h2>أوردر #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2>
     <div class="sm">${TYPES[o.type]} · فرع ${esc(br(o.branch).n)} · ${fmtD(o.at)} ${fmtT(o.at)} · عمله ${esc(user(o.by).n)}</div>
     ${o.cust ? `<div class="sm">${esc(o.cust.n)} · ${esc(o.cust.phone)}${o.addr ? ' · ' + esc(o.addr) : ''}</div>` : ''}
-    <table style="margin-top:8px"><tr><th>الصنف</th><th>الكمية</th><th>السعر</th></tr>${o.lines.map(l => `<tr><td>${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.note ? '<div class="sm mut">' + esc(l.note) + '</div>' : ''}</td><td>${l.q}</td><td class="num">${money(l.p * l.q)}</td></tr>`).join('')}</table>
+    <table style="margin-top:8px"><tr><th>الصنف</th><th>الكمية</th><th>السعر</th></tr>${o.lines.map(l => `<tr><td>${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}${l.m ? '<div class="sm modl">+ ' + esc(modTxt(l)) + '</div>' : ''}${l.note ? '<div class="sm mut">' + esc(l.note) + '</div>' : ''}</td><td>${l.q}</td><td class="num">${money(l.p * l.q)}</td></tr>`).join('')}</table>
     ${totalsHtml(o)}
     ${o.hold && o.hold.ref ? `<div class="sm">المقدم: ${money(o.hold.paid)} · ${PAYS[o.hold.method]} · رقم العملية ${esc(o.hold.ref)}</div>` : ''}
     ${o.disc ? `<div class="sm">سبب الخصم: ${esc(o.disc.reason)}</div>` : ''}
@@ -974,21 +1114,86 @@ function detail(o) {
     <h3 style="margin-top:12px">خط سير الأوردر</h3>
     <table>${(o.log || []).map(l => `<tr><td class="num sm">${fmtT(l.at)}</td><td class="sm">${esc(l.txt)}</td><td class="sm mut">${esc(user(l.by).n)}</td></tr>`).join('')}</table>`);
 }
+/* ---------- printing: thermal 80 mm (or 58 mm) receipts and kitchen tickets ---------- */
+// per-device print settings (each PC has its own printer): paper width, auto kitchen tickets, auto receipt after payment
+const DEV = (() => { try { return JSON.parse(localStorage.getItem('sz-dev')) || {}; } catch (e) { return {}; } })();
+const saveDev = () => { try { localStorage.setItem('sz-dev', JSON.stringify(DEV)); } catch (e) {} };
+function printHTML(pages) {
+  if (!pages.length) return;
+  const w = DEV.paper === 58 ? 58 : 80;
+  const old = document.getElementById('prf'); if (old) old.remove();
+  const f = document.createElement('iframe'); f.id = 'prf'; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px;top:0';
+  document.body.appendChild(f);
+  const d = f.contentDocument;
+  d.open();
+  d.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>print</title><style>@page{size:${w}mm auto;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#000;background:#fff}.pg{width:${w}mm;padding:2mm 3mm 6mm;font-size:${w === 58 ? 11 : 12.5}px;line-height:1.45;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}table{width:100%;border-collapse:collapse}td{padding:1px 0;vertical-align:top}hr{border:0;border-top:1px dashed #000;margin:5px 0}.c{text-align:center}.l{text-align:left;white-space:nowrap;padding-right:6px}.big{font-size:1.7em;font-weight:bold}.k{list-style:none;padding:0;margin:4px 0}.k li{font-size:1.3em;margin:6px 0;font-weight:bold}.k .m{font-size:.85em}.k .n{font-size:.8em;font-weight:normal}.sm{font-size:.9em}</style></head><body>${pages.map(p => `<div class="pg">${p}</div>`).join('')}</body></html>`);
+  d.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('الطباعة مش شغالة على الجهاز ده.'); } }, 200);
+}
+function receiptHTML(o) {
+  const c = calc(o), b = br(o.branch), R = (t, v, bold) => `<tr><td>${bold ? '<b>' + t + '</b>' : t}</td><td class="l">${bold ? '<b>' + v + '</b>' : v}</td></tr>`;
+  const pays = o.pay && o.pay.pays && o.pay.pays.length > 1 ? o.pay.pays : null;
+  return `<div class="c"><b style="font-size:1.4em">شرمب زون</b><br>فرع ${esc(b.n)}<br><span class="sm">${esc(b.addr || '')}</span><br>الخط الساخن 15911</div><hr>
+    <div>فاتورة <b>#${o.no || '…'}</b> · ${TYPES[o.type]}${o.type === 'dine' ? ' · ترابيزة <b>' + esc(o.table) + '</b>' : ''}<br>${new Date(o.closedAt || o.at).toLocaleString('ar-EG')}<br>الكاشير: ${esc(user(o.pay ? o.pay.by : o.by).n)}${o.driver ? '<br>الطيار: ' + esc(o.driver) : ''}</div>
+    ${o.cust ? `<div>العميل: ${esc(o.cust.n)}${o.cust.phone ? ' · ' + esc(o.cust.phone) : ''}${o.addr ? '<br>' + esc((area(o.area) || {}).n || '') + ' · ' + esc(o.addr) : ''}</div>` : ''}<hr>
+    <table>${o.lines.map(l => `<tr><td>${l.q}× ${lnName(l)}${l.m ? '<div class="sm">+ ' + esc(modTxt(l)) + '</div>' : ''}</td><td class="l">${money(l.p * l.q)}</td></tr>`).join('')}</table><hr>
+    <table>${R('المجموع', money(c.sub))}${c.disc ? R('خصم', '-' + money(c.disc)) : ''}${c.service ? R('خدمة', money(c.service)) : ''}${c.fee ? R('توصيل', money(c.fee)) : ''}${c.tourism ? R('ضريبة سياحة ' + S.settings.tourism + '%', money(c.tourism)) : ''}
+    ${R(o.noTax ? 'بدون ضرايب' : (S.settings.vatIncluded && !c.service && !c.tourism ? 'منها ' : '') + 'قيمة مضافة ' + S.settings.vat + '%', money(c.vat))}
+    ${R('الإجمالي', money(c.total), true)}
+    ${c.deposit ? R('مدفوع أونلاين', '-' + money(c.deposit)) + R('المطلوب', money(c.due), true) : ''}
+    ${pays ? pays.map(p => R(PAYS[p.method] || p.method, money(p.amount))).join('') : o.pay ? R('الدفع', PAYS[o.pay.method] || '') : ''}
+    ${c.due <= 0 && o.status !== 'done' ? '<tr><td colspan="2" class="c"><b>** مدفوع بالكامل، متحصلش **</b></td></tr>' : ''}</table>
+    <hr><div class="c">شكراً لزيارتكم</div>`;
+}
+// one ticket per kitchen station (set per menu section); round = only the lines added in that round
+function kitchenPages(o, round) {
+  const lines = o.lines.filter(l => !round || l.add === round); if (!lines.length) return [];
+  const groups = {}; lines.forEach(l => { const [c] = findItem(l.id); const st = (c && c.st) || 'المطبخ'; (groups[st] = groups[st] || []).push(l); });
+  const kind = o.type === 'delivery' ? 'دليفري' : o.type === 'pickup' ? 'تيك أواي / استلام' : 'ترابيزة ' + esc(o.table || '');
+  return Object.entries(groups).map(([st, ls]) => `<div class="c big">${esc(st)}</div><div class="c"><b style="font-size:1.4em">#${o.no || '…'}</b> · <b>${kind}</b>${round ? '<br><b>*** إضافة على الأوردر ***</b>' : ''}<br><span class="sm">${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })} · فرع ${esc(br(o.branch).n)}</span></div><hr>
+    <ul class="k">${ls.map(l => `<li>${l.q} × ${lnName(l)}${l.m ? '<div class="m">+ ' + esc(modNames(l)) + '</div>' : ''}${l.note ? '<div class="n">ملاحظة: ' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>${o.notes ? '<hr><b>ملاحظات:</b> ' + esc(o.notes) : ''}`);
+}
+// a branch device with "auto kitchen tickets" on prints every order (and every addition) of its branch once
+let AP_INIT = false;
+function autoPrintKitchen(silent) {
+  if (!ME || ME.role === 'call') return;
+  const bid = ME.branch || KB || (S.branches[0] || {}).id; if (!bid) return;
+  let P = {}; try { P = JSON.parse(localStorage.getItem('sz-printed')) || {}; } catch (e) {}
+  const quiet = silent || !AP_INIT || !DEV.autoK; AP_INIT = true;
+  const pages = [], t = now();
+  // also an order paid at the counter when it was made (takeaway paid up front): it still has to be cooked
+  const paidNow = o => o.status === 'done' && o.src === 'pos' && o.pay && o.pay.at - o.at < 5 * 6e4 && t - o.pay.at < 10 * 6e4;
+  S.orders.filter(o => o.branch === bid && o.no && (['new', 'prep'].includes(o.status) || paidNow(o))).forEach(o => {
+    const base = o.id + ':0';
+    if (!P[base]) { P[base] = t; for (let r = 1; r <= (o.adds || 0); r++) P[o.id + ':' + r] = t; if (!quiet) pages.push(...kitchenPages(o, 0)); return; }
+    for (let r = 1; r <= (o.adds || 0); r++) { const k = o.id + ':' + r; if (!P[k]) { P[k] = t; if (!quiet) pages.push(...kitchenPages(o, r)); } }
+  });
+  Object.keys(P).forEach(k => { if (t - P[k] > 2 * 864e5) delete P[k]; });
+  try { localStorage.setItem('sz-printed', JSON.stringify(P)); } catch (e) {}
+  if (pages.length) printHTML(pages);
+}
 function printReceipt(o) {
-  const c = calc(o), b = br(o.branch);
-  $('#receipt').innerHTML = `<div style="text-align:center"><b style="font-size:16px">شرمب زون</b><br>فرع ${esc(b.n)}<br>${esc(b.addr || '')}<br>الخط الساخن 15911</div><hr>
-    <div>فاتورة #${o.no || '…'} · ${TYPES[o.type]}${o.type === 'dine' ? ' · ترابيزة ' + esc(o.table) : ''}<br>${new Date(o.at).toLocaleString('ar-EG')}<br>الكاشير: ${esc(user(o.pay ? o.pay.by : o.by).n)}</div>
-    ${o.cust ? `<div>العميل: ${esc(o.cust.n)} · ${esc(o.cust.phone)}${o.addr ? '<br>' + esc(o.addr) : ''}</div>` : ''}<hr>
-    <table style="width:100%">${o.lines.map(l => `<tr><td>${l.q}× ${esc(l.n)}${l.l ? ' (' + esc(l.l) + ')' : ''}</td><td style="text-align:left">${money(l.p * l.q)}</td></tr>`).join('')}</table><hr>
-    <table style="width:100%"><tr><td>المجموع</td><td style="text-align:left">${money(c.sub)}</td></tr>
-    ${c.disc ? `<tr><td>خصم</td><td style="text-align:left">-${money(c.disc)}</td></tr>` : ''}${c.service ? `<tr><td>خدمة</td><td style="text-align:left">${money(c.service)}</td></tr>` : ''}${c.fee ? `<tr><td>توصيل</td><td style="text-align:left">${money(c.fee)}</td></tr>` : ''}
-    ${c.tourism ? `<tr><td>ضريبة سياحة ${S.settings.tourism}%</td><td style="text-align:left">${money(c.tourism)}</td></tr>` : ''}
-    <tr><td>${o.noTax ? 'بدون ضرايب' : (S.settings.vatIncluded && !c.service && !c.tourism ? 'منها ' : '') + 'قيمة مضافة ' + S.settings.vat + '%'}</td><td style="text-align:left">${money(c.vat)}</td></tr>
-    <tr><td><b>الإجمالي</b></td><td style="text-align:left"><b>${money(c.total)}</b></td></tr>
-    ${c.due <= 0 && o.status !== 'done' ? `<tr><td colspan="2" style="text-align:center"><b>** مدفوع بالكامل، متحصلش **</b></td></tr>` : ''}${c.deposit ? `<tr><td>مدفوع أونلاين</td><td style="text-align:left">-${money(c.deposit)}</td></tr><tr><td><b>المطلوب</b></td><td style="text-align:left"><b>${money(c.due)}</b></td></tr>` : ''}</table>
-    <hr><div style="text-align:center">شكراً لزيارتكم</div>`;
-  modal(`<h2>الفاتورة #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2><div style="background:#fff;color:#000;padding:12px;border-radius:8px;font-size:13px">${$('#receipt').innerHTML}</div>
-    <div class="row" style="margin-top:12px"><button class="btn p grow" id="prn">طباعة على طابعة الكاشير</button></div>`, m => { $('#prn', m).onclick = () => { try { window.print(); } catch (e) {} }; });
+  modal(`<h2>طباعة #${o.no || '…'} <button class="btn sm" data-x>✕</button></h2><div class="rcpt">${receiptHTML(o)}</div>
+    <div class="row w" style="margin-top:12px"><button class="btn p grow" id="prn">طباعة الفاتورة</button>${ME.role !== 'call' ? '<button class="btn grow" id="prk">ورق المطبخ</button>' : ''}<button class="btn sm" id="prs">إعدادات الطابعة</button></div>`, m => {
+    $('#prn', m).onclick = () => printHTML([receiptHTML(o)]);
+    if ($('#prk', m)) $('#prk', m).onclick = () => printHTML(kitchenPages(o, 0));
+    $('#prs', m).onclick = printSettings;
+  });
+}
+function printSettings() {
+  modal(`<h2>إعدادات الطباعة على الجهاز ده <button class="btn sm" data-x>✕</button></h2>
+    <p class="sm mut">الإعدادات دي للجهاز ده بس، لأن كل جهاز ليه طابعته.</p>
+    <label>عرض ورق الطابعة</label><div class="seg" id="ppw"><button data-w="80">80 مم</button><button data-w="58">58 مم</button></div>
+    ${ME.role !== 'call' ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="pak" style="width:auto" ${DEV.autoK ? 'checked' : ''}> اطبع ورق المطبخ لوحده لما أوردر أو إضافة توصل للفرع</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="par" style="width:auto" ${DEV.autoR ? 'checked' : ''}> اطبع الفاتورة لوحدها بعد الدفع</label>` : ''}
+    <div class="note sm" style="margin-top:10px">كل قسم في المنيو تقدر تحدد هو تبع أنهي قسم في المطبخ (القلي، الشوي...) من الإعدادات ← المنيو، وكل قسم بيطلعله ورقة لوحده.<br><br>عشان الطباعة تطلع على طول من غير ما شاشة الطباعة تفتح كل مرة: خلي الطابعة الحرارية هي الطابعة الأساسية في الويندوز، وافتح السيستم من اختصار كروم مكتوب في آخره <b dir="ltr">--kiosk-printing</b>.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="ptest">طباعة تجربة</button><button class="btn p grow" data-x>تمام</button></div>`, m => {
+    const seg = () => m.querySelectorAll('#ppw button').forEach(b => b.classList.toggle('on', +b.dataset.w === (DEV.paper === 58 ? 58 : 80))); seg();
+    m.querySelectorAll('#ppw button').forEach(b => b.onclick = () => { DEV.paper = +b.dataset.w; saveDev(); seg(); });
+    if ($('#pak', m)) $('#pak', m).onchange = e => { DEV.autoK = e.target.checked; saveDev(); if (DEV.autoK) autoPrintKitchen(true); toast(DEV.autoK ? 'ورق المطبخ هيتطبع لوحده للأوردرات الجديدة من دلوقتي.' : 'اتقفلت الطباعة التلقائية.'); };
+    if ($('#par', m)) $('#par', m).onchange = e => { DEV.autoR = e.target.checked; saveDev(); };
+    $('#ptest', m).onclick = () => printHTML([`<div class="c big">شرمب زون</div><div class="c">طباعة تجربة · ${DEV.paper === 58 ? 58 : 80} مم<br>${new Date().toLocaleString('ar-EG')}</div><hr><table><tr><td>1× جمبري تجربة</td><td class="l">100</td></tr></table><hr><div class="c">لو الكلام ده واضح ومتوسط، الطابعة تمام</div>`]);
+  });
 }
 
 /* ---------- branch screens ---------- */
@@ -1006,7 +1211,7 @@ function vKitchen(m) {
     <div class="kgrid">${act.map(o => { const a = age(o); return `<div class="kt ${o.status} ${a >= 25 ? 'late' : ''}">
       <div class="kh"><span class="kno">#${o.no || '…'}</span><span class="kty">${kind(o)}</span><span class="kage">${a} د</span></div>
       ${o.status === 'new' ? '<div class="knew">أوردر جديد</div>' : ''}
-      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
+      <ul class="kl">${o.lines.map(l => `<li><b>${l.q}×</b> ${esc(l.n)}${l.l ? ' <span class="kv">' + esc(l.l) + '</span>' : ''}${l.add ? ' <span class="addtag">إضافة</span>' : ''}${l.m ? '<div class="km">+ ' + esc(modNames(l)) + '</div>' : ''}${l.note ? '<div class="kn">' + esc(l.note) + '</div>' : ''}</li>`).join('')}</ul>
       ${o.notes ? `<div class="note">${esc(o.notes)}</div>` : ''}
       ${o.status === 'new' ? `<button class="btn p kbtn" data-kp="${o.id}">ابدأ التحضير</button>` : `<button class="btn kbtn kok" data-kr="${o.id}">✓ جاهز</button>`}
     </div>`; }).join('')}</div>
@@ -1142,7 +1347,7 @@ function vReports(m) {
     const maxB = Math.max(1, ...byBranch.map(x => x.v));
     const items = {}; done.forEach(o => o.lines.forEach(l => { const k = l.n + (l.l ? ' (' + l.l + ')' : ''); items[k] = items[k] || { q: 0, v: 0 }; items[k].q += l.q; items[k].v += l.q * l.p; }));
     const top = Object.entries(items).sort((a, b) => b[1].q - a[1].q).slice(0, 10);
-    const pay = {}; cs.forEach(([o, c]) => { const k = (o.pay && o.pay.method) || 'cash'; pay[k] = (pay[k] || 0) + c.due; if (c.deposit) pay[o.hold.method] = (pay[o.hold.method] || 0) + c.deposit; });
+    const pay = {}; cs.forEach(([o, c]) => { const parts = payParts(o); if (parts.length) parts.forEach(p => { pay[p.method] = (pay[p.method] || 0) + p.amount; }); else pay.cash = (pay.cash || 0) + c.due; if (c.deposit) pay[o.hold.method] = (pay[o.hold.method] || 0) + c.deposit; });
     const users = {}; cs.forEach(([o, c]) => { const k = o.pay ? o.pay.by : o.by; users[k] = users[k] || { n: 0, v: 0 }; users[k].n++; users[k].v += c.total; });
     m.innerHTML = `<div class="row"><h2 class="grow">التقارير ${ME.role === 'cash' ? '· فرع ' + esc(br(ME.branch).n) : ''}</h2><button class="btn sm" onclick="window.print()">طباعة</button></div>${filters(RF, draw)}
       <div class="kpis">
@@ -1155,7 +1360,7 @@ function vReports(m) {
         <div class="kpi"><div class="mut sm">مصاريف توصيل</div><div class="v num">${money(sum(([, c]) => c.fee))}</div></div>
         <div class="kpi"><div class="mut sm">الخصومات</div><div class="v num">${money(sum(([, c]) => c.disc))}</div><div class="sm mut">${cs.filter(([, c]) => c.disc).length} فاتورة</div></div>
         <div class="kpi"><div class="mut sm">فواتير بدون ضرايب / خدمة</div><div class="v num">${done.filter(o => o.noTax).length} / ${done.filter(o => o.noService).length}</div></div>
-        <div class="kpi"><div class="mut sm">ملغي</div><div class="v num">${all.filter(o => o.status === 'cancel').length}</div></div>
+        <div class="kpi"><div class="mut sm">ملغي</div><div class="v num">${all.filter(o => o.status === 'cancel' && !o.merged).length}</div></div>
         <div class="kpi"><div class="mut sm">مفتوح / هولد</div><div class="v num">${all.filter(o => !['done', 'cancel'].includes(o.status)).length}</div></div>
       </div>
       <div class="grid2">
@@ -1228,27 +1433,35 @@ function vMenuAdmin(ab) {
   if (!cats.some(c => c.id === MCAT)) MCAT = cats[0] && cats[0].id;
   const c = cats.find(c => c.id === MCAT);
   const dirty = menuDirty();
-  ab.innerHTML = `<div class="row w" style="margin-bottom:10px"><div class="cats grow" style="margin:0">${cats.map(x => `<button class="btn sm ${x.id === MCAT ? 'on' : ''}" data-mc="${x.id}">${esc(x.n)} <span class="mut">${x.items.length}</span></button>`).join('')}</div><button class="btn sm" id="ncat">+ قسم جديد</button></div>
+  ab.innerHTML = `<div class="row w" style="margin-bottom:10px"><label style="margin:0">أقسام المطبخ <span class="mut sm">(كل قسم بتطلعله ورقة لوحده)</span></label><input id="mst" class="grow" value="${esc((MDRAFT.st || []).join('، '))}" placeholder="مثلاً: القلي، الشوي، السلطات والمشروبات"></div>
+    <div class="row w" style="margin-bottom:10px"><div class="cats grow" style="margin:0">${cats.map(x => `<button class="btn sm ${x.id === MCAT ? 'on' : ''}" data-mc="${x.id}">${esc(x.n)} <span class="mut">${x.items.length}</span></button>`).join('')}</div><button class="btn sm" id="ncat">+ قسم جديد</button></div>
     ${dirty ? '<div class="alert" id="mdirty"><b>فيه تعديلات لسه متحفظتش.</b> دوس "حفظ المنيو" عشان تظهر عند الكول سنتر والفروع والموقع. <button class="btn sm" id="mundo">إلغاء التعديلات</button></div>' : ''}
     ${c ? `<div class="card"><div class="row w"><label style="margin:0">اسم القسم</label><input id="cn" value="${esc(c.n)}" style="width:220px"><label style="margin:0">أسماء الأحجام <span class="mut">(لو الصنف ليه أكتر من سعر، افصل بفاصلة: صغير، كبير)</span></label><input id="cv" value="${esc(c.vl.join('، '))}" style="width:200px"><button class="btn sm bad" id="dcat">حذف القسم</button></div>
-      <table style="margin-top:12px"><tr><th style="width:24%">الصنف</th><th>المكونات</th><th style="width:16%">السعر${c.vl.length > 1 ? ' (' + esc(c.vl.join(' / ')) + ')' : ''}</th><th style="width:70px">متاح</th><th style="width:60px"></th></tr>
-      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}" placeholder="اسم الصنف"></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea></td><td><input data-k="p" inputmode="decimal" value="${esc(i.p.filter(x => x > 0).join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
+      <div class="row w" style="margin-top:8px"><label style="margin:0">قسم المطبخ (للطباعة)</label><select id="cst" style="width:auto"><option value="">المطبخ</option>${(MDRAFT.st || []).map(x => `<option ${c.st === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+        <label style="margin:0">إضافات لكل أصناف القسم</label><input id="cx" class="grow" value="${esc(modsStr(c.x))}" placeholder="مثلاً: صوص زيادة +15، من غير ثوم، حار زيادة"></div>
+      <table style="margin-top:12px"><tr><th style="width:24%">الصنف</th><th>المكونات والإضافات</th><th style="width:16%">السعر${c.vl.length > 1 ? ' (' + esc(c.vl.join(' / ')) + ')' : ''}</th><th style="width:70px">متاح</th><th style="width:60px"></th></tr>
+      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}" placeholder="اسم الصنف"></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea><input data-k="x" class="sm" style="margin-top:4px" value="${esc(modsStr(i.x))}" placeholder="إضافات للصنف ده بس (اختياري): جبنة +20، من غير بصل"></td><td><input data-k="p" inputmode="decimal" value="${esc(i.p.filter(x => x > 0).join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
       <div class="row w" style="margin-top:12px"><button class="btn" id="nit">+ صنف جديد</button><button class="btn g grow" id="smenu">حفظ المنيو</button></div>
-      <p class="sm mut">"متاح" بيقفل الصنف في كل الفروع. لقفله في فرع واحد بس، الكاشير يستخدم "الأصناف الواقفة". الأسعار شاملة القيمة المضافة لو كده متظبط في الإعدادات.</p></div>` : '<p class="mut">مفيش أقسام. ضيف قسم.</p>'}`;
+      <p class="sm mut">الإضافات: افصل بينها بفاصلة، واكتب السعر بعد علامة + (اللي من غير سعر ببلاش). لما الكاشير أو الكول سنتر يختار الصنف هتظهرله يختار منها، وهتتكتب في ورقة المطبخ والفاتورة.<br>"متاح" بيقفل الصنف في كل الفروع. لقفله في فرع واحد بس، الكاشير يستخدم "الأصناف الواقفة". الأسعار شاملة القيمة المضافة لو كده متظبط في الإعدادات.</p></div>` : '<p class="mut">مفيش أقسام. ضيف قسم.</p>'}`;
   const prices = t => toLatin(t).split(/[\/،,]/).map(x => +x.trim() || 0);
   const collect = () => {
+    const st = $('#mst', ab).value.split(/[،,]/).map(x => x.trim()).filter(Boolean).slice(0, 12); if (st.length) MDRAFT.st = st; else delete MDRAFT.st;
     if (!c) return;
     c.n = $('#cn', ab).value.trim() || c.n;
     c.vl = $('#cv', ab).value.split(/[،,]/).map(x => x.trim()).filter(Boolean);
+    const cx = parseMods($('#cx', ab).value); if (cx.length) c.x = cx; else delete c.x;
+    const cst = $('#cst', ab).value; if (cst) c.st = cst; else delete c.st;
     ab.querySelectorAll('[data-mi]').forEach(r => {
       const i = c.items.find(i => i.id === r.dataset.mi); if (!i) return;
       i.n = $('[data-k="n"]', r).value.trim(); i.d = $('[data-k="d"]', r).value.trim(); i.p = prices($('[data-k="p"]', r).value);
+      const ix = parseMods($('[data-k="x"]', r).value); if (ix.length) i.x = ix; else delete i.x;
       if ($('[data-k="on"]', r).checked) delete i.off; else i.off = true;
     });
   };
   const showDirty = () => { if (!$('#mdirty', ab) && menuDirty()) render(); };
   ab.addEventListener('input', () => collect()); ab.addEventListener('change', () => { collect(); showDirty(); });
   ab.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { collect(); MCAT = b.dataset.mc; render(); });
+  $('#mst', ab).onchange = () => { collect(); render(); };
   $('#ncat').onclick = () => { collect(); ask('اسم القسم الجديد', '', n => { if (!n) return; const id = 'c' + uid(); MDRAFT.cats.push({ id, n, vl: [], items: [] }); MCAT = id; render(); }); };
   if ($('#mundo', ab)) $('#mundo', ab).onclick = () => sure('تلغي كل التعديلات اللي متحفظتش؟', () => { MDRAFT = null; MBASE = ''; render(); });
   if (!c) return;
@@ -1278,6 +1491,114 @@ function vMenuAdmin(ab) {
     audit('تعديل المنيو', null, [added && ('إضافة ' + added + ' صنف'), removed && ('حذف ' + removed + ' صنف')].filter(Boolean).join('، ') || 'تعديل أسعار/أسماء');
     save(); toast('اتحفظ المنيو، وظهر عند الكول سنتر والفروع والموقع.'); render();
   };
+}
+
+/* ---------- cashier shift: opening cash, drawer moves, blind count at close, difference per payment method ---------- */
+const myShift = () => ME && (S.shifts || []).find(x => x.by === ME.id && !x.closed);
+const PKEYS = Object.keys(PAYS);
+function shiftCalc(sh) {
+  const pay = {}; PKEYS.forEach(k => pay[k] = 0); let n = 0, total = 0;
+  S.orders.forEach(o => { if (o.status === 'done' && o.pay && o.pay.shift === sh.id) { n++; total += o.pay.amount || 0; payParts(o).forEach(p => { pay[p.method] = (pay[p.method] || 0) + p.amount; }); } });
+  const moves = (sh.moves || []).reduce((t, x) => t + (x.kind === 'in' ? x.amt : -x.amt), 0);
+  const exp = { ...pay, cash: Math.round(((sh.float || 0) + pay.cash + moves) * 100) / 100 };
+  return { pay, n, total, moves, exp };
+}
+function openShiftDialog(after) {
+  if (myShift()) return after && after();
+  modal(`<h2>بداية الوردية <button class="btn sm" data-x>✕</button></h2>
+    <p class="sm mut">قبل ما تحصّل فلوس لازم تفتح الوردية. عِد الفكة اللي في الدرج دلوقتي واكتبها.</p>
+    <label>الفلوس اللي في الدرج (الفكة)</label><input id="sfl" type="text" inputmode="decimal" value="0">
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="sok">افتح الوردية</button></div>`, m => {
+    setTimeout(() => $('#sfl', m).select(), 30);
+    $('#sok', m).onclick = () => {
+      const f = +toLatin($('#sfl', m).value); if (!(f >= 0)) return toast('اكتب المبلغ.');
+      if (myShift()) { close(); return after && after(); }
+      const sh = { id: uid(), branch: ME.branch || null, by: ME.id, n: ME.n, openAt: now(), float: f, moves: [], closed: false };
+      (S.shifts = S.shifts || []).push(sh); audit('فتح وردية', null, 'فكة ' + money(f) + ' ج'); save(); close(); toast('الوردية اتفتحت.'); after ? after() : render();
+    };
+  });
+}
+function shiftReportHTML(sh) {
+  const r = sh.closed ? { exp: sh.exp, n: sh.nOrders, total: sh.total } : shiftCalc(sh);
+  const row = (t, v) => `<tr><td>${t}</td><td class="l">${v}</td></tr>`;
+  return `<div class="c"><b style="font-size:1.3em">تقرير وردية</b><br>فرع ${esc(br(sh.branch).n || '—')}<br>${esc(user(sh.by).n || sh.n || '')}</div><hr>
+    <table>${row('فتح', new Date(sh.openAt).toLocaleString('ar-EG'))}${sh.closeAt ? row('قفل', new Date(sh.closeAt).toLocaleString('ar-EG')) : ''}${row('الفكة', money(sh.float))}${row('عدد الفواتير', r.n)}${row('إجمالي المبيعات', money(r.total))}</table><hr>
+    ${(sh.moves || []).length ? '<b>حركات الدرج</b><table>' + sh.moves.map(x => row((x.kind === 'in' ? '+ ' : '- ') + esc(x.why), money(x.amt))).join('') + '</table><hr>' : ''}
+    <table><tr><td><b>الطريقة</b></td><td class="l"><b>المفروض</b></td>${sh.closed ? '<td class="l"><b>الفعلي</b></td><td class="l"><b>الفرق</b></td>' : ''}</tr>
+    ${PKEYS.map(k => `<tr><td>${PAYS[k]}</td><td class="l">${money(r.exp[k] || 0)}</td>${sh.closed ? `<td class="l">${money(sh.counted[k] || 0)}</td><td class="l">${money(sh.diff[k] || 0)}</td>` : ''}</tr>`).join('')}</table>
+    ${sh.note ? '<hr>ملاحظة: ' + esc(sh.note) : ''}<hr><div class="c sm">توقيع الكاشير ............ توقيع المشرف ............</div>`;
+}
+function closeShiftDialog(sh) {
+  const openT = S.orders.filter(o => o.branch === sh.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).length;
+  modal(`<h2>قفل الوردية <button class="btn sm" data-x>✕</button></h2>
+    <p class="sm mut">عِد الفلوس اللي في الدرج، واكتب إجمالي الفيزا من ماكينة الفيزا، والتحويلات اللي وصلت. السيستم هيقولك الفرق بعد ما تكتب.</p>
+    ${openT ? `<div class="note sm">فيه ${openT} ترابيزة لسه مفتوحة. حسابها هيتحصل في الوردية اللي جاية.</div>` : ''}
+    ${PKEYS.map(k => `<label>${k === 'cash' ? 'الكاش اللي في الدرج (مع الفكة)' : PAYS[k]}</label><input data-cnt="${k}" type="text" inputmode="decimal" placeholder="0">`).join('')}
+    <label>ملاحظة (اختياري)</label><input id="snote">
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="scalc">احسب الفرق</button></div><div id="sres"></div>`, m => {
+    setTimeout(() => m.querySelector('[data-cnt]').focus(), 30);
+    $('#scalc', m).onclick = () => {
+      const counted = {}; PKEYS.forEach(k => counted[k] = Math.round((+toLatin(m.querySelector(`[data-cnt="${k}"]`).value) || 0) * 100) / 100);
+      const r = shiftCalc(sh), diff = {}; PKEYS.forEach(k => diff[k] = Math.round((counted[k] - (r.exp[k] || 0)) * 100) / 100);
+      const col = v => Math.abs(v) < 0.01 ? 'var(--ok)' : v < 0 ? 'var(--bad)' : 'var(--gold)';
+      $('#sres', m).innerHTML = `<table style="margin-top:12px"><tr><th>الطريقة</th><th>المفروض</th><th>الفعلي</th><th>الفرق</th></tr>${PKEYS.map(k => `<tr><td>${PAYS[k]}</td><td class="num">${money(r.exp[k] || 0)}</td><td class="num">${money(counted[k])}</td><td class="num b" style="color:${col(diff[k])}">${diff[k] > 0 ? '+' : ''}${money(diff[k])}${Math.abs(diff[k]) < 0.01 ? ' ✓' : diff[k] < 0 ? ' عجز' : ' زيادة'}</td></tr>`).join('')}</table>
+        <p class="sm mut">${r.n} فاتورة في الوردية · الفكة ${money(sh.float)} · حركات الدرج ${money(r.moves)}</p>
+        <div class="row" style="margin-top:10px"><button class="btn" id="sback">أعد العد</button><button class="btn ok grow" id="sdone">اقفل الوردية واطبع التقرير</button></div>`;
+      m.querySelectorAll('[data-cnt]').forEach(e => e.disabled = true);
+      $('#sback', m).onclick = () => { m.querySelectorAll('[data-cnt]').forEach(e => e.disabled = false); $('#sres', m).innerHTML = ''; };
+      $('#sdone', m).onclick = () => {
+        const fresh = shiftCalc(sh);
+        Object.assign(sh, { closed: true, closeAt: now(), counted, exp: fresh.exp, diff: {}, nOrders: fresh.n, total: Math.round(fresh.total * 100) / 100, note: $('#snote', m).value.trim() });
+        PKEYS.forEach(k => sh.diff[k] = Math.round((counted[k] - (fresh.exp[k] || 0)) * 100) / 100);
+        const bad = PKEYS.filter(k => Math.abs(sh.diff[k]) >= 0.01);
+        audit('قفل وردية', null, bad.length ? bad.map(k => PAYS[k] + ' ' + (sh.diff[k] > 0 ? '+' : '') + money(sh.diff[k])).join('، ') : 'مفيش فرق');
+        save(); close(); printHTML([shiftReportHTML(sh)]); toast(bad.length ? 'الوردية اتقفلت وفيها فرق، المشرف هيشوفه.' : 'الوردية اتقفلت ومفيش فرق.'); render();
+      };
+    };
+  });
+}
+function drawerMove(sh, kind) {
+  modal(`<h2>${kind === 'in' ? 'إضافة فلوس للدرج' : 'مصروف / سحب من الدرج'} <button class="btn sm" data-x>✕</button></h2>
+    <label>المبلغ</label><input id="mva" type="text" inputmode="decimal"><label>السبب</label><input id="mvw" placeholder="${kind === 'in' ? 'مثلاً: فكة زيادة' : 'مثلاً: شراء ليمون، توريد للخزنة'}">
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="mvok">تمام</button></div>`, m => {
+    setTimeout(() => $('#mva', m).focus(), 30);
+    $('#mvok', m).onclick = () => {
+      const a = +toLatin($('#mva', m).value), w = $('#mvw', m).value.trim();
+      if (!(a > 0)) return toast('اكتب المبلغ.'); if (!w) return toast('اكتب السبب.');
+      (sh.moves = sh.moves || []).push({ at: now(), kind, amt: a, why: w, by: ME.id });
+      audit(kind === 'in' ? 'إضافة للدرج' : 'سحب من الدرج', null, money(a) + ' ج · ' + w); save(); close(); render();
+    };
+  });
+}
+const SF = { r: 'today', b: '' };
+function vShift(m) {
+  const sh = myShift(), boss = ME.role === 'sup' || ME.role === 'admin';
+  let mine = '';
+  if (sh) {
+    const r = shiftCalc(sh);
+    mine = `<div class="card" style="max-width:720px"><div class="row"><h3 class="grow">ورديتك مفتوحة من ${fmtT(sh.openAt)} <span class="mut sm">${fmtD(sh.openAt)}</span></h3></div>
+      <div class="kpis"><div class="kpi"><div class="mut sm">الفكة</div><div class="v num">${money(sh.float)}</div></div><div class="kpi"><div class="mut sm">فواتير اتحصلت</div><div class="v num">${r.n}</div></div>${boss ? `<div class="kpi"><div class="mut sm">الكاش المفروض</div><div class="v num">${money(r.exp.cash)}</div></div>` : ''}</div>
+      ${(sh.moves || []).length ? `<table style="margin-top:8px"><tr><th>الوقت</th><th>الحركة</th><th>المبلغ</th></tr>${sh.moves.map(x => `<tr><td class="num sm">${fmtT(x.at)}</td><td>${x.kind === 'in' ? 'إضافة' : 'سحب'} · ${esc(x.why)}</td><td class="num">${money(x.amt)}</td></tr>`).join('')}</table>` : ''}
+      <div class="row w" style="margin-top:12px"><button class="btn" id="mvout">مصروف / سحب من الدرج</button><button class="btn" id="mvin">إضافة للدرج</button><button class="btn bad grow" id="shclose">قفل الوردية</button></div>
+      <p class="sm mut">عند القفل هتعد الفلوس وتكتبها قبل ما السيستم يقولك المفروض كام، وده بيضمن عد مظبوط.</p></div>`;
+  } else mine = `<div class="card" style="max-width:720px"><h3>مفيش وردية مفتوحة ليك</h3><p class="sm mut">${ME.role === 'cash' ? 'لازم تفتح وردية قبل ما تحصّل أي فاتورة.' : 'المشرف والأدمن مش لازم يفتحوا وردية، إلا لو هيحصّلوا فلوس من درج.'}</p><button class="btn p" id="shopen">افتح وردية</button></div>`;
+  let list = '';
+  const [a0, a1] = rangeOf(SF.r);
+  const shs = (S.shifts || []).filter(x => (boss || x.by === ME.id) && (!x.closed || (x.closeAt >= a0 && x.closeAt < a1)) && (!SF.b || x.branch === SF.b)).sort((a, b) => (b.closeAt || 9e15) - (a.closeAt || 9e15));
+  const dcell = v => `<span class="num" style="color:${Math.abs(v) < 0.01 ? 'var(--ok)' : v < 0 ? 'var(--bad)' : 'var(--gold)'}">${v > 0 ? '+' : ''}${money(v)}</span>`;
+  list = `<div class="card" style="margin-top:14px"><div class="row w"><h3 class="grow">${boss ? 'كل الورديات' : 'وردياتك'}</h3>
+    <select id="sfr" style="width:auto">${[['today', 'النهارده'], ['yday', 'امبارح'], ['week', 'آخر 7 أيام'], ['month', 'آخر 30 يوم']].map(([k, n]) => `<option value="${k}" ${SF.r === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    ${boss ? `<select id="sfb" style="width:auto"><option value="">كل الفروع</option>${S.branches.map(b => `<option value="${b.id}" ${SF.b === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select>` : ''}</div>
+    <table><tr><th>الكاشير</th><th>الفرع</th><th>من</th><th>لحد</th><th>فواتير</th><th>المبيعات</th>${PKEYS.map(k => `<th>فرق ${PAYS[k]}</th>`).join('')}<th></th></tr>
+    ${shs.map(x => { const r = x.closed ? null : shiftCalc(x); return `<tr><td>${esc(user(x.by).n || x.n || '')}</td><td>${esc(br(x.branch).n || '—')}</td><td class="sm num">${fmtD(x.openAt)} ${fmtT(x.openAt)}</td><td class="sm num">${x.closed ? fmtT(x.closeAt) : '<span style="color:var(--gold)">مفتوحة</span>'}</td><td class="num">${x.closed ? x.nOrders : r.n}</td><td class="num">${money(x.closed ? x.total : r.total)}</td>${PKEYS.map(k => `<td>${x.closed ? dcell(x.diff[k] || 0) : '—'}</td>`).join('')}<td><button class="btn sm" data-shp="${x.id}">طباعة</button></td></tr>`; }).join('') || `<tr><td colspan="${7 + PKEYS.length}" class="mut">مفيش ورديات في الفترة دي.</td></tr>`}</table></div>`;
+  m.innerHTML = `<h2>${ME.role === 'cash' ? 'الوردية' : 'الورديات'}</h2>${mine}${list}`;
+  if ($('#shopen', m)) $('#shopen', m).onclick = () => openShiftDialog();
+  if ($('#shclose', m)) $('#shclose', m).onclick = () => closeShiftDialog(sh);
+  if ($('#mvout', m)) $('#mvout', m).onclick = () => drawerMove(sh, 'out');
+  if ($('#mvin', m)) $('#mvin', m).onclick = () => drawerMove(sh, 'in');
+  $('#sfr', m).onchange = e => { SF.r = e.target.value; render(); };
+  if ($('#sfb', m)) $('#sfb', m).onchange = e => { SF.b = e.target.value; render(); };
+  m.querySelectorAll('[data-shp]').forEach(b => b.onclick = () => printHTML([shiftReportHTML(S.shifts.find(x => x.id === b.dataset.shp))]));
 }
 
 /* ---------- admin ---------- */
