@@ -35,7 +35,7 @@ const I={
 const HEAD=/*HEAD*/'';
 const DATA=(()=>{try{const d=JSON.parse($('#sz-data').textContent);if(d&&Array.isArray(d.cats))return d}catch(e){}return {v:1,tpl:'',rev:'',at:0,info:{},cats:[]}})();
 const INFO=DATA.info||{};
-const okImg=s=>typeof s==='string'&&(/^img\/[\w-]+\.(?:jpe?g|png|webp)$/.test(s)||/^asset:[\w-]{8,128}$/.test(s)||(s.length<700000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s)));
+const okImg=s=>typeof s==='string'&&(/^img\/[\w-]+\.(?:jpe?g|png|webp)$/.test(s)||/^https:\/\/[a-z0-9]+\.supabase\.co\/rest\/v1\/rpc\/sz_photo\?[\w%.=&-]+$/.test(s)||/^asset:[\w-]{8,128}$/.test(s)||(s.length<700000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s)));
 const imgUrl=s=>okImg(s)?(s.startsWith('asset:')?'/_blob/'+s.slice(6):s):'';
 const digits=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
 const waNum=s=>{let d=digits(s).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(/^01\d{9}$/.test(d))d='2'+d;return /^\d{10,15}$/.test(d)?d:'';};

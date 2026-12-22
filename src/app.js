@@ -424,7 +424,7 @@ function itemInfo(id, draft, onChange) {
   const [c, i] = findItem(id); if (!i) return;
   const prices = i.p.map((p, k) => [p, k]).filter(([p]) => +p > 0), off = isOff(draft && draft.branch, i.id) || i.off;
   modal(`<h2>${esc(i.n)} <button class="btn sm" data-x>✕</button></h2>
-    <div class="sm mut">${esc(c.n)}</div>
+    <div class="sm mut">${esc(c.n)}</div>${i.ph ? `<img src="${esc(photoUrl(i))}" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:10px">` : ''}
     <h3 style="margin-top:12px">المكونات</h3>
     <div style="line-height:1.9">${i.d ? esc(i.d).split(/\s*[+،,]\s*/).map(x => `<span class="pill" style="margin:2px;font-weight:400">${x}</span>`).join('') : '<span class="mut">مفيش مكونات متسجلة للصنف ده. ضيفها من الإعدادات ← المنيو.</span>'}</div>
     ${off ? '<p style="color:var(--bad)">الصنف ده واقف دلوقتي.</p>' : draft ? `<div class="row w" style="margin-top:14px">${prices.map(([p, k]) => `<button class="btn p grow" data-ik="${k}">أضف ${prices.length > 1 && c.vl[k] ? esc(c.vl[k]) + ' · ' : ''}${money(p)} ج</button>`).join('')}</div>` : ''}`, m => {
@@ -1117,7 +1117,7 @@ function vPos(m) {
     </div>
     <div class="card" id="pmw"></div>
     <div class="card cartc"><h3>الفاتورة</h3><div class="cart" id="pcl"></div><div id="ptt"></div><div id="padj"></div>
-      <div class="row w" style="margin-top:12px"><button class="btn" id="pclr">مسح</button><button class="btn g grow" id="popen">ابعت للمطبخ (حساب مفتوح)</button><button class="btn ok grow" id="ppay">دفع وقفل</button></div></div></div>`;
+      <div class="pbtns"><button class="btn g" id="popen">ابعت للمطبخ <span class="sm">(الحساب يفضل مفتوح)</span></button><button class="btn ok" id="ppay">دفع وقفل</button><button class="btn" id="pclr">مسح</button></div></div></div>`;
   const seg = () => { $('#pt').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === d.type)); $('#tb').classList.toggle('hide', d.type !== 'dine'); };
   const upd = () => { $('#pcl').innerHTML = cartLines(d, upd); $('#ptt').innerHTML = totalsHtml(d); const a = adjustButtons(d, upd); $('#padj').innerHTML = d.lines.length ? a.html : ''; a.bind($('#padj')); };
   seg(); upd(); menuWidget($('#pmw'), d, upd);
@@ -1257,6 +1257,16 @@ function custDialog(c, after) {
 let MCAT = null, MDRAFT = null, MBASE = '';
 // The editor works on a draft copy of the menu: nothing reaches the call center or the branches until "حفظ المنيو",
 // and what is typed is copied into the draft as it is typed, so a screen refresh never loses it.
+/* dish photos: kept on the server (sz_photos), the menu item only holds a version (i.ph) */
+const photoUrl = i => !i || !i.ph ? '' : ONLINE ? `${SB.url}/rest/v1/rpc/sz_photo?id=${encodeURIComponent(i.id)}&v=${encodeURIComponent(i.ph)}&apikey=${encodeURIComponent(SB.key)}` : (i.pimg || '');
+async function shrinkPhoto(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('not_image');
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  let url = cv.toDataURL('image/webp', 0.8); if (!url.startsWith('data:image/webp')) url = cv.toDataURL('image/jpeg', 0.85);
+  return url;
+}
 const menuDirty = () => !!MDRAFT && JSON.stringify(MDRAFT) !== MBASE;
 function vMenuAdmin(ab) {
   if (!MDRAFT || (!menuDirty() && MBASE !== JSON.stringify(S.menu))) { MBASE = JSON.stringify(S.menu); MDRAFT = JSON.parse(MBASE); }
@@ -1271,7 +1281,7 @@ function vMenuAdmin(ab) {
       <div class="row w" style="margin-top:8px"><label style="margin:0">قسم المطبخ (للطباعة)</label><select id="cst" style="width:auto"><option value="">المطبخ</option>${(MDRAFT.st || []).map(x => `<option ${c.st === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
         <label style="margin:0">إضافات لكل أصناف القسم</label><input id="cx" class="grow" value="${esc(modsStr(c.x))}" placeholder="مثلاً: صوص زيادة +15، من غير ثوم، حار زيادة"></div>
       <table style="margin-top:12px"><tr><th style="width:24%">الصنف</th><th>المكونات والإضافات</th><th style="width:16%">السعر${c.vl.length > 1 ? ' (' + esc(c.vl.join(' / ')) + ')' : ''}</th><th style="width:70px">متاح</th><th style="width:60px"></th></tr>
-      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}" placeholder="اسم الصنف"></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea><input data-k="x" class="sm" style="margin-top:4px" value="${esc(modsStr(i.x))}" placeholder="إضافات للصنف ده بس (اختياري): جبنة +20، من غير بصل"></td><td><input data-k="p" inputmode="decimal" value="${esc(i.p.filter(x => x > 0).join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
+      ${c.items.map(i => `<tr data-mi="${esc(i.id)}"><td><input data-k="n" value="${esc(i.n)}" placeholder="اسم الصنف"><div class="phc">${i.ph ? `<img class="mth" src="${esc(photoUrl(i))}" alt="" loading="lazy">` : ''}<label class="btn sm phb">📷 ${i.ph ? 'غيّر' : 'صورة'}<input type="file" accept="image/*" data-up="${esc(i.id)}" hidden></label>${i.ph ? `<button class="btn sm" data-unph="${esc(i.id)}">شيل</button>` : ''}</div></td><td><textarea data-k="d" rows="1" placeholder="مثلاً: جمبري + زبدة + ثوم + أرز صيادية">${esc(i.d || '')}</textarea><input data-k="x" class="sm" style="margin-top:4px" value="${esc(modsStr(i.x))}" placeholder="إضافات للصنف ده بس (اختياري): جبنة +20، من غير بصل"></td><td><input data-k="p" inputmode="decimal" value="${esc(i.p.filter(x => x > 0).join(' / '))}" class="num" placeholder="${c.vl.length > 1 ? '165 / 220' : '250'}"></td><td><input type="checkbox" data-k="on" style="width:auto" ${i.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-del="${esc(i.id)}">حذف</button></td></tr>`).join('')}</table>
       <div class="row w" style="margin-top:12px"><button class="btn" id="nit">+ صنف جديد</button><button class="btn g grow" id="smenu">حفظ المنيو</button></div>
       <p class="sm mut">الإضافات: افصل بينها بفاصلة، واكتب السعر بعد علامة + (اللي من غير سعر ببلاش). لما الكاشير أو الكول سنتر يختار الصنف هتظهرله يختار منها، وهتتكتب في ورقة المطبخ والفاتورة.<br>"متاح" بيقفل الصنف في كل الفروع. لقفله في فرع واحد بس، الكاشير يستخدم "الأصناف الواقفة". الأسعار شاملة القيمة المضافة لو كده متظبط في الإعدادات.</p></div>` : '<p class="mut">مفيش أقسام. ضيف قسم.</p>'}`;
   const prices = t => toLatin(t).split(/[\/،,]/).map(x => +x.trim() || 0);
@@ -1300,6 +1310,19 @@ function vMenuAdmin(ab) {
   if (!c) return;
   $('#dcat').onclick = () => { collect(); sure(`تحذف قسم "${c.n}" وكل أصنافه (${c.items.length})؟`, () => { MDRAFT.cats = MDRAFT.cats.filter(x => x !== c); render(); }); };
   $('#nit').onclick = () => { collect(); c.items.push({ id: c.id + ':' + uid(), n: '', p: [], d: '' }); render(); const rows = $('#ab').querySelectorAll('[data-mi]'); const last = rows[rows.length - 1]; last && $('[data-k="n"]', last).focus(); };
+  ab.querySelectorAll('[data-up]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return; collect();
+    const it = c.items.find(x => x.id === inp.dataset.up); if (!it) return;
+    const lab = inp.closest('label'); lab.firstChild.textContent = '⏳ بيرفع... ';
+    try {
+      const url = await shrinkPhoto(f), mime = url.slice(5, url.indexOf(';'));
+      if (ONLINE) it.ph = await rpc('sz_photo_put', { p_token: TOKEN, p_id: it.id, p_data: url.slice(url.indexOf(',') + 1), p_mime: mime });
+      else { it.pimg = url; it.ph = uid(); }
+      toast('الصورة اترفعت. دوس "حفظ المنيو" عشان تظهر على الموقع.');
+    } catch (e) { toast(e.code === 'too_big' ? 'الصورة كبيرة أوي.' : e.message === 'not_image' ? 'الملف ده مش صورة.' : 'الصورة مترفعتش. جرب تاني.'); }
+    render();
+  });
+  ab.querySelectorAll('[data-unph]').forEach(b => b.onclick = () => { collect(); const it = c.items.find(x => x.id === b.dataset.unph); if (it) { delete it.ph; delete it.pimg; } render(); });
   ab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { collect(); const i = c.items.find(i => i.id === b.dataset.del); sure(`تحذف "${i.n || 'الصنف'}" من المنيو؟`, () => { c.items = c.items.filter(x => x !== i); render(); }); });
   $('#smenu').onclick = () => {
     collect();

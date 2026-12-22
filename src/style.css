@@ -166,3 +166,12 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .rcpt table{width:100%}.rcpt td{color:#000;border:0;padding:1px 0}.rcpt hr{border:0;border-top:1px dashed #000}.rcpt .c{text-align:center}.rcpt .l{text-align:left}.rcpt .sm{font-size:.9em}
 .lnote{margin-top:4px;padding:4px 8px;font-size:12px;min-height:0;height:28px;background:transparent;border-style:dashed}
 .lnote:not(:placeholder-shown){color:var(--gold);border-style:solid}
+/* bill buttons: stack so long labels never overlap */
+.pbtns{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.pbtns #popen{grid-column:1/-1}
+.pbtns .btn{white-space:normal;line-height:1.35;min-height:46px}
+.pbtns .btn .sm{font-weight:400;opacity:.85}
+.cartc .btn,.acts .btn,.tcard .btn{white-space:normal;line-height:1.35}
+.phc{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mth{width:54px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.phb{cursor:pointer}
