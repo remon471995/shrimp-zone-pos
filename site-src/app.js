@@ -103,18 +103,20 @@ const cartItems=$('#cartItems'),bs=$('#branchSel'),notes=$('#notes'),waBtn=$('#w
 bs.innerHTML=BR.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('');
 bs.value=String(Math.min(BR.length-1,Math.max(0,parseInt(store.get('sz-branch','0'),10)||0)));
 notes.value=store.get('sz-notes','');
+let lnotes={};try{lnotes=JSON.parse(store.get('sz-lnotes','{}'))||{};}catch(e){lnotes={};}
 function orderText(){
-  let s=`طلب شرمب زون، ${BR[+bs.value].n}\n`+lines().map(id=>`• ${ITEMS[id].name} × ${cart[id]} = ${egp(ITEMS[id].price*cart[id])}`).join('\n')+`\nالإجمالي: ${egp(total())} (شامل الضريبة)`;
+  let s=`طلب شرمب زون، ${BR[+bs.value].n}\n`+lines().map(id=>`• ${ITEMS[id].name} × ${cart[id]} = ${egp(ITEMS[id].price*cart[id])}${lnotes[id]?` (${lnotes[id]})`:''}`).join('\n')+`\nالإجمالي: ${egp(total())} (شامل الضريبة)`;
   const nt=notes.value.trim();if(nt)s+=`\nملاحظات: ${nt}`;
   return s;
 }
 const updWa=()=>{if(WA&&count())waBtn.href=`https://wa.me/${WA}?text=${encodeURIComponent(orderText())}`;};
 bs.addEventListener('change',()=>{store.set('sz-branch',bs.value);updWa();});
 notes.addEventListener('input',()=>{store.set('sz-notes',notes.value);updWa();});
+cartItems.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.note===undefined)return;const v=t.value.slice(0,100);if(v.trim())lnotes[t.dataset.note]=v;else delete lnotes[t.dataset.note];store.set('sz-lnotes',JSON.stringify(lnotes));updWa();});
 function renderCart(){
   const ls=lines(),n=count(),t=total();
   cartItems.innerHTML=ls.length
-    ?ls.map(id=>`<div class="line"><div class="ln"><b>${esc(ITEMS[id].name)}</b><small>${egp(ITEMS[id].price)} للواحد</small></div><div class="lr"><span class="lt">${egp(ITEMS[id].price*cart[id])}</span><div data-ctl="${esc(id)}"></div></div></div>`).join('')
+    ?ls.map(id=>`<div class="line"><div class="ln"><b>${esc(ITEMS[id].name)}</b><small>${egp(ITEMS[id].price)} للواحد</small><input class="lnote" data-note="${esc(id)}" maxlength="100" value="${esc(lnotes[id]||'')}" placeholder="✎ ملاحظة على الصنف (اختياري)" aria-label="ملاحظة على ${esc(ITEMS[id].name)}"></div><div class="lr"><span class="lt">${egp(ITEMS[id].price*cart[id])}</span><div data-ctl="${esc(id)}"></div></div></div>`).join('')
     :`<div class="empty"><img src="img/logo.png" alt="" width="364" height="162"><p>طلبك لسه فاضي.</p><p class="sm">اختار من المنيو أو الصواني، وهتلاقي طلبك هنا.</p><a class="btn gh" href="#menu" data-close>تصفح المنيو</a></div>`;
   $('#dform').hidden=!n;$('#dfoot').hidden=!n;
   $('#dCount').textContent=n?nItems(n):'';
@@ -459,7 +461,7 @@ if(WEB){
   const ERRS={bad_name:'اكتب اسمك (حرفين على الأقل).',bad_phone:'رقم الموبايل مش مظبوط. اكتبه زي 01012345678.',bad_address:'اكتب العنوان بالتفصيل عشان نوصلك.',unavailable:'فيه صنف في طلبك مش متاح دلوقتي. حدّث الصفحة وجرب تاني، أو اتصل بـ 15911.',bad_option:'فيه صنف في طلبك سعره اتغير. حدّث الصفحة وجرب تاني.',too_many:'اتبعت طلبات كتير من الرقم ده في آخر نص ساعة. اتصل بـ 15911 وإحنا نكمل معاك.',busy:'فيه ضغط طلبات دلوقتي. جرب كمان دقيقة، أو اتصل بـ 15911.'};
   const showDone=(j,phone,k)=>{
     const no=j&&j.no,tt=j&&j.total;
-    cart={};saveCart();notes.value='';store.del('sz-notes');refresh();
+    cart={};saveCart();notes.value='';store.del('sz-notes');lnotes={};store.del('sz-lnotes');refresh();
     cartItems.innerHTML=`<div class="empty sent"><span class="ok">${I.check}</span><h3>طلبك وصل${no?` · رقم ${esc(no)}`:''}</h3><p>هنكلمك على <b dir="ltr">${esc(phone)}</b> عشان نأكد الطلب${k==='delivery'?' والعنوان ومصاريف التوصيل':''}.</p><p class="sm">الإجمالي ${egp(tt||0)}${k==='delivery'?' + التوصيل':''}. لو ده أول طلب ليك معانا، هنطلب جزء من المبلغ مقدماً قبل ما الطلب يخرج.</p><a class="btn gh" href="#menu" data-close>رجوع للمنيو</a></div>`;
     live.textContent='طلبك وصل'+(no?' رقم '+no:'');
   };
@@ -469,7 +471,7 @@ if(WEB){
     if(name.length<2)return bad(cName,ERRS.bad_name);
     if(!phone)return bad(cPhone,ERRS.bad_phone);
     if(kind==='delivery'&&addr.length<6)return bad(cAddr,ERRS.bad_address);
-    const ls=lines().map(id=>{const i=id.lastIndexOf(':');return {id:id.slice(0,i),k:+id.slice(i+1),q:Math.min(99,cart[id])};});
+    const ls=lines().map(id=>{const i=id.lastIndexOf(':');return {id:id.slice(0,i),k:+id.slice(i+1),q:Math.min(99,cart[id]),note:(lnotes[id]||'').trim().slice(0,100)};});
     sending=true;sendBtn.disabled=true;sendBtn.textContent='بيبعت الطلب...';fErr.hidden=true;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{

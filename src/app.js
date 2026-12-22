@@ -394,12 +394,13 @@ const modsOf = (c, i) => [...((c && c.x) || []), ...((i && i.x) || [])];
 const modNames = l => (l.m || []).map(x => x.n).join('، ');
 const modTxt = l => (l.m || []).map(x => x.n + (x.p ? ' +' + money(x.p) : '')).join('، ');
 const lnName = l => esc(l.n) + (l.l ? ' (' + esc(l.l) + ')' : '');
-function addLine(draft, c, i, k, mods) {
+function addLine(draft, c, i, k, mods, note) {
   mods = mods || [];
-  const key = i.id + ':' + k + (mods.length ? ':' + mods.map(x => x.n).join('|') : ''), ex = draft.lines.find(l => l.key === key);
+  const key = i.id + ':' + k + (mods.length ? ':' + mods.map(x => x.n).join('|') : '') + (note ? ':' + note : ''), ex = draft.lines.find(l => l.key === key && !(l.note && !note));
   if (ex) { ex.q++; return; }
   const l = { key, id: i.id, n: i.n, l: (i.p.filter(p => +p > 0).length > 1 && c.vl[k]) || '', p: +i.p[k] + mods.reduce((s, x) => s + x.p, 0), q: 1 };
   if (mods.length) { l.m = mods.map(x => ({ n: x.n, p: x.p })); l.bp = +i.p[k]; }
+  if (note) l.note = note;
   draft.lines.push(l);
 }
 // add an item; if it has options, ask which ones first (in a small window over whatever is open)
@@ -410,9 +411,10 @@ function chooseAdd(draft, c, i, k, onChange) {
   const sz = i.p.filter(p => +p > 0).length > 1 && c.vl[k] ? ' · ' + esc(c.vl[k]) : '';
   mk.innerHTML = `<div class="modal"><h2>${esc(i.n)}${sz} <button class="btn sm" data-mx>✕</button></h2><p class="sm mut">اختار الإضافات (اختياري)</p>
     <div class="mods">${ms.map((x, j) => `<label class="mod"><input type="checkbox" data-mj="${j}" style="width:auto"><span class="grow">${esc(x.n)}</span>${x.p ? '<b class="num">+' + money(x.p) + '</b>' : ''}</label>`).join('')}</div>
+    <label>ملاحظة خاصة <span class="mut sm">(لو العميل عايز حاجة مش موجودة)</span></label><input data-mnote maxlength="100" placeholder="مثلاً: الصوص على جنب">
     <div class="row" style="margin-top:12px"><button class="btn" data-plain>من غير إضافات</button><button class="btn p grow" data-ok>أضف</button></div></div>`;
   document.body.appendChild(mk);
-  const done = sel => { mk.remove(); if (sel) { addLine(draft, c, i, k, sel); onChange(); } };
+  const done = sel => { const nt = mk.querySelector('[data-mnote]').value.trim().slice(0, 100); mk.remove(); if (sel) { addLine(draft, c, i, k, sel, nt); onChange(); } };
   mk.addEventListener('click', e => { if (e.target === mk || e.target.closest('[data-mx]')) done(null); });
   mk.querySelector('[data-plain]').onclick = () => done([]);
   mk.querySelector('[data-ok]').onclick = () => done(ms.filter((x, j) => mk.querySelector(`[data-mj="${j}"]`).checked));
@@ -453,13 +455,15 @@ function menuWidget(el, draft, onChange) {
 }
 function cartLines(draft, onChange) {
   if (!draft.lines.length) return '<p class="mut sm">السلة فاضية. اختار أصناف من المنيو.</p>';
+  const tk = uid();
   setTimeout(() => {
-    document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const l = draft.lines[+b.dataset.i]; l.q += +b.dataset.q; if (l.q <= 0) draft.lines.splice(+b.dataset.i, 1); onChange(); });
-    document.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { const l = draft.lines[+b.dataset.ln]; ask('ملاحظة على الصنف', l.note, t => { l.note = t; onChange(); }, 'مثلاً: حار زيادة، من غير بصل'); });
+    document.querySelectorAll(`[data-tk="${tk}"][data-q]`).forEach(b => b.onclick = () => { const l = draft.lines[+b.dataset.i]; l.q += +b.dataset.q; if (l.q <= 0) draft.lines.splice(+b.dataset.i, 1); onChange(); });
+    document.querySelectorAll(`[data-tk="${tk}"][data-lnote]`).forEach(e => e.oninput = () => { const l = draft.lines[+e.dataset.lnote]; if (l) { const v = e.value.slice(0, 100); if (v.trim()) l.note = v; else delete l.note; } });
   });
   return draft.lines.map((l, i) => `<div class="ln"><div><div class="b sm">${esc(l.n)}${l.l ? ' <span class="mut">(' + esc(l.l) + ')</span>' : ''}</div>${l.m ? '<div class="sm modl">+ ' + esc(modTxt(l)) + '</div>' : ''}
-    <div class="sm mut">${money(l.p)} × ${l.q} = <b style="color:var(--txt)">${money(l.p * l.q)}</b> · <a href="#" data-ln="${i}" style="color:var(--gold)" onclick="return false">${l.note ? esc(l.note) : 'ملاحظة'}</a></div></div>
-    <div class="qty"><button class="btn" data-q="-1" data-i="${i}">−</button><b class="num">${l.q}</b><button class="btn" data-q="1" data-i="${i}">+</button></div><div></div></div>`).join('');
+    <div class="sm mut">${money(l.p)} × ${l.q} = <b style="color:var(--txt)">${money(l.p * l.q)}</b></div>
+    <input class="lnote" data-tk="${tk}" data-lnote="${i}" maxlength="100" value="${esc(l.note || '')}" placeholder="✎ ملاحظة على الصنف (مثلاً: من غير بصل، مستوي زيادة)"></div>
+    <div class="qty"><button class="btn" data-tk="${tk}" data-q="-1" data-i="${i}">−</button><b class="num">${l.q}</b><button class="btn" data-tk="${tk}" data-q="1" data-i="${i}">+</button></div><div></div></div>`).join('');
 }
 function totalsHtml(o) {
   const c = calc(o);
@@ -962,7 +966,7 @@ function receiptHTML(o) {
   return `<div class="c"><b style="font-size:1.4em">شرمب زون</b><br>فرع ${esc(b.n)}<br><span class="sm">${esc(b.addr || '')}</span><br>الخط الساخن 15911</div><hr>
     <div>فاتورة <b>#${o.no || '…'}</b> · ${TYPES[o.type]}${o.type === 'dine' ? ' · ترابيزة <b>' + esc(o.table) + '</b>' : ''}<br>${new Date(o.closedAt || o.at).toLocaleString('ar-EG')}<br>الكاشير: ${esc(user(o.pay ? o.pay.by : o.by).n)}${o.driver ? '<br>الطيار: ' + esc(o.driver) : ''}</div>
     ${o.cust ? `<div>العميل: ${esc(o.cust.n)}${o.cust.phone ? ' · ' + esc(o.cust.phone) : ''}${o.addr ? '<br>' + esc((area(o.area) || {}).n || '') + ' · ' + esc(o.addr) : ''}</div>` : ''}<hr>
-    <table>${o.lines.map(l => `<tr><td>${l.q}× ${lnName(l)}${l.m ? '<div class="sm">+ ' + esc(modTxt(l)) + '</div>' : ''}</td><td class="l">${money(l.p * l.q)}</td></tr>`).join('')}</table><hr>
+    <table>${o.lines.map(l => `<tr><td>${l.q}× ${lnName(l)}${l.m ? '<div class="sm">+ ' + esc(modTxt(l)) + '</div>' : ''}${l.note ? '<div class="sm">* ' + esc(l.note) + '</div>' : ''}</td><td class="l">${money(l.p * l.q)}</td></tr>`).join('')}</table>${o.notes ? '<div class="sm">ملاحظات: ' + esc(o.notes) + '</div>' : ''}<hr>
     <table>${R('المجموع', money(c.sub))}${c.disc ? R('خصم', '-' + money(c.disc)) : ''}${c.service ? R('خدمة', money(c.service)) : ''}${c.fee ? R('توصيل', money(c.fee)) : ''}${c.tourism ? R('ضريبة سياحة ' + S.settings.tourism + '%', money(c.tourism)) : ''}
     ${R(o.noTax ? 'بدون ضرايب' : (S.settings.vatIncluded && !c.service && !c.tourism ? 'منها ' : '') + 'قيمة مضافة ' + S.settings.vat + '%', money(c.vat))}
     ${R('الإجمالي', money(c.total), true)}
@@ -1108,6 +1112,7 @@ function vPos(m) {
       <div id="tb"><label>رقم الترابيزة</label><input id="tn" inputmode="numeric" value="${esc(d.table)}"></div>
       <label>اسم العميل (اختياري)</label><input id="cn" value="${esc(d.name)}">
       <label>موبايل (اختياري)</label><input id="cp" inputmode="tel" value="${esc(d.phone)}">
+      <label>ملاحظات للمطبخ على الأوردر كله (اختياري)</label><input id="pnt" maxlength="300" value="${esc(d.notes || '')}" placeholder="مثلاً: العيال ياكلوا الأول، طلّع الشوربة بدري">
       <div class="sm mut" style="margin-top:10px">${S.orders.filter(o => o.branch === d.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)).map(o => 'ترابيزة ' + esc(o.table) + ' مفتوحة (#' + o.no + ')').join('<br>')}${S.orders.some(o => o.branch === d.branch && o.type === 'dine' && !['done', 'cancel'].includes(o.status)) ? '<br>لو كتبت رقم ترابيزة مفتوحة، الطلب هيتضاف على حسابها.' : ''}</div>
     </div>
     <div class="card" id="pmw"></div>
@@ -1118,7 +1123,7 @@ function vPos(m) {
   seg(); upd(); menuWidget($('#pmw'), d, upd);
   $('#pt').querySelectorAll('button').forEach(b => b.onclick = () => { d.type = b.dataset.t; seg(); upd(); });
   if ($('#pb')) $('#pb').onchange = e => { PD = { ...d, branch: e.target.value }; render(); };
-  $('#tn').oninput = e => d.table = e.target.value.trim(); $('#cn').oninput = e => d.name = e.target.value; $('#cp').oninput = e => d.phone = e.target.value;
+  $('#tn').oninput = e => d.table = e.target.value.trim(); $('#cn').oninput = e => d.name = e.target.value; $('#cp').oninput = e => d.phone = e.target.value; $('#pnt').oninput = e => d.notes = e.target.value;
   $('#pclr').onclick = () => { PD = null; render(); };
   let merged = false;
   const make = () => {
@@ -1126,9 +1131,9 @@ function vPos(m) {
     if (d.type === 'dine' && !d.table) { toast('اكتب رقم الترابيزة.'); return null; }
     const offL = d.lines.filter(l => isOff(d.branch, l.id)); if (offL.length) { toast('أصناف واقفة: ' + offL.map(l => l.n).join('، ')); return null; }
     const ot = d.type === 'dine' && openTable(d.branch, d.table); merged = !!ot;
-    if (ot) { if (d.disc || d.noTax || d.noService) { toast('ترابيزة ' + d.table + ' مفتوحة. الخصم يتعمل من حسابها في "الترابيزات".'); return null; } addLinesTo(ot, d.lines); PD = null; toast('اتضاف على حساب ترابيزة ' + ot.table + ' (#' + (ot.no || '…') + ')'); return ot; }
+    if (ot) { if (d.disc || d.noTax || d.noService) { toast('ترابيزة ' + d.table + ' مفتوحة. الخصم يتعمل من حسابها في "الترابيزات".'); return null; } if ((d.notes || '').trim()) ot.notes = [ot.notes, d.notes.trim()].filter(Boolean).join(' · '); addLinesTo(ot, d.lines); PD = null; toast('اتضاف على حساب ترابيزة ' + ot.table + ' (#' + (ot.no || '…') + ')'); return ot; }
     const p = normPhone(d.phone);
-    const o = { id: uid(), no: ONLINE ? null : S.settings.nextNo++, at: now(), src: 'pos', type: d.type, table: d.type === 'dine' ? d.table : null, branch: d.branch, cust: d.name.trim() || p ? { n: d.name.trim() || 'عميل', phone: p } : null, lines: d.lines.map(({ key, ...l }) => l), disc: d.disc || null, noTax: d.noTax || null, noService: d.noService || null, status: 'prep', times: { prep: now() }, by: ME.id, log: [] };
+    const o = { id: uid(), no: ONLINE ? null : S.settings.nextNo++, at: now(), src: 'pos', type: d.type, table: d.type === 'dine' ? d.table : null, branch: d.branch, cust: d.name.trim() || p ? { n: d.name.trim() || 'عميل', phone: p } : null, lines: d.lines.map(({ key, ...l }) => l), disc: d.disc || null, noTax: d.noTax || null, noService: d.noService || null, notes: (d.notes || '').trim(), status: 'prep', times: { prep: now() }, by: ME.id, log: [] };
     o._approvals = d._approvals; flushApprovals(o); log(o, 'فاتورة من الكاشير');
     S.orders.unshift(o); PD = null; save('order'); return o;
   };
@@ -1284,12 +1289,14 @@ function vMenuAdmin(ab) {
       if ($('[data-k="on"]', r).checked) delete i.off; else i.off = true;
     });
   };
-  const showDirty = () => { if (!$('#mdirty', ab) && menuDirty()) render(); };
+  // show the "not saved yet" banner without re-drawing the form: a re-draw on blur would swallow the click on "حفظ المنيو"
+  const bindUndo = () => { if ($('#mundo', ab)) $('#mundo', ab).onclick = () => sure('تلغي كل التعديلات اللي متحفظتش؟', () => { MDRAFT = null; MBASE = ''; render(); }); };
+  const showDirty = () => { if ($('#mdirty', ab) || !menuDirty()) return; const row = $('#ncat', ab).closest('.row'); row.insertAdjacentHTML('afterend', '<div class="alert" id="mdirty"><b>فيه تعديلات لسه متحفظتش.</b> دوس "حفظ المنيو" عشان تظهر عند الكول سنتر والفروع والموقع. <button class="btn sm" id="mundo">إلغاء التعديلات</button></div>'); bindUndo(); };
   ab.addEventListener('input', () => collect()); ab.addEventListener('change', () => { collect(); showDirty(); });
   ab.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { collect(); MCAT = b.dataset.mc; render(); });
-  $('#mst', ab).onchange = () => { collect(); render(); };
+  $('#mst', ab).onchange = () => { collect(); const sel = $('#cst', ab); if (sel && c) { sel.innerHTML = '<option value="">المطبخ</option>' + (MDRAFT.st || []).map(x => `<option ${c.st === x ? 'selected' : ''}>${esc(x)}</option>`).join(''); collect(); } showDirty(); };
   $('#ncat').onclick = () => { collect(); ask('اسم القسم الجديد', '', n => { if (!n) return; const id = 'c' + uid(); MDRAFT.cats.push({ id, n, vl: [], items: [] }); MCAT = id; render(); }); };
-  if ($('#mundo', ab)) $('#mundo', ab).onclick = () => sure('تلغي كل التعديلات اللي متحفظتش؟', () => { MDRAFT = null; MBASE = ''; render(); });
+  bindUndo();
   if (!c) return;
   $('#dcat').onclick = () => { collect(); sure(`تحذف قسم "${c.n}" وكل أصنافه (${c.items.length})؟`, () => { MDRAFT.cats = MDRAFT.cats.filter(x => x !== c); render(); }); };
   $('#nit').onclick = () => { collect(); c.items.push({ id: c.id + ':' + uid(), n: '', p: [], d: '' }); render(); const rows = $('#ab').querySelectorAll('[data-mi]'); const last = rows[rows.length - 1]; last && $('[data-k="n"]', last).focus(); };
