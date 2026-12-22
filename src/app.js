@@ -1458,9 +1458,53 @@ function vShift(m) {
 }
 
 /* ---------- admin ---------- */
+/* website special band (was the Christmas event): kept in settings.web, read by the site through sz_web_menu */
+const WEB_DEF = { on: true, kick: 'حدث خاص في فرع شيراتون', title: 'أجواء كريسماس أوروبا في شرمب زون', c1: 'الخميس، الساعة 8', c2: 'فرع شيراتون، مول سكاي لاين',
+  text: 'أجواء كريسماس أوروبا هتكون موجودة في شرمب زون، في فرع شيراتون يوم الخميس الساعة 8. لأي استفسار كلّمنا على الخط الساخن.',
+  b1t: 'اتصل 15911', b1u: 'tel:15911', b2t: 'الاتجاهات', b2u: 'https://www.google.com/maps/search/?api=1&query=Shrimp%20Zone%20Sky%20Line%20Mall%20Sheraton%20Cairo', bar: 'أجواء كريسماس في فرع شيراتون، الخميس الساعة 8' };
+const okLink = u => !u || /^(tel:\+?[\d-]{3,20}|https:\/\/[^\s"'<>]{4,300}|#[a-z]{2,20})$/.test(u);
+let WEB_DRAFT = null;
+function vSiteAdmin(ab) {
+  const cur = Object.assign({}, WEB_DEF, S.settings.web || {});
+  const w = WEB_DRAFT || (WEB_DRAFT = cur);
+  const f = (k, label, ph, ta) => `<label>${label}</label>${ta ? `<textarea data-w="${k}" rows="3" maxlength="400" placeholder="${esc(ph || '')}">${esc(w[k] || '')}</textarea>` : `<input data-w="${k}" maxlength="${k.endsWith('u') ? 300 : 120}" value="${esc(w[k] || '')}" placeholder="${esc(ph || '')}">`}`;
+  const src = w.ph ? (ONLINE ? `${SB.url}/rest/v1/rpc/sz_photo?id=site-ev&v=${encodeURIComponent(w.ph)}&apikey=${encodeURIComponent(SB.key)}` : (w.pimg || '')) : '';
+  ab.innerHTML = `<div class="card" style="max-width:760px"><h3>الفقرة الخاصة على موقع المطعم</h3>
+    <p class="sm mut">دي الفقرة اللي فيها عرض أو حدث (زي الكريسماس) والشريط اللي فوق الموقع. غيّر الكلام والصورة، أو اقفلها خالص، ودوس حفظ. بتظهر على الموقع بعد ريفريش.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="won" style="width:auto" ${w.on !== false ? 'checked' : ''}> تظهر على الموقع</label>
+    ${f('bar', 'كلام الشريط اللي فوق', 'مثلاً: خصم 20% على الصواني لحد آخر الشهر')}
+    ${f('kick', 'سطر صغير فوق العنوان', 'مثلاً: عرض لفترة محدودة')}
+    ${f('title', 'العنوان', 'مثلاً: صينية العيلة بسعر خاص')}
+    <div class="row w">${'<div class="grow">' + f('c1', 'معلومة 1 (الميعاد)', 'مثلاً: من 1 لـ 15 يناير') + '</div><div class="grow">' + f('c2', 'معلومة 2 (المكان)', 'مثلاً: كل الفروع') + '</div>'}</div>
+    ${f('text', 'الكلام', 'اكتب تفاصيل العرض أو الحدث', true)}
+    <div class="row w"><div class="grow">${f('b1t', 'الزرار الأساسي: الكلام', 'مثلاً: اتصل 15911')}</div><div class="grow">${f('b1u', 'الزرار الأساسي: الرابط', 'tel:15911 أو https://... أو #menu')}</div></div>
+    <div class="row w"><div class="grow">${f('b2t', 'الزرار التاني: الكلام (فاضي = من غير زرار)', 'مثلاً: شوف المنيو')}</div><div class="grow">${f('b2u', 'الزرار التاني: الرابط', '#menu')}</div></div>
+    <label>الصورة</label><div class="phc">${src ? `<img src="${esc(src)}" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:10px">` : '<span class="sm mut">الصورة الأصلية بتاعة الموقع</span>'}<label class="btn sm phb">📷 ${src ? 'غيّر' : 'صورة جديدة'}<input type="file" accept="image/*" id="wimg" hidden></label>${w.ph ? '<button class="btn sm" id="wunph">رجّع الصورة الأصلية</button>' : ''}</div>
+    <p class="sm mut">الروابط: <b>tel:15911</b> للاتصال، <b>#menu</b> للمنيو، <b>#trays</b> للصواني، <b>#branches</b> للفروع، أو أي رابط يبدأ بـ https://</p>
+    <div class="row" style="margin-top:12px"><button class="btn g" id="wsv">حفظ</button><button class="btn" id="wdef">رجّع الكريسماس زي ما كان</button></div></div>`;
+  const collect = () => { ab.querySelectorAll('[data-w]').forEach(i => { w[i.dataset.w] = i.value.trim(); }); w.on = $('#won').checked; };
+  $('#wimg').onchange = async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return; collect();
+    try { const url = await shrinkPhoto(file), mime = url.slice(5, url.indexOf(';'));
+      if (ONLINE) w.ph = await rpc('sz_photo_put', { p_token: TOKEN, p_id: 'site-ev', p_data: url.slice(url.indexOf(',') + 1), p_mime: mime }); else { w.pimg = url; w.ph = uid(); }
+      toast('الصورة اترفعت. دوس "حفظ" عشان تظهر على الموقع.');
+    } catch (er) { toast(er.code === 'too_big' ? 'الصورة كبيرة أوي.' : er.message === 'not_image' ? 'الملف ده مش صورة.' : 'الصورة مترفعتش. جرب تاني.'); }
+    render();
+  };
+  if ($('#wunph')) $('#wunph').onclick = () => { collect(); delete w.ph; delete w.pimg; render(); };
+  $('#wdef').onclick = () => { WEB_DRAFT = Object.assign({}, WEB_DEF); render(); toast('رجع كلام الكريسماس. دوس "حفظ" عشان يتطبق.'); };
+  $('#wsv').onclick = () => {
+    collect();
+    if (w.on && !w.title) return toast('اكتب العنوان الأول.');
+    const bad = ['b1u', 'b2u'].find(k => !okLink(w[k])); if (bad) return toast('الرابط ده مش مظبوط. اكتبه زي tel:15911 أو #menu أو https://...');
+    const out = Object.assign({}, w); delete out.pimg; if (!ONLINE && w.pimg) out.pimg = w.pimg;
+    S.settings.web = out; WEB_DRAFT = null;
+    audit('تعديل فقرة الموقع', null, (w.on ? 'ظاهرة: ' : 'مقفولة: ') + (w.title || '')); save(); toast('اتحفظت. اعمل ريفريش للموقع وهتلاقيها.'); render();
+  };
+}
 let ATAB = 'menu';
 function vAdmin(m) {
-  m.innerHTML = `<div class="tabs" style="margin-bottom:12px">${[['menu', 'المنيو'], ['users', 'المستخدمين والدخول'], ['areas', 'المناطق والفروع'], ['drivers', 'الطيارين'], ['settings', 'الضرايب والخدمة']].filter(([k]) => k !== 'users' || ME.role === 'admin').map(([k, n]) => `<button class="btn ${ATAB === k ? 'on' : ''}" data-a="${k}">${n}</button>`).join('')}</div><div id="ab"></div>`;
+  m.innerHTML = `<div class="tabs" style="margin-bottom:12px">${[['menu', 'المنيو'], ['site', 'الموقع (الفقرة الخاصة)'], ['users', 'المستخدمين والدخول'], ['areas', 'المناطق والفروع'], ['drivers', 'الطيارين'], ['settings', 'الضرايب والخدمة']].filter(([k]) => k !== 'users' || ME.role === 'admin').map(([k, n]) => `<button class="btn ${ATAB === k ? 'on' : ''}" data-a="${k}">${n}</button>`).join('')}</div><div id="ab"></div>`;
   m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { ATAB = b.dataset.a; render(); });
   const ab = $('#ab');
   if (ATAB === 'users' && ME.role !== 'admin') ATAB = 'settings';
@@ -1516,6 +1560,7 @@ function vAdmin(m) {
     $('#nb').onclick = () => ask('اسم الفرع الجديد', '', n => { if (n) { S.branches.push({ id: uid(), n, addr: '' }); save(); render(); } });
   }
   if (ATAB === 'menu') vMenuAdmin(ab);
+  if (ATAB === 'site') vSiteAdmin(ab);
   if (ATAB === 'drivers') {
     ab.innerHTML = `<div class="card"><div class="row"><h3 class="grow">الطيارين لكل فرع</h3><button class="btn p sm" id="ndv">+ طيار</button></div>
       <table><tr><th>الاسم</th><th>الموبايل</th><th>الفرع</th><th>شغال</th><th></th></tr>${S.drivers.map(d => `<tr data-dv="${d.id}"><td><input data-k="n" value="${esc(d.n)}"></td><td><input data-k="phone" inputmode="tel" value="${esc(d.phone || '')}"></td><td><select data-k="branch">${S.branches.map(b => `<option value="${b.id}" ${d.branch === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></td><td><input type="checkbox" data-k="on" style="width:auto" ${d.off ? '' : 'checked'}></td><td><button class="btn sm bad" data-rm="${d.id}">حذف</button></td></tr>`).join('')}</table>

@@ -545,3 +545,4 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .line .lnote{display:block;width:100%;margin-top:6px;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px dashed var(--line2);background:transparent;color:var(--gold);font-size:15px}
 .line .lnote::placeholder{color:var(--mute)}
 .line .lnote:focus{outline:2px solid var(--gold);outline-offset:1px;border-style:solid}
+.event.evown{background:var(--grain),radial-gradient(120% 90% at 85% 50%,rgba(255,90,42,.28),transparent 60%),radial-gradient(90% 80% at 10% 30%,rgba(255,179,71,.14),transparent 60%),#0E1B26}

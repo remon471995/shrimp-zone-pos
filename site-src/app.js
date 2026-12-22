@@ -116,7 +116,7 @@ cartItems.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset
 function renderCart(){
   const ls=lines(),n=count(),t=total();
   cartItems.innerHTML=ls.length
-    ?ls.map(id=>`<div class="line"><div class="ln"><b>${esc(ITEMS[id].name)}</b><small>${egp(ITEMS[id].price)} للواحد</small><input class="lnote" data-note="${esc(id)}" maxlength="100" value="${esc(lnotes[id]||'')}" placeholder="✎ ملاحظة على الصنف (اختياري)" aria-label="ملاحظة على ${esc(ITEMS[id].name)}"></div><div class="lr"><span class="lt">${egp(ITEMS[id].price*cart[id])}</span><div data-ctl="${esc(id)}"></div></div></div>`).join('')
+    ?ls.map(id=>`<div class="line"><div class="ln"><b>${esc(ITEMS[id].name)}</b><small>${egp(ITEMS[id].price)} للواحد</small><input class="lnote" data-note="${esc(id)}" maxlength="100" value="${esc(lnotes[id]||'')}" placeholder="✎ ملاحظة (اختياري)" aria-label="ملاحظة على ${esc(ITEMS[id].name)}"></div><div class="lr"><span class="lt">${egp(ITEMS[id].price*cart[id])}</span><div data-ctl="${esc(id)}"></div></div></div>`).join('')
     :`<div class="empty"><img src="img/logo.png" alt="" width="364" height="162"><p>طلبك لسه فاضي.</p><p class="sm">اختار من المنيو أو الصواني، وهتلاقي طلبك هنا.</p><a class="btn gh" href="#menu" data-close>تصفح المنيو</a></div>`;
   $('#dform').hidden=!n;$('#dfoot').hidden=!n;
   $('#dCount').textContent=n?nItems(n):'';
@@ -333,7 +333,20 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
   $('#sgrid').innerHTML=SAUCES.map(([iid,col])=>{const f=BYID[iid];if(!f)return '';return `<article class="sc"><span class="sw" style="--c:${col}" aria-hidden="true"></span><h3>${esc(f.it.n)}</h3><div class="row"><span class="pr">${fmt(f.os[0].p)} <small>ج.م</small></span><div data-ctl="${esc(f.os[0].id)}"></div></div></article>`;}).join('');
   const hrs=$('#hrs');hrs.hidden=!INFO.hours;if(INFO.hours)hrs.innerHTML=I.clock+`<span>مواعيد العمل: ${esc(INFO.hours)}</span>`;
   const wc=$('#waCall');wc.hidden=!WA;if(WA)wc.href='https://wa.me/'+WA;
-  const ev=INFO.event!==false;$('#promo').hidden=!ev;$('#event').hidden=!ev;
+  const EV=INFO.ev&&typeof INFO.ev==='object'?INFO.ev:null;
+  const ev=EV?EV.on!==false&&!!EV.title:INFO.event!==false;$('#promo').hidden=!ev;$('#event').hidden=!ev;
+  if(EV&&ev){
+    // the special band as set in the system's settings (offer, event, ...)
+    const S_=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',okL=u=>/^(tel:\+?[\d-]{3,20}|https:\/\/[^\s"'<>]{4,300}|#[a-z]{2,20})$/.test(u),sec=$('#event');
+    const bar=S_(EV.bar,140)||S_(EV.title,140);$('#promo .pl-l').textContent=bar;$('#promo .pl-s').textContent=bar;
+    const k=$('.kick',sec);k.textContent=S_(EV.kick,120);k.hidden=!k.textContent;
+    $('#evTitle').textContent=S_(EV.title,120);
+    const ch=$$('.evchips li',sec);[EV.c1,EV.c2].forEach((v,i)=>{const t=S_(v,120),li=ch[i];if(!li)return;li.hidden=!t;const sv=li.querySelector('svg');li.textContent='';if(sv)li.appendChild(sv);li.append(t);});
+    $('.evchips',sec).hidden=!ch.some(li=>!li.hidden);
+    const pp=$('.sh p',sec);pp.textContent=S_(EV.text,400);pp.hidden=!pp.textContent;
+    const bs=$$('.cta a',sec);[[EV.b1t,EV.b1u],[EV.b2t,EV.b2u]].forEach(([t,u],i)=>{const a=bs[i];if(!a)return;t=S_(t,40);u=S_(u,300);const ok=t&&okL(u);a.hidden=!ok;if(!ok)return;a.textContent=t;a.href=u;if(u.startsWith('https:')){a.target='_blank';a.rel='noopener';}else{a.target='';a.rel='';}});
+    const im=$('img',sec);if(EV.img&&okImg(EV.img)){im.src=imgUrl(EV.img);sec.classList.add('evown');}im.alt=S_(EV.title,120);
+  }
 })();
 
 /* ---------- branches ---------- */

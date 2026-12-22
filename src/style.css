@@ -176,3 +176,12 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .mth{width:54px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .phb{cursor:pointer}
 .it .iph{width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:6px;cursor:pointer;display:block}
+/* phones: the top bar wraps instead of pushing the page sideways */
+@media (max-width:760px){
+  .top{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .top .tabs{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .top .tabs .btn{flex:none}
+  .who{flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  main{padding:10px}
+}
+@media (max-width:760px){.card{overflow-x:auto}.card table{min-width:max-content}}
