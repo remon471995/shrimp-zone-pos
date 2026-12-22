@@ -175,3 +175,4 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 .phc{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
 .mth{width:54px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .phb{cursor:pointer}
+.it .iph{width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:6px;cursor:pointer;display:block}

@@ -442,7 +442,7 @@ function menuWidget(el, draft, onChange) {
       <div class="items">${items.map(([c, i]) => {
         const off = isOff(draft.branch, i.id) || i.off;
         const prices = i.p.map((p, k) => [p, k]).filter(([p]) => +p > 0);
-        return `<div class="it ${off ? 'off' : ''}"><div class="n" data-info="${esc(i.id)}" title="اضغط تشوف المكونات">${esc(i.n)} <span class="mut" style="font-weight:400">ⓘ</span></div>${i.d ? `<div class="sm mut" data-info="${esc(i.id)}" style="line-height:1.5;max-height:3em;overflow:hidden">${esc(i.d)}</div>` : ''}${off ? '<span class="sm" style="color:var(--bad)">واقف</span>' : ''}
+        return `<div class="it ${off ? 'off' : ''}">${i.ph ? `<img class="iph" src="${esc(photoUrl(i))}" alt="" loading="lazy" data-info="${esc(i.id)}">` : ''}<div class="n" data-info="${esc(i.id)}" title="اضغط تشوف المكونات">${esc(i.n)} <span class="mut" style="font-weight:400">ⓘ</span></div>${i.d ? `<div class="sm mut" data-info="${esc(i.id)}" style="line-height:1.5;max-height:3em;overflow:hidden">${esc(i.d)}</div>` : ''}${off ? '<span class="sm" style="color:var(--bad)">واقف</span>' : ''}
           <div class="pr">${prices.map(([p, k]) => `<button class="btn" data-add="${esc(i.id)}" data-k="${k}">${prices.length > 1 && c.vl[k] ? esc(c.vl[k]) + ' ' : ''}${money(p)}</button>`).join('')}</div></div>`;
       }).join('') || '<p class="mut">مفيش أصناف بالاسم ده.</p>'}</div>`;
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { draft._cat = b.dataset.c; q = ''; draw(); });
