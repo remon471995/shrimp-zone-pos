@@ -42,6 +42,7 @@ if(web>0){
    +"var d=JSON.parse(el.textContent),img={};d.cats.forEach(function(c){(c.items||[]).forEach(function(it){if(it.img)img[it.id]=it.img})});"
    +"var E=encodeURIComponent;m.cats.forEach(function(c){(c.items||[]).forEach(function(it){if(it.ph)it.img=W.url+'/rest/v1/rpc/sz_photo?id='+E(it.id)+'&v='+E(it.ph)+'&apikey='+E(W.key);else if(img[it.id])it.img=img[it.id];else delete it.img})});"
    +"if(m.ev&&typeof m.ev==='object'){if(m.ev.ph)m.ev.img=W.url+'/rest/v1/rpc/sz_photo?id=site-ev&v='+E(m.ev.ph)+'&apikey='+E(W.key);d.info=d.info||{};d.info.ev=m.ev}"
+   +"if(Array.isArray(m.br)){d.info=d.info||{};d.info.br=m.br.filter(function(b){return b&&b.id&&b.ph}).map(function(b){return {id:String(b.id),img:W.url+'/rest/v1/rpc/sz_photo?id='+E('br-'+b.id)+'&v='+E(b.ph)+'&apikey='+E(W.key)}})}"
    +"d.cats=m.cats;el.textContent=JSON.stringify(d)}).catch(function(){}).then(function(){clearTimeout(t);go()})})();";
   const html='<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n'+head+'<style id="sz-css">'+css+'</style>\n</head>\n<body class="locked">\n<script type="text/html" id="sz-body">'+body+'</script>\n<script type="application/json" id="sz-data">'+jsonFor(data)+'</script>\n<script type="text/plain" id="sz-app">'+app+'</script>\n<script>window.SZ_WEB='+cfg+';'+loader+'</script>\n</body>\n</html>\n';
   const out=arg('--out')||path.join(__dirname,'..','web','index.html');

@@ -63,12 +63,12 @@ let CATS=[],ITEMS={},BYID={};
 const cat=id=>CATS.find(c=>c.id===id);
 
 const BR=[
- {n:'فرع شيراتون',s:'شيراتون',a:'مول سكاي لاين، شارع المشير أحمد إسماعيل',r:0,q:'Shrimp Zone Sky Line Mall Sheraton Cairo'},
- {n:'فرع مدينة نصر',s:'مدينة نصر',a:'19 ش عباس العقاد، أمام الحديقة الدولية',r:0,q:'Shrimp Zone 19 Abbas El Akkad Nasr City'},
- {n:'فرع التجمع',s:'التجمع',a:'مجمع شل أوت، مدخل الرحاب (ميدان الأسود)',r:0,q:'Shrimp Zone Shell Out Rehab New Cairo'},
- {n:'فرع زايد',s:'الشيخ زايد',a:'شل أوت، محور 26 يوليو، أمام أركان',r:1,q:'Shrimp Zone Shell Out 26 July Axis Sheikh Zayed'},
- {n:'فرع الساحل 1',s:'الساحل 1',a:'مارينا 5، أمام فندق روتانا، لسان الوزراء',r:2,q:'Shrimp Zone Marina 5 North Coast'},
- {n:'فرع الساحل 2',s:'الساحل 2',a:'أمواج، مول سكاي كورت، بجوار واحة خطاب',r:2,q:'Shrimp Zone Amwaj Sky Court Mall North Coast'}
+ {n:'فرع شيراتون',id:'sher',s:'شيراتون',a:'مول سكاي لاين، شارع المشير أحمد إسماعيل',r:0,q:'Shrimp Zone Sky Line Mall Sheraton Cairo'},
+ {n:'فرع مدينة نصر',id:'nasr',s:'مدينة نصر',a:'19 ش عباس العقاد، أمام الحديقة الدولية',r:0,q:'Shrimp Zone 19 Abbas El Akkad Nasr City'},
+ {n:'فرع التجمع',id:'tag',s:'التجمع',a:'مجمع شل أوت، مدخل الرحاب (ميدان الأسود)',r:0,q:'Shrimp Zone Shell Out Rehab New Cairo'},
+ {n:'فرع زايد',id:'zayed',s:'الشيخ زايد',a:'شل أوت، محور 26 يوليو، أمام أركان',r:1,q:'Shrimp Zone Shell Out 26 July Axis Sheikh Zayed'},
+ {n:'فرع الساحل 1',id:'sahel1',s:'الساحل 1',a:'مارينا 5، أمام فندق روتانا، لسان الوزراء',r:2,q:'Shrimp Zone Marina 5 North Coast'},
+ {n:'فرع الساحل 2',id:'sahel2',s:'الساحل 2',a:'أمواج، مول سكاي كورت، بجوار واحة خطاب',r:2,q:'Shrimp Zone Amwaj Sky Court Mall North Coast'}
 ];
 const REG=['القاهرة','الجيزة','الساحل الشمالي'];
 const mapUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
@@ -363,7 +363,8 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
 })();
 
 /* ---------- branches ---------- */
-$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="bcards">${BR.filter(b=>b.r===ri).map(b=>`<li class="bk"><span class="bpin" aria-hidden="true">${I.pin}</span><b>${b.s}</b><span class="ba">${b.a}</span><div class="bact"><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>اتجاهات</span><span class="vh"> لفرع ${b.s}</span></a><a class="dir call" href="tel:15911">${I.phone}<span>اتصل</span><span class="vh"> واطلب من فرع ${b.s}</span></a></div></li>`).join('')}</ul></div>`).join('');
+const BRPH={};(Array.isArray(INFO.br)?INFO.br:[]).forEach(x=>{if(x&&typeof x.id==='string'&&okImg(x.img))BRPH[x.id]=imgUrl(x.img);});
+$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="bcards">${BR.filter(b=>b.r===ri).map(b=>`<li class="bk${BRPH[b.id]?' hasph':''}">${BRPH[b.id]?`<img class="bimg" src="${esc(BRPH[b.id])}" alt="فرع ${b.s}" loading="lazy" decoding="async">`:`<span class="bpin" aria-hidden="true">${I.pin}</span>`}<b>${b.s}</b><span class="ba">${b.a}</span><div class="bact"><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>اتجاهات</span><span class="vh"> لفرع ${b.s}</span></a><a class="dir call" href="tel:15911">${I.phone}<span>اتصل</span><span class="vh"> واطلب من فرع ${b.s}</span></a></div></li>`).join('')}</ul></div>`).join('');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ================= HERO: the tray builds itself ================= */
