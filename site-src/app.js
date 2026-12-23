@@ -415,12 +415,99 @@ function frame(t){
   for(const r of ripples){r.r+=2.2;r.a*=.955;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.45,0,0,6.283);ctx.strokeStyle=`rgba(${r.c},${r.a})`;ctx.lineWidth=1.6;ctx.stroke();}
   if(running)raf=requestAnimationFrame(frame);
 }
+/* ---------- intro build: the tray assembles piece by piece with sparks and electricity, then the logo lands ---------- */
+const stage=$('.stage',intro),trayImg=$('.trayimg',emb),flt=$('.float',emb);
+let asmT=[],asmRaf=0,asmOn=false;
+const fx=document.createElement('canvas');fx.className='asmfx';fx.setAttribute('aria-hidden','true');intro.appendChild(fx);
+const fc=fx.getContext('2d');
+function asmClean(){
+  asmT.forEach(clearTimeout);asmT=[];cancelAnimationFrame(asmRaf);asmOn=false;
+  $$('.asm',emb).forEach(x=>x.remove());trayImg.style.opacity='';trayImg.style.animation='';
+  stage.classList.remove('build');stage.classList.add('built');fc.clearRect(0,0,fx.width,fx.height);fx.hidden=true;
+}
+function assemble(){
+  asmClean();
+  if(reduce)return;
+  const src=trayImg.currentSrc||trayImg.src;
+  stage.classList.remove('built');stage.classList.add('build');
+  trayImg.style.opacity='0';trayImg.style.animation='none';
+  const go=()=>{if(!stage.classList.contains('build'))return;runAsm(src);};
+  const ok=trayImg.complete&&trayImg.naturalWidth;
+  if(ok)go();else{trayImg.addEventListener('load',go,{once:true});asmT.push(setTimeout(()=>{if(!trayImg.naturalWidth)asmClean();},2500));}
+}
+function runAsm(src){
+  asmOn=true;fx.hidden=false;
+  const dpr=Math.min(devicePixelRatio||1,2),FW=intro.clientWidth,FH=intro.clientHeight;
+  fx.width=FW*dpr;fx.height=FH*dpr;fc.setTransform(dpr,0,0,dpr,0,0);
+  const N=12,box=document.createElement('div');box.className='asm';flt.appendChild(box);
+  const pieces=[],sparks=[],arcs=[],puffs=[],T0=performance.now();
+  const ctr=()=>{const r=emb.getBoundingClientRect(),i=intro.getBoundingClientRect();return {x:r.left-i.left+r.width/2,y:r.top-i.top+r.height/2,s:r.width};};
+  // outer ring: N wedges; then the center disc lands last
+  for(let k=0;k<=N;k++){
+    const el=document.createElement('span');el.className='pc';el.style.backgroundImage=`url("${src}")`;
+    let mid;
+    if(k<N){
+      const a0=k/N*6.2832,a1=(k+1)/N*6.2832,pts=['50% 50%'];
+      for(let j=0;j<=4;j++){const a=a0+(a1-a0)*j/4;pts.push(`${(50+75*Math.cos(a)).toFixed(2)}% ${(50+75*Math.sin(a)).toFixed(2)}%`);}
+      el.style.clipPath=`polygon(${pts.join(',')})`;mid=(a0+a1)/2;
+    }else{el.style.clipPath='circle(31% at 50% 50%)';mid=null;}
+    box.appendChild(el);
+    const at=k<N?600+k*105+Math.random()*60:1950,dur=k<N?520:420;
+    const ang=mid===null?-1.5708:mid+(Math.random()-.5)*.6,dist=k<N?(1.3+Math.random()*.9):1.6;
+    const s=ctr().s;
+    el.animate([
+      {transform:`translate(${Math.cos(ang)*dist*s}px,${(Math.sin(ang)*dist-(k<N?.25:0))*s}px) rotate(${(Math.random()-.5)*260}deg) scale(${k<N?.7:1.4})`,opacity:0,filter:'brightness(2.4) saturate(.4)'},
+      {opacity:1,offset:.35},
+      {transform:'translate(0,0) rotate(0deg) scale(1)',opacity:1,filter:'brightness(1) saturate(1)'}
+    ],{duration:dur,delay:at,easing:'cubic-bezier(.2,.8,.25,1.08)',fill:'both'});
+    pieces.push({at:at+dur,mid,done:false});
+  }
+  const boom=(x,y,n,hot)=>{for(let i=0;i<n;i++){const a=Math.random()*6.2832,v=(hot?3.5:2)+Math.random()*(hot?7:4);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(hot?2:1),l:1,c:Math.random()<.55?'255,200,90':'255,110,50'});}};
+  const arc=(x1,y1,x2,y2,life)=>arcs.push({x1,y1,x2,y2,b:performance.now(),life});
+  const bolt=(x1,y1,x2,y2,w,a)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=9;fc.beginPath();fc.moveTo(x1,y1);
+    for(let i=1;i<n;i++){const t=i/n,j=(Math.random()-.5)*L*.22;fc.lineTo(x1+dx*t+nx*j,y1+dy*t+ny*j);}fc.lineTo(x2,y2);
+    fc.strokeStyle=`rgba(120,220,255,${a})`;fc.lineWidth=w*2.6;fc.shadowColor='rgba(90,200,255,.9)';fc.shadowBlur=14;fc.stroke();fc.strokeStyle=`rgba(235,250,255,${a})`;fc.lineWidth=w;fc.shadowBlur=0;fc.stroke();};
+  asmT.push(setTimeout(()=>{if(!asmOn)return;$$('.asm',emb).forEach(x=>x.remove());trayImg.style.opacity='';trayImg.style.animation='';const c=ctr();boom(c.x,c.y,70,true);
+    for(let i=0;i<16;i++)puffs.push({x:c.x+(Math.random()-.5)*c.s*.9,y:c.y+c.s*(.28+Math.random()*.2),r:c.s*(.08+Math.random()*.08),vx:(Math.random()-.5)*2.4,vy:-(.6+Math.random()*1.4),a:.55,d:Math.random()*300});
+    stage.classList.remove('build');stage.classList.add('built');},2400));
+  const frame=now=>{
+    const t=now-T0,c=ctr(),s=c.s;fc.clearRect(0,0,FW,FH);fc.globalCompositeOperation='lighter';
+    // 1. the flash point, then a white flash when it all locks
+    const fl=(tt,len,rad,col)=>{if(tt<0||tt>len)return;const p=tt/len,a=Math.sin(p*Math.PI),g=fc.createRadialGradient(c.x,c.y,0,c.x,c.y,rad*(.4+p));g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.25,`rgba(${col},${a*.7})`);g.addColorStop(1,`rgba(${col},0)`);fc.fillStyle=g;fc.fillRect(0,0,FW,FH);};
+    fl(t,420,s*.5,'140,220,255');fl(t-2350,380,s*1.3,'255,190,90');
+    // 2. electric ring on the ground under the tray
+    if(t>120&&t<1500){const a=t<1200?1:1-(t-1200)/300,gy=c.y+s*.46,rx=s*.62,ry=s*.13;
+      fc.beginPath();fc.ellipse(c.x,gy,rx,ry,0,0,6.2832);fc.strokeStyle=`rgba(120,220,255,${.35*a})`;fc.lineWidth=2;fc.stroke();
+      for(let i=0;i<5;i++){const a0=Math.random()*6.2832,a1=a0+.5+Math.random()*.7;bolt(c.x+Math.cos(a0)*rx,gy+Math.sin(a0)*ry,c.x+Math.cos(a1)*rx,gy+Math.sin(a1)*ry,1.4,a*.9);}}
+    // 3. the energy burst
+    if(t>300&&t<1250){const p=(t-300)/950,a=Math.sin(p*Math.PI);
+      const g=fc.createRadialGradient(c.x,c.y,0,c.x,c.y,s*.75);g.addColorStop(0,`rgba(170,235,255,${a*.6})`);g.addColorStop(.6,`rgba(60,170,255,${a*.25})`);g.addColorStop(1,'rgba(60,170,255,0)');fc.fillStyle=g;fc.fillRect(c.x-s,c.y-s,2*s,2*s);
+      fc.lineWidth=1.3;for(let i=0;i<34;i++){const an=Math.random()*6.2832,r0=s*(.05+Math.random()*.2),r1=r0+s*(.15+Math.random()*.45)*a;fc.strokeStyle=`rgba(200,245,255,${a*.8})`;fc.beginPath();fc.moveTo(c.x+Math.cos(an)*r0,c.y+Math.sin(an)*r0);fc.lineTo(c.x+Math.cos(an)*r1,c.y+Math.sin(an)*r1);fc.stroke();}}
+    // 4. each piece that lands: sparks and a short bolt
+    for(const p of pieces)if(!p.done&&t>=p.at){p.done=true;
+      if(p.mid===null){boom(c.x,c.y,40,true);for(let i=0;i<4;i++){const an=Math.random()*6.2832;arc(c.x,c.y,c.x+Math.cos(an)*s*.5,c.y+Math.sin(an)*s*.5,220);}}
+      else{const x=c.x+Math.cos(p.mid)*s*.46,y=c.y+Math.sin(p.mid)*s*.46;boom(x,y,16,false);const an=p.mid+(Math.random()-.5)*1.4;arc(x,y,c.x+Math.cos(an)*s*.22,c.y+Math.sin(an)*s*.22,170);}}
+    arcs.splice(0,arcs.length,...arcs.filter(a=>now-a.b<a.life));for(const a of arcs)bolt(a.x1,a.y1,a.x2,a.y2,1.6,1-(now-a.b)/a.life);
+    // 5. lock ring
+    if(t>2350&&t<3100){const p=(t-2350)/750;fc.beginPath();fc.ellipse(c.x,c.y,s*(.5+p*.9),s*(.5+p*.9),0,0,6.2832);fc.strokeStyle=`rgba(255,190,90,${(1-p)*.8})`;fc.lineWidth=3*(1-p)+1;fc.stroke();}
+    for(const k of sparks){k.x+=k.vx;k.y+=k.vy;k.vy+=.18;k.vx*=.97;k.l-=.022;if(k.l<=0)continue;fc.strokeStyle=`rgba(${k.c},${k.l})`;fc.lineWidth=1.8;fc.beginPath();fc.moveTo(k.x,k.y);fc.lineTo(k.x-k.vx*2.2,k.y-k.vy*2.2);fc.stroke();}
+    for(let i=sparks.length-1;i>=0;i--)if(sparks[i].l<=0)sparks.splice(i,1);
+    // 6. steam and dust after it locks
+    fc.globalCompositeOperation='source-over';
+    for(const f of puffs){if(f.d>0){f.d-=16;continue;}f.x+=f.vx;f.y+=f.vy;f.r*=1.012;f.a*=.975;const g=fc.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);g.addColorStop(0,`rgba(244,247,249,${f.a*.5})`);g.addColorStop(1,'rgba(244,247,249,0)');fc.fillStyle=g;fc.fillRect(f.x-f.r,f.y-f.r,2*f.r,2*f.r);}
+    if(t<5200&&asmOn)asmRaf=requestAnimationFrame(frame);else{fc.clearRect(0,0,FW,FH);fx.hidden=true;asmOn=false;}
+  };
+  asmRaf=requestAnimationFrame(frame);
+}
+
 function startIntro(){
   intro.classList.remove('gone','out');body.classList.add('locked');leaving=false;introGone=false;site.inert=true;updateBar();
   size();seed();running=!reduce;if(running)raf=requestAnimationFrame(frame);else frame(0);
+  assemble();
   setTimeout(()=>{if(!introGone&&mayFocus())intro.focus({preventScroll:true});},60);
 }
 function finish(target){
+  asmClean();
   running=false;cancelAnimationFrame(raf);intro.classList.add('gone');body.classList.remove('locked');
   site.inert=false;introGone=true;store.set('sz-visited','1');updateBar();
   site.style.transition='none';void site.offsetWidth;site.style.transition='';
