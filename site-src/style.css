@@ -558,3 +558,10 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .stage.built .tagline{transition-delay:.15s}.stage.built .ih{transition-delay:.3s}.stage.built .row{transition-delay:.45s}.stage.built .hint{transition-delay:.6s}
 @keyframes logoGlow{0%{filter:drop-shadow(0 0 26px rgba(255,190,90,.95)) brightness(1.6)}100%{filter:drop-shadow(0 6px 20px rgba(0,0,0,.5))}}
 @media (prefers-reduced-motion:reduce){.asmfx,.asm{display:none}.stage.build>*{opacity:1!important;transform:none!important}}
+
+/* hero fx: energy as parts land, then a lock pulse */
+.vfx{position:absolute;inset:-40%;width:180%;height:180%;pointer-events:none;z-index:4}
+#dish.lock{animation:dishLock .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dishLock{0%{transform:scale(1)}30%{transform:scale(1.045)}100%{transform:scale(1)}}
+#dish.lock .full{animation:fullGlow 1.4s ease-out}
+@keyframes fullGlow{0%{filter:brightness(1.5) drop-shadow(0 0 30px rgba(255,190,90,.9))}100%{filter:none}}
