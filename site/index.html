@@ -579,6 +579,68 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 @keyframes dishLock{0%{transform:scale(1)}30%{transform:scale(1.045)}100%{transform:scale(1)}}
 #dish.lock .full{animation:fullGlow 1.4s ease-out}
 @keyframes fullGlow{0%{filter:brightness(1.5) drop-shadow(0 0 30px rgba(255,190,90,.9))}100%{filter:none}}
+
+/* ===== look v7 (Dec 23) ===== */
+/* 1. hero tray floats over the glow, no teal disc */
+.disc{display:none}
+#dish{animation:dfloat 5.5s ease-in-out infinite}
+@keyframes dfloat{50%{translate:0 -12px}}
+.sq::after{content:"";position:absolute;left:20%;right:20%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.6),transparent 72%);animation:dshadow 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes dshadow{50%{transform:scale(.86);opacity:.7}}
+/* 2. menu as cards; dishes with a photo show it big with a gold price tag */
+.mlist{row-gap:14px;column-gap:18px;margin-top:10px}
+.mi{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(244,247,249,.025);transition:transform .35s var(--e),box-shadow .35s,border-color .35s}
+.mi:hover{transform:translateY(-4px);border-color:rgba(255,179,71,.35);box-shadow:0 22px 40px -24px rgba(0,0,0,.85)}
+.mi.hp{grid-template-columns:minmax(0,1fr) auto;padding:0 0 16px;overflow:hidden}
+.mi.hp .mt,.mi.hp .mc,.mi.hp .vars{padding-inline:18px}
+.mi.hp .mph{grid-column:1/-1;position:relative;width:100%;height:auto;aspect-ratio:16/10;border-radius:0}
+.ptag{position:absolute;inset-inline-start:12px;bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#FFC766,#FF9A3C);color:#1b1206;font:800 16px/1.2 var(--fd);box-shadow:0 8px 20px -6px rgba(0,0,0,.6)}
+.ptag small{font-size:.72em;font-weight:700}
+@media(min-width:900px){.mi.hp .mph{width:100%;height:auto}}
+/* 3. best sellers strip */
+.best{padding-bottom:40px}
+.bstrip{overflow:hidden;margin-top:8px;mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.btrack{display:flex;width:max-content;animation:bscroll var(--dur,40s) linear infinite}
+.bstrip:hover .btrack,.bstrip:focus-within .btrack{animation-play-state:paused}
+.bset{display:flex;gap:18px;padding-inline-end:18px}
+@keyframes bscroll{to{transform:translateX(50%)}}
+.bc{flex:none;width:250px;border-radius:18px;overflow:hidden;background:var(--s1);border:1px solid var(--line)}
+.bph{position:relative;aspect-ratio:4/3;background:var(--s2)}
+.bph img{width:100%;height:100%;object-fit:cover}
+.bbd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.bbd h3{font:700 16px/1.4 var(--fb)}
+@media(prefers-reduced-motion:reduce){.btrack{animation:none}.bstrip{overflow-x:auto}.bset[aria-hidden]{display:none}}
+/* 4. branch cards */
+.bcards{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+@media(min-width:640px){.bcards{grid-template-columns:1fr 1fr}}
+.bk{display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:18px;background:rgba(244,247,249,.035);border:1px solid var(--line);transition:transform .35s var(--e),border-color .35s}
+.bk:hover{transform:translateY(-3px);border-color:rgba(255,179,71,.35)}
+.bk b{font:800 18px/1.4 var(--fd)}
+.bk .ba{color:var(--mute);font-size:15px}
+.bpin{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border-radius:12px;background:rgba(255,179,71,.12);color:var(--gold)}
+.bpin svg{width:20px;height:20px}
+.bact{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dir.call{background:var(--coral);border-color:var(--coral);color:#fff}
+.dir.call svg{color:#fff}
+/* 5. mobile bottom bar */
+.mbar{display:none}
+@media(max-width:760px){
+  .mbar{position:fixed;z-index:49;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(7,16,25,.92);backdrop-filter:blur(10px);border:1px solid var(--line2);box-shadow:0 16px 40px -12px rgba(0,0,0,.8);transform:translateY(140%);visibility:hidden;transition:transform .45s var(--e),visibility 0s .45s}
+  .mbar.on{transform:none;visibility:visible;transition:transform .45s var(--e)}
+  .mbar a,.mbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:999px;font:800 16px var(--fd);text-decoration:none;border:0}
+  .mcall{background:var(--coral);color:#fff}.mcall svg{width:20px;height:20px}
+  .mcart{background:rgba(244,247,249,.08);color:var(--ink)}
+  .mcart b{display:grid;place-items:center;min-width:28px;height:28px;padding-inline:6px;border-radius:14px;background:var(--gold);color:#1b1206;font-size:14px}
+  .mcart .mt{font-size:13px;color:var(--gold)}
+  .obar{display:none!important}
+  body.hasmbar .foot{padding-bottom:110px}
+  body.hasmbar .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+/* 6. calmer motion */
+.sec.rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.sec.rv.in{opacity:1;transform:none}
+.emblem .tilt{transform:none}
+.mlist{align-items:start}
 </style>
 </head>
 <body class="locked">
@@ -675,6 +737,11 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
         <li><a href="#branches"><b>6</b><span>فروع<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></a></li>
       </ul>
     </div>
+  </section>
+
+  <section class="sec best" id="best" aria-labelledby="bestTitle" hidden>
+    <div class="wrap"><div class="sh"><span class="kick">الأكثر طلبًا</span><h2 id="bestTitle">اللي الناس بتطلبه كل يوم</h2></div></div>
+    <div class="bstrip"><div class="btrack" id="bestTrack"></div></div>
   </section>
 
   <section class="sec teal" id="trays" aria-labelledby="trTitle">
@@ -829,6 +896,7 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
     <button class="linkbtn" id="clear" type="button">امسح الطلب</button>
   </div>
 </aside>
+<nav class="mbar" id="mbar" aria-label="اطلب بسرعة"><a class="mcall" href="tel:15911"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>اطلب 15911</a><button class="mcart" id="mcart" type="button" aria-controls="drawer"><span>طلبك</span><b id="mcN">0</b><span class="mt" id="mcT"></span></button></nav>
 <button class="obar" id="obar" type="button" aria-controls="drawer"><span class="n" id="obN">0</span><span>عرض الطلب</span><span class="t" id="obT">0 ج.م</span></button>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbN" hidden>
   <figure><img id="lbImg" alt=""><figcaption><b id="lbN"></b><span id="lbP"></span></figcaption></figure>
@@ -837,7 +905,7 @@ body.hasbar .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastA" hidden></button></div>
 <div class="vh" id="live" aria-live="polite"></div>
 </script>
-<script type="application/json" id="sz-data">{"v":1,"tpl":"6c08ru8k9o","rev":"mxucqmffg3md","at":1797680809995,"info":{"hours":"","wa":"","event":true},"cats":[{"id":"meals","n":"وجبات","vl":[],"items":[{"id":"meals:0","n":"جمبري بترفلاي","p":[525],"d":"جمبري بترفلاي + أرز صيادية","img":"img/u-d705805a4349d3a50fc1858c477fc8a4.webp"},{"id":"meals:1","n":"جمبري مشوي فرن","p":[495],"d":"جمبري قشر وسط مشوي في الفرن مع خضار + أرز صيادية"},{"id":"meals:2","n":"جمبري زبدة","p":[595],"d":"جمبري مخلي مع زبدة وثوم وخضار + أرز صيادية"},{"id":"meals:3","n":"جمبري سويت اند ساور","p":[595],"d":"جمبري مخلي مع صوص سويت اند ساور + أرز صيادية"},{"id":"meals:4","n":"جمبري مكسيكي","p":[550],"d":"جمبري مخلي مكسيكي حار مع صوص باربكيو + أرز صيادية"},{"id":"meals:5","n":"جمبري اسكندراني","p":[495],"d":"جمبري قشر على الطريقة الاسكندراني + أرز صيادية"},{"id":"meals:6","n":"جمبري مقلي راس وديل كرسبي","p":[525],"d":"جمبري كرسبي راس وديل + أرز صيادية"},{"id":"meals:7","n":"فيليه مقلي كرسبي","p":[320],"d":"سمك فيليه مقلي + أرز صيادية"},{"id":"meals:8","n":"فيليه تارتار","p":[350],"d":"سمك فيليه مقلي مع صوص التارتار + أرز صيادية"},{"id":"meals:9","n":"سالمون بالصوص الحار أو زبدة وثوم","p":[750],"d":"سالمون مشوي مع صوص حار + أرز صيادية"},{"id":"meals:10","n":"سالمون بكريمة الليمون","p":[750],"d":"سالمون مشوي مع صوص + أرز صيادية"}]},{"id":"mini","n":"ميني صواني","vl":[],"items":[{"id":"mini:0","n":"المفتري","p":[850],"d":"3 جمبري بترفلاي + 3 جمبري مشوي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + شرمب شوت + أرز"},{"id":"mini:1","n":"العتاولة","p":[925],"d":"3 جمبري بترفلاي + 3 جمبري راس وديل كرسبي + 5 جمبري مقلي + 2 فيليه كرسبي + 3 بلح بحر + 1 كابوريا + شرمب شوت + أرز"},{"id":"mini:2","n":"هاني فود","p":[925],"d":"5 جمبري بترفلاي + 2 جمبري راس وديل كرسبي + 5 جمبري مقلي + 1 كابوريا + 2 بلح بحر + شرمب شوت + أرز"},{"id":"mini:3","n":"الهنا","p":[695],"d":"3 جمبري بترفلاي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + 2 فيليه كرسبي + شرمب شوت + أرز"}]},{"id":"trays","n":"عرض الصواني","vl":[],"items":[{"id":"trays:0","n":"صينية يلا بينا","p":[1750],"d":"¼ ك فيليه كرسبي + ¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + أرز","img":"img/u-715de1d231adec2728acd383d641befb.webp"},{"id":"trays:1","n":"الكيس الحراري","p":[1950],"d":"¾ ك جمبري + ¼ ك بلح بحر + أرز","img":"img/u-1718fb0e451c6fe7da899136ef5b0e65.webp"},{"id":"trays:2","n":"صينية ابن حلال","p":[2995],"d":"¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + ¼ ك جمبري ديناميت + ¼ ك فيليه كرسبي + ¼ طاجن الوحش + أرز + 4 توت كوليسترول","img":"img/u-e03e862806dac6b5dee8bfa48c6dc6aa.webp"},{"id":"trays:3","n":"صينية الفياجرا","p":[3200],"d":"½ ك جمبري مشوي + ½ ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك كابوريا اسكندراني + أرز"},{"id":"trays:4","n":"صينية البترفلاي","p":[3250],"d":"1 ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك فيليه كرسبي + أرز"},{"id":"trays:5","n":"صينية شرمباوي","p":[3950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك فيليه كرسبي بصوص التارتار + ½ ك بلح بحر + أرز"},{"id":"trays:6","n":"صينية هاني فود","p":[4500],"d":"2 استاكوزا + ½ ك جمبري بترفلاي + ¼ ك جمبري ديناميت + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:7","n":"المزاج العالي","p":[4750],"d":"2 استاكوزا + ½ ك كابوريا اسكندراني + ¼ ك سبيط كرسبي + ¼ ك جمبري بترفلاي + ¼ ك جمبري مشوي + ¼ ك بلح بحر + أرز"},{"id":"trays:8","n":"صينية زلزال","p":[5150],"d":"2 استاكوزا + ¼ ك جمبري مشوي + ½ ك جمبري بترفلاي + ¼ ك بلح البحر + ¼ ك جمبري راس وديل كرسبي + ¼ ك فيليه كرسبي + ¼ ك كابوريا + أرز"},{"id":"trays:9","n":"صينية مزاجنجي","p":[5450],"d":"½ ك جمبري راس وديل كرسبي + ½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + أرز"},{"id":"trays:10","n":"تورتة الفورسيزون","p":[6950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:11","n":"صينية عم المجال","p":[9495],"d":"1 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + ½ ك جمبري ديناميت + ½ ك بلح بحر + 1 ك فيليه كرسبي + أرز"},{"id":"trays:12","n":"صينية شرمب زون","p":[10950],"d":"3 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري مشوي + 1 ك فيليه كرسبي + ½ ك جمبري راس وديل كرسبي + ½ ك سبيط كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:13","n":"صينية نمبر وان","p":[10950],"d":"1.5 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + 1.5 ك فيليه كرسبي + ½ ك سبيط كرسبي + 1 ك بلح بحر + أرز"},{"id":"trays:14","n":"صينية ملوك الفسفور","p":[14950],"d":"5 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مشوي + ½ ك جمبري زبدة + ½ ك سبيط كرسبي + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:15","n":"صينية كينج زون","p":[18650],"d":"6 استاكوزا + 1 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري مشوي + 1 ك سبيط كرسبي + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:16","n":"صينية المماليك","p":[19950],"d":"8 استاكوزا + 1.5 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري اسكندراني + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1.5 ك كابوريا اسكندراني + أرز"}]},{"id":"tagines","n":"الطواجن","vl":[],"items":[{"id":"tagines:0","n":"طاجن ديناميت","p":[750],"d":"بيض سبيط، جمبري، سبيط"},{"id":"tagines:1","n":"طاجن كافيار","p":[895],"d":"كافيار، فيليه، جمبري، بلح بحر، سبيط"},{"id":"tagines:2","n":"طاجن بيض سبيط صيادية أو وايت صوص","p":[895]},{"id":"tagines:3","n":"طاجن جمبري وايت صوص","p":[695]},{"id":"tagines:4","n":"طاجن هاني فود","p":[850],"d":"بلح بحر، كابوريا، بيض سبيط، جمبري، سبيط"},{"id":"tagines:5","n":"طاجن جمبري صيادية","p":[650]},{"id":"tagines:6","n":"طاجن سي فود وايت صوص","p":[650]},{"id":"tagines:7","n":"طاجن سي فود صيادية","p":[650]},{"id":"tagines:8","n":"طاجن جمبري بالمايونيز والموتزاريلا","p":[695],"d":"جمبري مقلي غرقان في المايونيز والموتزاريلا على الأرز"},{"id":"tagines:9","n":"طاجن الوحش أبو سمنة بلدي","p":[995]},{"id":"tagines:10","n":"طاجن القنبلة","p":[850],"d":"جمبري، سبيط، بطارخ، بيض سبيط، فيليه"}]},{"id":"soup","n":"الشوربة","vl":[],"items":[{"id":"soup:0","n":"شوربة جمبري بيسك","p":[310]},{"id":"soup:1","n":"شوربة سي فود بالكريمة","p":[375]},{"id":"soup:2","n":"شوربة هاني فود","p":[695]},{"id":"soup:3","n":"ملوخية بالجمبري","p":[275]},{"id":"soup:4","n":"شرمب شوت","p":[75]},{"id":"soup:5","n":"توت كوليسترول","p":[50]}]},{"id":"pasta","n":"الباستا","vl":[],"items":[{"id":"pasta:0","n":"باستا فرن جمبري كريمة","p":[450]},{"id":"pasta:1","n":"باستا فرن سي فود كريمة","p":[495]},{"id":"pasta:2","n":"باستا ريد صوص بالجمبري","p":[395]},{"id":"pasta:3","n":"باستا فرن جمبري مكس تشيز","p":[495]},{"id":"pasta:4","n":"باستا ألفريدو جمبري","p":[425]},{"id":"pasta:5","n":"باستا ألفريدو بالكافيار","p":[795]},{"id":"pasta:6","n":"باستا هاني فود","p":[595]}]},{"id":"rice","n":"الأرز","vl":["صغير","كبير"],"items":[{"id":"rice:0","n":"أرز صيادية سادة","p":[60]},{"id":"rice:1","n":"أرز جمبري ديناميت","p":[250,320]},{"id":"rice:2","n":"أرز جمبري تارتار","p":[250,320]},{"id":"rice:3","n":"أرز جمبري مقلي","p":[250,320]},{"id":"rice:4","n":"أرز فيليه كرسبي","p":[160,190]}]},{"id":"sand","n":"السندوتشات","vl":["بلدي","فينو"],"items":[{"id":"sand:0","n":"ساندوتش جمبري ديناميت حار","p":[165,220]},{"id":"sand:1","n":"ساندوتش جمبري تارتار","p":[165,220]},{"id":"sand:2","n":"ساندوتش جمبري بالمايونيز","p":[165,220]},{"id":"sand:3","n":"ساندوتش جمبري حار بالجبنة","p":[165,220]},{"id":"sand:4","n":"ساندوتش جمبري مقلي","p":[165,220]},{"id":"sand:5","n":"ساندوتش جمبري كرسبي","p":[165,220]},{"id":"sand:6","n":"ساندوتش جمبري فاهيتا","p":[165,220]},{"id":"sand:7","n":"ساندوتش سبيط كرسبي","p":[185,220]},{"id":"sand:8","n":"ساندوتش سمك فيليه كرسبي","p":[95,150]}]},{"id":"starters","n":"مقبلات","vl":[],"items":[{"id":"starters:0","n":"فرايز","p":[70]},{"id":"starters:1","n":"فرايز مكس صوصات","p":[120]},{"id":"starters:2","n":"فرايز شرمب ديناميت","p":[295]},{"id":"starters:3","n":"شرمب ديناميت","p":[275]},{"id":"starters:4","n":"شرمب تارتار","p":[275]},{"id":"starters:5","n":"شرمب مايونيز","p":[275]}]},{"id":"salads","n":"السلطات والصوصات","vl":[],"items":[{"id":"salads:0","n":"طحينة","p":[45]},{"id":"salads:1","n":"بابا غنوج","p":[50]},{"id":"salads:2","n":"سلطة خضرا","p":[45]},{"id":"salads:3","n":"سلطة سيزر","p":[195]},{"id":"salads:4","n":"سلطة سيزر جمبري","p":[395]},{"id":"salads:5","n":"سلطة بنجر","p":[50]},{"id":"salads:6","n":"سلطة رنجة","p":[110]},{"id":"salads:7","n":"مخلل","p":[30]},{"id":"salads:8","n":"رنجة بالكافيار","p":[220]},{"id":"salads:9","n":"ثومية","p":[40]},{"id":"salads:10","n":"باذنجان مخلل","p":[40]},{"id":"salads:11","n":"طماطم متبلة","p":[45]},{"id":"salads:12","n":"كفر عيش","p":[20]},{"id":"salads:13","n":"زيتون تفاح مخلل","p":[50]},{"id":"salads:14","n":"زبادي بالخيار","p":[50]},{"id":"salads:15","n":"جرجير وليمون وفلفل","p":[25]},{"id":"salads:16","n":"صوص ديناميت","p":[50]},{"id":"salads:17","n":"صوص باربكيو","p":[50]},{"id":"salads:18","n":"صوص تارتار","p":[50]},{"id":"salads:19","n":"صوص بترفلاي","p":[50]},{"id":"salads:20","n":"صوص بهاريز","p":[195]}]},{"id":"drinks","n":"مشروبات","vl":[],"items":[{"id":"drinks:0","n":"مشروب غازي","p":[30]},{"id":"drinks:1","n":"مياه","p":[20]},{"id":"drinks:2","n":"ليمون نعناع","p":[50]},{"id":"drinks:3","n":"شاي","p":[25]},{"id":"drinks:4","n":"جوافة نعناع","p":[80]},{"id":"drinks:5","n":"إسبريسو","p":[60]},{"id":"drinks:6","n":"عصير برتقال","p":[60]},{"id":"drinks:7","n":"آيس كريم","p":[40]},{"id":"drinks:8","n":"قهوة","p":[40]}]}]}</script>
+<script type="application/json" id="sz-data">{"v":1,"tpl":"7rpiyh6y8n","rev":"mxucqmffg3md","at":1797680809995,"info":{"hours":"","wa":"","event":true},"cats":[{"id":"meals","n":"وجبات","vl":[],"items":[{"id":"meals:0","n":"جمبري بترفلاي","p":[525],"d":"جمبري بترفلاي + أرز صيادية","img":"img/u-d705805a4349d3a50fc1858c477fc8a4.webp"},{"id":"meals:1","n":"جمبري مشوي فرن","p":[495],"d":"جمبري قشر وسط مشوي في الفرن مع خضار + أرز صيادية"},{"id":"meals:2","n":"جمبري زبدة","p":[595],"d":"جمبري مخلي مع زبدة وثوم وخضار + أرز صيادية"},{"id":"meals:3","n":"جمبري سويت اند ساور","p":[595],"d":"جمبري مخلي مع صوص سويت اند ساور + أرز صيادية"},{"id":"meals:4","n":"جمبري مكسيكي","p":[550],"d":"جمبري مخلي مكسيكي حار مع صوص باربكيو + أرز صيادية"},{"id":"meals:5","n":"جمبري اسكندراني","p":[495],"d":"جمبري قشر على الطريقة الاسكندراني + أرز صيادية"},{"id":"meals:6","n":"جمبري مقلي راس وديل كرسبي","p":[525],"d":"جمبري كرسبي راس وديل + أرز صيادية"},{"id":"meals:7","n":"فيليه مقلي كرسبي","p":[320],"d":"سمك فيليه مقلي + أرز صيادية"},{"id":"meals:8","n":"فيليه تارتار","p":[350],"d":"سمك فيليه مقلي مع صوص التارتار + أرز صيادية"},{"id":"meals:9","n":"سالمون بالصوص الحار أو زبدة وثوم","p":[750],"d":"سالمون مشوي مع صوص حار + أرز صيادية"},{"id":"meals:10","n":"سالمون بكريمة الليمون","p":[750],"d":"سالمون مشوي مع صوص + أرز صيادية"}]},{"id":"mini","n":"ميني صواني","vl":[],"items":[{"id":"mini:0","n":"المفتري","p":[850],"d":"3 جمبري بترفلاي + 3 جمبري مشوي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + شرمب شوت + أرز"},{"id":"mini:1","n":"العتاولة","p":[925],"d":"3 جمبري بترفلاي + 3 جمبري راس وديل كرسبي + 5 جمبري مقلي + 2 فيليه كرسبي + 3 بلح بحر + 1 كابوريا + شرمب شوت + أرز"},{"id":"mini:2","n":"هاني فود","p":[925],"d":"5 جمبري بترفلاي + 2 جمبري راس وديل كرسبي + 5 جمبري مقلي + 1 كابوريا + 2 بلح بحر + شرمب شوت + أرز"},{"id":"mini:3","n":"الهنا","p":[695],"d":"3 جمبري بترفلاي + 2 بلح بحر + 3 جمبري راس وديل كرسبي + 2 فيليه كرسبي + شرمب شوت + أرز"}]},{"id":"trays","n":"عرض الصواني","vl":[],"items":[{"id":"trays:0","n":"صينية يلا بينا","p":[1750],"d":"¼ ك فيليه كرسبي + ¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + أرز","img":"img/u-715de1d231adec2728acd383d641befb.webp"},{"id":"trays:1","n":"الكيس الحراري","p":[1950],"d":"¾ ك جمبري + ¼ ك بلح بحر + أرز","img":"img/u-1718fb0e451c6fe7da899136ef5b0e65.webp"},{"id":"trays:2","n":"صينية ابن حلال","p":[2995],"d":"¼ ك جمبري مشوي + ¼ ك جمبري بترفلاي + ¼ ك جمبري راس وديل كرسبي + ¼ ك جمبري ديناميت + ¼ ك فيليه كرسبي + ¼ طاجن الوحش + أرز + 4 توت كوليسترول","img":"img/u-e03e862806dac6b5dee8bfa48c6dc6aa.webp"},{"id":"trays:3","n":"صينية الفياجرا","p":[3200],"d":"½ ك جمبري مشوي + ½ ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك كابوريا اسكندراني + أرز"},{"id":"trays:4","n":"صينية البترفلاي","p":[3250],"d":"1 ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك فيليه كرسبي + أرز"},{"id":"trays:5","n":"صينية شرمباوي","p":[3950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك فيليه كرسبي بصوص التارتار + ½ ك بلح بحر + أرز"},{"id":"trays:6","n":"صينية هاني فود","p":[4500],"d":"2 استاكوزا + ½ ك جمبري بترفلاي + ¼ ك جمبري ديناميت + ¼ ك جمبري راس وديل كرسبي + أرز"},{"id":"trays:7","n":"المزاج العالي","p":[4750],"d":"2 استاكوزا + ½ ك كابوريا اسكندراني + ¼ ك سبيط كرسبي + ¼ ك جمبري بترفلاي + ¼ ك جمبري مشوي + ¼ ك بلح بحر + أرز"},{"id":"trays:8","n":"صينية زلزال","p":[5150],"d":"2 استاكوزا + ¼ ك جمبري مشوي + ½ ك جمبري بترفلاي + ¼ ك بلح البحر + ¼ ك جمبري راس وديل كرسبي + ¼ ك فيليه كرسبي + ¼ ك كابوريا + أرز"},{"id":"trays:9","n":"صينية مزاجنجي","p":[5450],"d":"½ ك جمبري راس وديل كرسبي + ½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + أرز"},{"id":"trays:10","n":"تورتة الفورسيزون","p":[6950],"d":"½ ك جمبري بترفلاي + ½ ك جمبري مشوي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مقلي + 1 ك فيليه كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:11","n":"صينية عم المجال","p":[9495],"d":"1 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + ½ ك جمبري ديناميت + ½ ك بلح بحر + 1 ك فيليه كرسبي + أرز"},{"id":"trays:12","n":"صينية شرمب زون","p":[10950],"d":"3 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري مشوي + 1 ك فيليه كرسبي + ½ ك جمبري راس وديل كرسبي + ½ ك سبيط كرسبي + ½ ك بلح بحر + 1 ك كابوريا + أرز"},{"id":"trays:13","n":"صينية نمبر وان","p":[10950],"d":"1.5 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل كرسبي + ½ ك جمبري زبدة + 1.5 ك فيليه كرسبي + ½ ك سبيط كرسبي + 1 ك بلح بحر + أرز"},{"id":"trays:14","n":"صينية ملوك الفسفور","p":[14950],"d":"5 استاكوزا + 1 ك جمبري بترفلاي + ½ ك جمبري راس وديل كرسبي + ½ ك جمبري مشوي + ½ ك جمبري زبدة + ½ ك سبيط كرسبي + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:15","n":"صينية كينج زون","p":[18650],"d":"6 استاكوزا + 1 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري مشوي + 1 ك سبيط كرسبي + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز"},{"id":"trays:16","n":"صينية المماليك","p":[19950],"d":"8 استاكوزا + 1.5 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري اسكندراني + ½ ك جمبري زبدة + 1 ك فيليه كرسبي + 1.5 ك كابوريا اسكندراني + أرز"}]},{"id":"tagines","n":"الطواجن","vl":[],"items":[{"id":"tagines:0","n":"طاجن ديناميت","p":[750],"d":"بيض سبيط، جمبري، سبيط"},{"id":"tagines:1","n":"طاجن كافيار","p":[895],"d":"كافيار، فيليه، جمبري، بلح بحر، سبيط"},{"id":"tagines:2","n":"طاجن بيض سبيط صيادية أو وايت صوص","p":[895]},{"id":"tagines:3","n":"طاجن جمبري وايت صوص","p":[695]},{"id":"tagines:4","n":"طاجن هاني فود","p":[850],"d":"بلح بحر، كابوريا، بيض سبيط، جمبري، سبيط"},{"id":"tagines:5","n":"طاجن جمبري صيادية","p":[650]},{"id":"tagines:6","n":"طاجن سي فود وايت صوص","p":[650]},{"id":"tagines:7","n":"طاجن سي فود صيادية","p":[650]},{"id":"tagines:8","n":"طاجن جمبري بالمايونيز والموتزاريلا","p":[695],"d":"جمبري مقلي غرقان في المايونيز والموتزاريلا على الأرز"},{"id":"tagines:9","n":"طاجن الوحش أبو سمنة بلدي","p":[995]},{"id":"tagines:10","n":"طاجن القنبلة","p":[850],"d":"جمبري، سبيط، بطارخ، بيض سبيط، فيليه"}]},{"id":"soup","n":"الشوربة","vl":[],"items":[{"id":"soup:0","n":"شوربة جمبري بيسك","p":[310]},{"id":"soup:1","n":"شوربة سي فود بالكريمة","p":[375]},{"id":"soup:2","n":"شوربة هاني فود","p":[695]},{"id":"soup:3","n":"ملوخية بالجمبري","p":[275]},{"id":"soup:4","n":"شرمب شوت","p":[75]},{"id":"soup:5","n":"توت كوليسترول","p":[50]}]},{"id":"pasta","n":"الباستا","vl":[],"items":[{"id":"pasta:0","n":"باستا فرن جمبري كريمة","p":[450]},{"id":"pasta:1","n":"باستا فرن سي فود كريمة","p":[495]},{"id":"pasta:2","n":"باستا ريد صوص بالجمبري","p":[395]},{"id":"pasta:3","n":"باستا فرن جمبري مكس تشيز","p":[495]},{"id":"pasta:4","n":"باستا ألفريدو جمبري","p":[425]},{"id":"pasta:5","n":"باستا ألفريدو بالكافيار","p":[795]},{"id":"pasta:6","n":"باستا هاني فود","p":[595]}]},{"id":"rice","n":"الأرز","vl":["صغير","كبير"],"items":[{"id":"rice:0","n":"أرز صيادية سادة","p":[60]},{"id":"rice:1","n":"أرز جمبري ديناميت","p":[250,320]},{"id":"rice:2","n":"أرز جمبري تارتار","p":[250,320]},{"id":"rice:3","n":"أرز جمبري مقلي","p":[250,320]},{"id":"rice:4","n":"أرز فيليه كرسبي","p":[160,190]}]},{"id":"sand","n":"السندوتشات","vl":["بلدي","فينو"],"items":[{"id":"sand:0","n":"ساندوتش جمبري ديناميت حار","p":[165,220]},{"id":"sand:1","n":"ساندوتش جمبري تارتار","p":[165,220]},{"id":"sand:2","n":"ساندوتش جمبري بالمايونيز","p":[165,220]},{"id":"sand:3","n":"ساندوتش جمبري حار بالجبنة","p":[165,220]},{"id":"sand:4","n":"ساندوتش جمبري مقلي","p":[165,220]},{"id":"sand:5","n":"ساندوتش جمبري كرسبي","p":[165,220]},{"id":"sand:6","n":"ساندوتش جمبري فاهيتا","p":[165,220]},{"id":"sand:7","n":"ساندوتش سبيط كرسبي","p":[185,220]},{"id":"sand:8","n":"ساندوتش سمك فيليه كرسبي","p":[95,150]}]},{"id":"starters","n":"مقبلات","vl":[],"items":[{"id":"starters:0","n":"فرايز","p":[70]},{"id":"starters:1","n":"فرايز مكس صوصات","p":[120]},{"id":"starters:2","n":"فرايز شرمب ديناميت","p":[295]},{"id":"starters:3","n":"شرمب ديناميت","p":[275]},{"id":"starters:4","n":"شرمب تارتار","p":[275]},{"id":"starters:5","n":"شرمب مايونيز","p":[275]}]},{"id":"salads","n":"السلطات والصوصات","vl":[],"items":[{"id":"salads:0","n":"طحينة","p":[45]},{"id":"salads:1","n":"بابا غنوج","p":[50]},{"id":"salads:2","n":"سلطة خضرا","p":[45]},{"id":"salads:3","n":"سلطة سيزر","p":[195]},{"id":"salads:4","n":"سلطة سيزر جمبري","p":[395]},{"id":"salads:5","n":"سلطة بنجر","p":[50]},{"id":"salads:6","n":"سلطة رنجة","p":[110]},{"id":"salads:7","n":"مخلل","p":[30]},{"id":"salads:8","n":"رنجة بالكافيار","p":[220]},{"id":"salads:9","n":"ثومية","p":[40]},{"id":"salads:10","n":"باذنجان مخلل","p":[40]},{"id":"salads:11","n":"طماطم متبلة","p":[45]},{"id":"salads:12","n":"كفر عيش","p":[20]},{"id":"salads:13","n":"زيتون تفاح مخلل","p":[50]},{"id":"salads:14","n":"زبادي بالخيار","p":[50]},{"id":"salads:15","n":"جرجير وليمون وفلفل","p":[25]},{"id":"salads:16","n":"صوص ديناميت","p":[50]},{"id":"salads:17","n":"صوص باربكيو","p":[50]},{"id":"salads:18","n":"صوص تارتار","p":[50]},{"id":"salads:19","n":"صوص بترفلاي","p":[50]},{"id":"salads:20","n":"صوص بهاريز","p":[195]}]},{"id":"drinks","n":"مشروبات","vl":[],"items":[{"id":"drinks:0","n":"مشروب غازي","p":[30]},{"id":"drinks:1","n":"مياه","p":[20]},{"id":"drinks:2","n":"ليمون نعناع","p":[50]},{"id":"drinks:3","n":"شاي","p":[25]},{"id":"drinks:4","n":"جوافة نعناع","p":[80]},{"id":"drinks:5","n":"إسبريسو","p":[60]},{"id":"drinks:6","n":"عصير برتقال","p":[60]},{"id":"drinks:7","n":"آيس كريم","p":[40]},{"id":"drinks:8","n":"قهوة","p":[40]}]}]}</script>
 <script type="text/plain" id="sz-app">{
 /* The page markup lives in #sz-body and the menu in #sz-data, so the owner's admin panel can rebuild this exact page with new data and publish it. */
 document.body.insertAdjacentHTML('afterbegin',document.getElementById('sz-body').textContent);
@@ -856,7 +924,7 @@ const mayFocus=()=>document.hasFocus()||!!(navigator.userActivation&&navigator.u
 const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const body=document.body,site=$('#site'),drawer=$('#drawer'),scrim=$('#scrim'),obar=$('#obar'),live=$('#live');
 const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={
+const I={phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
  plus:sv('<path d="M12 5v14M5 12h14"/>',2.4),
  minus:sv('<path d="M5 12h14"/>',2.4),
  trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
@@ -938,6 +1006,7 @@ function updateBar(){
   const n=count();
   obar.classList.toggle('on',n>0&&introGone&&!drawer.classList.contains('on'));
   body.classList.toggle('hasbar',n>0&&introGone);
+  const mb=$('#mbar');if(mb){mb.classList.toggle('on',introGone&&!drawer.classList.contains('on'));body.classList.toggle('hasmbar',introGone);$('#mcN').textContent=n;$('#mcT').textContent=n?egp(total()):'';}
 }
 const cartItems=$('#cartItems'),bs=$('#branchSel'),notes=$('#notes'),waBtn=$('#waBtn');
 bs.innerHTML=BR.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('');
@@ -1014,6 +1083,7 @@ function closeCart(){
 }
 $('#cartBtn').addEventListener('click',openCart);
 obar.addEventListener('click',openCart);
+$('#mcart').addEventListener('click',openCart);
 $('#close').addEventListener('click',closeCart);
 scrim.addEventListener('click',closeCart);
 const trap=(box,e)=>{
@@ -1095,11 +1165,21 @@ function tagsOf(c,s){
 function row(c,it,showCat){
   const os=BYID[it.id].os,desc=it.d||'',multi=os.length>1,ph=imgUrl(it.img);
   const tags=tagsOf(c.id,it.n+' '+desc).map(([a,h])=>`<span class="tg${h?' sp':''}">${a}</span>`).join('');
-  const pic=ph?`<button class="mph" type="button" data-zoom="${esc(it.id)}" aria-label="شوف صورة ${esc(it.n)}"><img src="${esc(ph)}" alt="" loading="lazy" decoding="async"></button>`:'';
+  const pic=ph?`<button class="mph" type="button" data-zoom="${esc(it.id)}" aria-label="شوف صورة ${esc(it.n)}"><img src="${esc(ph)}" alt="" loading="lazy" decoding="async"><span class="ptag" aria-hidden="true">${multi?'من ':''}${fmt(Math.min(...os.map(o=>o.p)))} <small>ج.م</small></span></button>`:'';
   const info=`<div class="mt">${showCat?`<span class="cat">${esc(c.n)}</span>`:''}<h3>${esc(it.n)}</h3>${desc?`<p>${esc(desc)}</p>`:''}${multi?(tags?`<div class="mm">${tags}</div>`:''):`<div class="mm"><span class="pr">${fmt(os[0].p)} <small>ج.م</small></span>${os[0].l?`<span class="tg">${esc(os[0].l)}</span>`:''}${tags}</div>`}</div>`;
   const cls='mi'+(ph?' hp':'');
   if(!multi)return `<article class="${cls}">${pic}${info}<div class="mc" data-ctl="${esc(os[0].id)}">${control(os[0].id)}</div></article>`;
   return `<article class="${cls}">${pic}${info}<div class="vars">${os.map(o=>`<div class="vr"><span class="vn">${esc(o.l)}</span><span class="pr">${fmt(o.p)} <small>ج.م</small></span><div data-ctl="${esc(o.id)}">${control(o.id)}</div></div>`).join('')}</div></article>`;
+}
+function renderBest(){
+  const sec=$('#best'),seen=new Set(),L=[];
+  const push=(id,img)=>{const f=BYID[id];if(!f||seen.has(id)||f.it.off||!img)return;seen.add(id);L.push({f,img});};
+  FEAT.forEach(([iid,img])=>{const f=BYID[iid];if(f)push(iid,imgUrl(f.it.img)||img);});
+  CATS.forEach(c=>c.items.forEach(it=>{const u=imgUrl(it.img);if(u&&u.includes('/rpc/sz_photo?'))push(it.id,u);}));
+  sec.hidden=L.length<3;if(sec.hidden)return;
+  const LL=L.slice(0,14),rep=Math.max(1,Math.ceil(1900/(LL.length*268))),one=Array.from({length:rep},()=>LL).flat().map(({f,img})=>`<article class="bc"><div class="bph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"><span class="ptag">${fmt(f.os[0].p)} <small>ج.م</small></span></div><div class="bbd"><h3>${esc(f.it.n)}</h3><div data-ctl="${esc(f.os[0].id)}" data-lbl="اطلب">${control(f.os[0].id,'اطلب')}</div></div></article>`).join('');
+  const tr=$('#bestTrack');tr.innerHTML=`<div class="bset">${one}</div><div class="bset" aria-hidden="true" inert>${one}</div>`;
+  tr.style.setProperty('--dur',Math.max(24,LL.length*rep*5)+'s');
 }
 function renderTabs(){
   tabs.innerHTML=CATS.map((c,i)=>{const on=!query&&c.id===cur;return `<button class="tab" role="tab" type="button" id="tab-${i}" data-c="${esc(c.id)}" aria-controls="grid" aria-selected="${on}" tabindex="${c.id===cur?0:-1}">${esc(c.n)}</button>`;}).join('');
@@ -1165,6 +1245,7 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
   const h=BYID[HERO],hc=$('#hcC');
   if(h){$('#hcN').textContent=h.it.n;$('#hcP').textContent=egp(h.os[0].p);hc.dataset.ctl=h.os[0].id;}
   else{$('#hcN').textContent='الصواني كلها في المنيو';$('#hcP').textContent='';hc.removeAttribute('data-ctl');hc.hidden=true;}
+  renderBest();
   $('#trayGrid').innerHTML=FEAT.map(([iid,img,alt,op])=>{
     const f=BYID[iid];if(!f)return '';
     const it=f.it,o=f.os[0],own=imgUrl(it.img),parts=(it.d||'').split('+').map(x=>x.trim()).filter(Boolean),shown=parts.slice(0,5),more=parts.length-shown.length;
@@ -1190,7 +1271,7 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
 })();
 
 /* ---------- branches ---------- */
-$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="blist">${BR.filter(b=>b.r===ri).map(b=>`<li class="br"><div><b>${b.s}</b><span>${b.a}</span></div><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>الاتجاهات</span><span class="vh"> لفرع ${b.s}</span></a></li>`).join('')}</ul></div>`).join('');
+$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="bcards">${BR.filter(b=>b.r===ri).map(b=>`<li class="bk"><span class="bpin" aria-hidden="true">${I.pin}</span><b>${b.s}</b><span class="ba">${b.a}</span><div class="bact"><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>اتجاهات</span><span class="vh"> لفرع ${b.s}</span></a><a class="dir call" href="tel:15911">${I.phone}<span>اتصل</span><span class="vh"> واطلب من فرع ${b.s}</span></a></div></li>`).join('')}</ul></div>`).join('');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ================= HERO: the tray builds itself ================= */
@@ -1278,6 +1359,11 @@ addEventListener('resize',()=>draw());
 if(reduce){started=true;P=END;}
 draw();
 
+/* ---------- sections fade in gently the first time they come on screen ---------- */
+if(!reduce&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -12% 0px'});
+  $$('#site .sec').forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight*.9){s.classList.add('rv');io.observe(s);}});
+}
 /* ================= INTRO ================= */
 const intro=$('#intro'),cv=$('#sea'),ctx=cv.getContext('2d'),emb=$('#emblem');
 let W=0,H=0,bubbles=[],ripples=[],raf=0,mx=.5,my=.5,running=false,leaving=false;
@@ -1286,7 +1372,7 @@ function seed(){bubbles=Array.from({length:Math.round(Math.min(70,W/18))},()=>({
 function ripple(x,y,c){ripples.push({x,y,r:4,a:.7,c:c||'255,179,71'});if(ripples.length>40)ripples.shift();}
 function frame(t){
   ctx.clearRect(0,0,W,H);
-  const g=ctx.createRadialGradient(mx*W,my*H,0,mx*W,my*H,Math.max(W,H)*.5);
+  const g=ctx.createRadialGradient(.5*W,.4*H,0,.5*W,.4*H,Math.max(W,H)*.5);
   g.addColorStop(0,'rgba(255,90,42,.10)');g.addColorStop(1,'rgba(7,16,25,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   for(const b of bubbles){b.y-=b.v;b.x+=Math.sin(t/900+b.p)*.25;if(b.y<-10){b.y=H+10;b.x=Math.random()*W;}
     ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fillStyle='rgba(244,247,249,.35)';ctx.fill();}
@@ -1400,14 +1486,6 @@ function enter(target){
   intro.classList.add('out');body.classList.remove('locked');
   setTimeout(()=>finish(target),reduce?20:1000);
 }
-let lastRip=0;
-intro.addEventListener('pointermove',e=>{
-  mx=e.clientX/W;my=e.clientY/H;
-  const r=emb.getBoundingClientRect(),cx=(e.clientX-(r.left+r.width/2))/W,cy=(e.clientY-(r.top+r.height/2))/H;
-  emb.style.setProperty('--ry',(cx*36).toFixed(2)+'deg');emb.style.setProperty('--rx',(-cy*36).toFixed(2)+'deg');
-  if(e.timeStamp-lastRip>140){lastRip=e.timeStamp;ripple(e.clientX,e.clientY,'244,247,249');}
-});
-intro.addEventListener('pointerleave',()=>{emb.style.setProperty('--rx','0deg');emb.style.setProperty('--ry','0deg');});
 intro.addEventListener('pointerdown',e=>{ripple(e.clientX,e.clientY);ripple(e.clientX,e.clientY,'255,90,42');});
 emb.addEventListener('click',()=>{emb.classList.remove('pop');void emb.offsetWidth;emb.classList.add('pop');const r=emb.getBoundingClientRect();for(let i=0;i<3;i++)setTimeout(()=>ripple(r.left+r.width/2,r.top+r.height/2,'255,90,42'),i*120);});
 $('#enter').addEventListener('click',()=>enter());

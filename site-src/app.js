@@ -16,7 +16,7 @@ const mayFocus=()=>document.hasFocus()||!!(navigator.userActivation&&navigator.u
 const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 const body=document.body,site=$('#site'),drawer=$('#drawer'),scrim=$('#scrim'),obar=$('#obar'),live=$('#live');
 const sv=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={
+const I={phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
  plus:sv('<path d="M12 5v14M5 12h14"/>',2.4),
  minus:sv('<path d="M5 12h14"/>',2.4),
  trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
@@ -98,6 +98,7 @@ function updateBar(){
   const n=count();
   obar.classList.toggle('on',n>0&&introGone&&!drawer.classList.contains('on'));
   body.classList.toggle('hasbar',n>0&&introGone);
+  const mb=$('#mbar');if(mb){mb.classList.toggle('on',introGone&&!drawer.classList.contains('on'));body.classList.toggle('hasmbar',introGone);$('#mcN').textContent=n;$('#mcT').textContent=n?egp(total()):'';}
 }
 const cartItems=$('#cartItems'),bs=$('#branchSel'),notes=$('#notes'),waBtn=$('#waBtn');
 bs.innerHTML=BR.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('');
@@ -174,6 +175,7 @@ function closeCart(){
 }
 $('#cartBtn').addEventListener('click',openCart);
 obar.addEventListener('click',openCart);
+$('#mcart').addEventListener('click',openCart);
 $('#close').addEventListener('click',closeCart);
 scrim.addEventListener('click',closeCart);
 const trap=(box,e)=>{
@@ -255,11 +257,21 @@ function tagsOf(c,s){
 function row(c,it,showCat){
   const os=BYID[it.id].os,desc=it.d||'',multi=os.length>1,ph=imgUrl(it.img);
   const tags=tagsOf(c.id,it.n+' '+desc).map(([a,h])=>`<span class="tg${h?' sp':''}">${a}</span>`).join('');
-  const pic=ph?`<button class="mph" type="button" data-zoom="${esc(it.id)}" aria-label="شوف صورة ${esc(it.n)}"><img src="${esc(ph)}" alt="" loading="lazy" decoding="async"></button>`:'';
+  const pic=ph?`<button class="mph" type="button" data-zoom="${esc(it.id)}" aria-label="شوف صورة ${esc(it.n)}"><img src="${esc(ph)}" alt="" loading="lazy" decoding="async"><span class="ptag" aria-hidden="true">${multi?'من ':''}${fmt(Math.min(...os.map(o=>o.p)))} <small>ج.م</small></span></button>`:'';
   const info=`<div class="mt">${showCat?`<span class="cat">${esc(c.n)}</span>`:''}<h3>${esc(it.n)}</h3>${desc?`<p>${esc(desc)}</p>`:''}${multi?(tags?`<div class="mm">${tags}</div>`:''):`<div class="mm"><span class="pr">${fmt(os[0].p)} <small>ج.م</small></span>${os[0].l?`<span class="tg">${esc(os[0].l)}</span>`:''}${tags}</div>`}</div>`;
   const cls='mi'+(ph?' hp':'');
   if(!multi)return `<article class="${cls}">${pic}${info}<div class="mc" data-ctl="${esc(os[0].id)}">${control(os[0].id)}</div></article>`;
   return `<article class="${cls}">${pic}${info}<div class="vars">${os.map(o=>`<div class="vr"><span class="vn">${esc(o.l)}</span><span class="pr">${fmt(o.p)} <small>ج.م</small></span><div data-ctl="${esc(o.id)}">${control(o.id)}</div></div>`).join('')}</div></article>`;
+}
+function renderBest(){
+  const sec=$('#best'),seen=new Set(),L=[];
+  const push=(id,img)=>{const f=BYID[id];if(!f||seen.has(id)||f.it.off||!img)return;seen.add(id);L.push({f,img});};
+  FEAT.forEach(([iid,img])=>{const f=BYID[iid];if(f)push(iid,imgUrl(f.it.img)||img);});
+  CATS.forEach(c=>c.items.forEach(it=>{const u=imgUrl(it.img);if(u&&u.includes('/rpc/sz_photo?'))push(it.id,u);}));
+  sec.hidden=L.length<3;if(sec.hidden)return;
+  const LL=L.slice(0,14),rep=Math.max(1,Math.ceil(1900/(LL.length*268))),one=Array.from({length:rep},()=>LL).flat().map(({f,img})=>`<article class="bc"><div class="bph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"><span class="ptag">${fmt(f.os[0].p)} <small>ج.م</small></span></div><div class="bbd"><h3>${esc(f.it.n)}</h3><div data-ctl="${esc(f.os[0].id)}" data-lbl="اطلب">${control(f.os[0].id,'اطلب')}</div></div></article>`).join('');
+  const tr=$('#bestTrack');tr.innerHTML=`<div class="bset">${one}</div><div class="bset" aria-hidden="true" inert>${one}</div>`;
+  tr.style.setProperty('--dur',Math.max(24,LL.length*rep*5)+'s');
 }
 function renderTabs(){
   tabs.innerHTML=CATS.map((c,i)=>{const on=!query&&c.id===cur;return `<button class="tab" role="tab" type="button" id="tab-${i}" data-c="${esc(c.id)}" aria-controls="grid" aria-selected="${on}" tabindex="${c.id===cur?0:-1}">${esc(c.n)}</button>`;}).join('');
@@ -325,6 +337,7 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
   const h=BYID[HERO],hc=$('#hcC');
   if(h){$('#hcN').textContent=h.it.n;$('#hcP').textContent=egp(h.os[0].p);hc.dataset.ctl=h.os[0].id;}
   else{$('#hcN').textContent='الصواني كلها في المنيو';$('#hcP').textContent='';hc.removeAttribute('data-ctl');hc.hidden=true;}
+  renderBest();
   $('#trayGrid').innerHTML=FEAT.map(([iid,img,alt,op])=>{
     const f=BYID[iid];if(!f)return '';
     const it=f.it,o=f.os[0],own=imgUrl(it.img),parts=(it.d||'').split('+').map(x=>x.trim()).filter(Boolean),shown=parts.slice(0,5),more=parts.length-shown.length;
@@ -350,7 +363,7 @@ const SAUCES=[['salads:9','#F3EEDF'],['salads:14','#DCE8CF'],['salads:16','#F074
 })();
 
 /* ---------- branches ---------- */
-$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="blist">${BR.filter(b=>b.r===ri).map(b=>`<li class="br"><div><b>${b.s}</b><span>${b.a}</span></div><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>الاتجاهات</span><span class="vh"> لفرع ${b.s}</span></a></li>`).join('')}</ul></div>`).join('');
+$('#regions').innerHTML=REG.map((r,ri)=>`<div class="region"><h3>${r}</h3><ul class="bcards">${BR.filter(b=>b.r===ri).map(b=>`<li class="bk"><span class="bpin" aria-hidden="true">${I.pin}</span><b>${b.s}</b><span class="ba">${b.a}</span><div class="bact"><a class="dir" href="${mapUrl(b.q)}" target="_blank" rel="noopener">${I.pin}<span>اتجاهات</span><span class="vh"> لفرع ${b.s}</span></a><a class="dir call" href="tel:15911">${I.phone}<span>اتصل</span><span class="vh"> واطلب من فرع ${b.s}</span></a></div></li>`).join('')}</ul></div>`).join('');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ================= HERO: the tray builds itself ================= */
@@ -438,6 +451,11 @@ addEventListener('resize',()=>draw());
 if(reduce){started=true;P=END;}
 draw();
 
+/* ---------- sections fade in gently the first time they come on screen ---------- */
+if(!reduce&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -12% 0px'});
+  $$('#site .sec').forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight*.9){s.classList.add('rv');io.observe(s);}});
+}
 /* ================= INTRO ================= */
 const intro=$('#intro'),cv=$('#sea'),ctx=cv.getContext('2d'),emb=$('#emblem');
 let W=0,H=0,bubbles=[],ripples=[],raf=0,mx=.5,my=.5,running=false,leaving=false;
@@ -446,7 +464,7 @@ function seed(){bubbles=Array.from({length:Math.round(Math.min(70,W/18))},()=>({
 function ripple(x,y,c){ripples.push({x,y,r:4,a:.7,c:c||'255,179,71'});if(ripples.length>40)ripples.shift();}
 function frame(t){
   ctx.clearRect(0,0,W,H);
-  const g=ctx.createRadialGradient(mx*W,my*H,0,mx*W,my*H,Math.max(W,H)*.5);
+  const g=ctx.createRadialGradient(.5*W,.4*H,0,.5*W,.4*H,Math.max(W,H)*.5);
   g.addColorStop(0,'rgba(255,90,42,.10)');g.addColorStop(1,'rgba(7,16,25,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   for(const b of bubbles){b.y-=b.v;b.x+=Math.sin(t/900+b.p)*.25;if(b.y<-10){b.y=H+10;b.x=Math.random()*W;}
     ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.283);ctx.fillStyle='rgba(244,247,249,.35)';ctx.fill();}
@@ -560,14 +578,6 @@ function enter(target){
   intro.classList.add('out');body.classList.remove('locked');
   setTimeout(()=>finish(target),reduce?20:1000);
 }
-let lastRip=0;
-intro.addEventListener('pointermove',e=>{
-  mx=e.clientX/W;my=e.clientY/H;
-  const r=emb.getBoundingClientRect(),cx=(e.clientX-(r.left+r.width/2))/W,cy=(e.clientY-(r.top+r.height/2))/H;
-  emb.style.setProperty('--ry',(cx*36).toFixed(2)+'deg');emb.style.setProperty('--rx',(-cy*36).toFixed(2)+'deg');
-  if(e.timeStamp-lastRip>140){lastRip=e.timeStamp;ripple(e.clientX,e.clientY,'244,247,249');}
-});
-intro.addEventListener('pointerleave',()=>{emb.style.setProperty('--rx','0deg');emb.style.setProperty('--ry','0deg');});
 intro.addEventListener('pointerdown',e=>{ripple(e.clientX,e.clientY);ripple(e.clientX,e.clientY,'255,90,42');});
 emb.addEventListener('click',()=>{emb.classList.remove('pop');void emb.offsetWidth;emb.classList.add('pop');const r=emb.getBoundingClientRect();for(let i=0;i<3;i++)setTimeout(()=>ripple(r.left+r.width/2,r.top+r.height/2,'255,90,42'),i*120);});
 $('#enter').addEventListener('click',()=>enter());
