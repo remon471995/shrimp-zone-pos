@@ -3,7 +3,7 @@ window.SC_DEMO = (() => {
   const txt = id => document.getElementById(id).textContent, G = window.PGL;
   const un = async id => { const s = atob(txt(id).trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); document.getElementById(id).remove(); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
   let db, q = Promise.resolve(), BP = {};
-  const P = [['1', 'المدير العام', 'كل حاجة: مبيعات، موظفين، مخزن، حسابات'], ['101', 'سلمى', 'الموارد البشرية'], ['102', 'هاني', 'الحسابات'], ['103', 'عم سيد', 'المخزن الرئيسي'], ['110', 'نورهان', 'مديرة فرع شيراتون'], ['104', 'شيف طارق', 'الشيف العام'], ['112', 'شيف باسم', 'شيف فرع شيراتون'], ['111', 'عم رجب', 'حارس أمن'], ['113', 'عصام', 'ستيوارد'], ['114', 'مينا', 'ويتر']];
+  const P = [['1', 'المدير العام', 'كل حاجة: مبيعات، موظفين، مخزن، حسابات'], ['101', 'سلمى', 'الموارد البشرية'], ['102', 'هاني', 'الحسابات'], ['103', 'عم سيد', 'المخزن الرئيسي'], ['110', 'نورهان', 'مديرة فرع شيراتون'], ['104', 'شيف طارق', 'الشيف العام'], ['112', 'شيف باسم', 'شيف فرع شيراتون'], ['111', 'عم رجب', 'عامل نظافة'], ['113', 'عصام', 'ستيوارد'], ['114', 'مينا', 'ويتر']];
   const ready = (async () => {
     try {
       const [w, d, i] = await Promise.all([un('pg-wasm'), un('pg-data'), un('pg-init')]);
