@@ -245,13 +245,13 @@ function seed() {
     A('أمواج', 'sahel2', 20), A('سيدي عبد الرحمن', 'sahel2', 40), A('رأس الحكمة', 'sahel2', 60),
   ];
   const users = [
-    { id: 'u1', n: 'الأدمن', role: 'admin', pin: '1111' },
-    { id: 'u2', n: 'أستاذ كريم (مشرف)', role: 'sup', pin: '2222' },
-    { id: 'u3', n: 'منى (كول سنتر)', role: 'call', pin: '3333' },
-    { id: 'u4', n: 'أحمد (كول سنتر)', role: 'call', pin: '3334' },
+    { id: 'u1', login: 'admin', n: 'الأدمن', role: 'admin', pin: '1111' },
+    { id: 'u2', login: 'karim', n: 'أستاذ كريم (مشرف)', role: 'sup', pin: '2222' },
+    { id: 'u3', login: 'mona', n: 'منى (كول سنتر)', role: 'call', pin: '3333' },
+    { id: 'u4', login: 'ahmed', n: 'أحمد (كول سنتر)', role: 'call', pin: '3334' },
   ];
-  branches.forEach((b, i) => users.push({ id: 'c' + b.id, n: 'كاشير ' + b.n, role: 'cash', pin: '40' + String(i + 1).padStart(2, '0'), branch: b.id }));
-  branches.forEach((b, i) => users.push({ id: 'k' + b.id, n: 'مطبخ ' + b.n, role: 'kitch', pin: '50' + String(i + 1).padStart(2, '0'), branch: b.id }));
+  branches.forEach((b, i) => users.push({ id: 'c' + b.id, login: b.id, n: 'كاشير ' + b.n, role: 'cash', pin: '40' + String(i + 1).padStart(2, '0'), branch: b.id }));
+  branches.forEach((b, i) => users.push({ id: 'k' + b.id, login: 'kitchen-' + b.id, n: 'مطبخ ' + b.n, role: 'kitch', pin: '50' + String(i + 1).padStart(2, '0'), branch: b.id }));
   return {
     v: 2,
     settings: { vat: 14, vatIncluded: true, service: 12, serviceOn: { dine: true, pickup: false, delivery: false }, tourism: 1, tourismOn: { dine: true, pickup: false, delivery: false }, depositPct: 50, nextNo: 1001 },
@@ -269,7 +269,7 @@ const SB = window.SZ_CONFIG && window.SZ_CONFIG.url ? window.SZ_CONFIG : null;
 const ONLINE = !!SB;
 let S = ONLINE ? emptyState() : load();
 function emptyState() { return { v: 2, settings: { vat: 14, vatIncluded: true, service: 0, serviceOn: {}, tourism: 0, tourismOn: {}, depositPct: 50 }, branches: [], areas: [], users: [], drivers: [], menu: { cats: [] }, off: {}, customers: [], orders: [], audit: [], shifts: [] }; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) { if (!s.drivers) s.drivers = seedDrivers(s.branches); if (!s.menu) s.menu = JSON.parse(JSON.stringify(MENU0)); if (!s.shifts) s.shifts = []; return s; } } catch (e) {} const s = seed(); s.shifts = s.shifts || []; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} return s; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) { if (!s.drivers) s.drivers = seedDrivers(s.branches); if (!s.menu) s.menu = JSON.parse(JSON.stringify(MENU0)); if (!s.shifts) s.shifts = []; s.users.forEach(u => { if (!u.login) u.login = { u1: 'admin', u2: 'karim', u3: 'mona', u4: 'ahmed' }[u.id] || (u.role === 'cash' && u.id === 'c' + u.branch ? u.branch : u.role === 'kitch' && u.id === 'k' + u.branch ? 'kitchen-' + u.branch : 'user-' + String(u.id).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)); }); return s; } } catch (e) {} const s = seed(); s.shifts = s.shifts || []; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} return s; }
 const bc = !ONLINE && 'BroadcastChannel' in window ? new BroadcastChannel('sz-pos') : null;
 function save(evt) {
   if (ONLINE) { schedulePush(); return; }
@@ -319,6 +319,8 @@ function diff() {
   return Object.keys(p).length ? p : null;
 }
 function schedulePush() { clearTimeout(pushT); pushT = setTimeout(push, 120); }
+const LOGIN_HINT = 'اليوزر من 3 حروف أو أكتر، إنجليزي صغير وأرقام من غير مسافات.', PASS_HINT = 'الباسورد 6 حروف أو أرقام على الأقل، إنجليزي ومن غير مسافات.';
+const okLogin = t => /^[a-z0-9][a-z0-9._-]{2,29}$/.test(t), okPass = t => /^[!-~]{6,40}$/.test(t), cleanLogin = t => toLatin(t || '').trim().toLowerCase();
 async function push() {
   if (!TOKEN || !SYNCED) return;
   if (pushing) { await pushing; return schedulePush(); }
@@ -341,8 +343,8 @@ async function push() {
       if (renum) { render(); autoPrintKitchen(); }
     } catch (e) {
       if (e.code === 'no_session') return sessionEnded();
-      if (e.code === 'pin_taken' || e.code === 'self_lock' || e.code === 'forbidden' || e.code === 'bad_pin') {
-        toast({ pin_taken: 'الرقم السري ده مستخدم لموظف تاني. اختار رقم تاني.', self_lock: 'مينفعش تشيل صلاحية الأدمن من نفسك.', forbidden: 'معندكش صلاحية للتعديل ده.', bad_pin: 'الرقم السري لازم يكون 4 لـ 8 أرقام.' }[e.code]);
+      if (e.code === 'pin_taken' || e.code === 'self_lock' || e.code === 'forbidden' || e.code === 'bad_pin' || e.code === 'bad_login' || e.code === 'login_taken') {
+        toast({ pin_taken: 'الباسورد ده مستخدم لموظف تاني. اختار غيره.', login_taken: 'اليوزر ده مستخدم لموظف تاني. اختار غيره.', bad_login: LOGIN_HINT, self_lock: 'مينفعش تشيل صلاحية الأدمن من نفسك.', forbidden: 'معندكش صلاحية للتعديل ده.', bad_pin: PASS_HINT }[e.code]);
         (p.staff || []).forEach(u => { const old = SYNCED.users.get(u.id); const i = S.users.findIndex(x => x.id === u.id); if (old && i >= 0) S.users[i] = JSON.parse(old); else if (i >= 0) S.users.splice(i, 1); });
         DOCS.forEach(k => { if (p.docs && p.docs[k]) S[k] = JSON.parse(SYNCED.docs.get(k)); });
         (p.shifts || []).forEach(x => { const old = SYNCED.shifts.get(x.id), i = S.shifts.findIndex(y => y.id === x.id); if (old && i >= 0) S.shifts[i] = JSON.parse(old); else if (i >= 0) S.shifts.splice(i, 1); });
@@ -383,7 +385,7 @@ async function pull(first) {
 let pendingRender = false;
 function isTyping() { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && ['call', 'pos', 'admin', 'customers'].includes(VIEW); }
 function startPolling() { clearInterval(pollT); pollT = setInterval(() => { if (TOKEN) pull(false).then(() => { if (pendingRender && !document.querySelector('.mask') && !isTyping()) { pendingRender = false; render(); } }); }, 4000); }
-function sessionEnded() { TOKEN = null; try { localStorage.removeItem('sz-token'); } catch (e) {} clearInterval(pollT); ME = null; S = emptyState(); toast('اتعمل خروج. ادخل تاني بالرقم السري.'); render(); }
+function sessionEnded() { TOKEN = null; try { localStorage.removeItem('sz-token'); } catch (e) {} clearInterval(pollT); ME = null; S = emptyState(); toast('اتعمل خروج. ادخل تاني باليوزر والباسورد.'); render(); }
 async function onlineBoot() {
   try { TOKEN = localStorage.getItem('sz-token'); } catch (e) {}
   if (!TOKEN) return render();
@@ -430,28 +432,29 @@ function calc(o) {
 /* ---------- session ---------- */
 let ME = null, VIEW = null;
 const sess = ONLINE ? null : sessionStorage.getItem('sz-me'); if (sess) ME = S.users.find(u => u.id === sess) || null;
-async function login(pin) {
-  pin = toLatin(pin || "").replace(/\s/g, "");
+async function login(usr, pin) {
+  usr = cleanLogin(usr); pin = toLatin(pin || '').trim();
   if (ONLINE) {
     const msg = t => { const el = $('#err'); if (el) el.textContent = t; };
-    let args = { p_pin: pin };
+    let args = { p_user: usr, p_pass: pin };
     for (let tries = 0; tries < 2; tries++) {
-      try { const r = await rpc('sz_login', args); TOKEN = r.token; try { localStorage.setItem('sz-token', TOKEN); } catch (e) {} await startSession(r.me); audit('دخول', null, ''); save(); return true; }
+      try { const r = await rpc('sz_signin', args); TOKEN = r.token; try { localStorage.setItem('sz-token', TOKEN); } catch (e) {} await startSession(r.me); audit('دخول', null, ''); save(); return true; }
       catch (e) {
         if (e.code === 'need_location' && tries === 0) {
           msg('بيحدد مكانك عشان يتأكد إنك في الفرع...');
-          try { const c = await getPos(); args = { p_pin: pin, p_lat: c.latitude, p_lng: c.longitude, p_acc: c.accuracy }; continue; }
+          try { const c = await getPos(); args = { p_user: usr, p_pass: pin, p_lat: c.latitude, p_lng: c.longitude, p_acc: c.accuracy }; continue; }
           catch (g) { return loginErr(g.code === 1 ? 'لازم تسمح للبرنامج يعرف الموقع عشان تدخل من الفرع. دوس على علامة القفل جنب العنوان واختار Allow للموقع، وجرب تاني.' : 'مقدرناش نحدد مكان الجهاز. اتأكد إن الواي فاي أو اللوكيشن شغال وجرب تاني.'); }
         }
         if (e.code === 'far') return loginErr(`إنت مش في الفرع (الجهاز بعيد عن الفرع حوالي ${fmtDist(+e.detail)}). الدخول بيوزر الفرع من الفرع بس.`);
         if (e.code === 'branch_no_location') return loginErr('موقع الفرع لسه متحددش. الأدمن يحدده من الإعدادات > المناطق والفروع.');
-        if (e.code === 'too_many') toast('محاولات كتير غلط. استنى 10 دقايق وجرب تاني.'); else if (e.code !== 'bad_pin') toast('مفيش اتصال بالسيرفر.');
+        if (e.code === 'too_many') return loginErr('اليوزر ده اتقفل 10 دقايق عشان الباسورد اتكتب غلط كتير. باقي الموظفين يقدروا يدخلوا عادي.');
+        if (e.code !== 'bad_pin') return loginErr('مفيش اتصال بالسيرفر.');
         return false;
       }
     }
     return false;
   }
-  const u = S.users.find(u => u.pin === pin && !u.off); if (!u) return false;
+  const u = S.users.find(u => u.login === usr && u.pin === pin && !u.off); if (!u) return false;
   if (BR_ROLES.includes(u.role) && S.settings.geoLock) {
     const b = br(u.branch); if (typeof b.lat !== 'number') return loginErr('موقع الفرع لسه متحددش. الأدمن يحدده من الإعدادات > المناطق والفروع.');
     let c; try { $('#err').textContent = 'بيحدد مكانك عشان يتأكد إنك في الفرع...'; c = await getPos(); } catch (g) { return loginErr(g.code === 1 ? 'لازم تسمح للبرنامج يعرف الموقع عشان تدخل من الفرع.' : 'مقدرناش نحدد مكان الجهاز.'); }
@@ -487,11 +490,11 @@ function views() {
 function needSup(what, cb) {
   if (ME.role === 'sup' || ME.role === 'admin') return cb(ME);
   modal(`<h2>موافقة المشرف <button class="btn sm" data-x>✕</button></h2>
-    <p class="mut sm">${esc(what)} محتاجة موافقة مشرف. خلي المشرف يدخل الرقم السري بتاعه.</p>
-    <label>الرقم السري للمشرف</label><input id="spin" type="password" inputmode="numeric" autocomplete="off">
+    <p class="mut sm">${esc(what)} محتاجة موافقة مشرف. خلي المشرف يكتب الباسورد بتاعه.</p>
+    <label>باسورد المشرف</label><input id="spin" type="password" dir="ltr" autocomplete="new-password">
     <p id="serr" class="sm" style="color:var(--bad)"></p>
     <div class="row"><button class="btn p grow" id="sok">موافقة</button></div>`, m => {
-    const go = async () => { const pin = $('#spin', m).value; let u = null; if (ONLINE) { try { u = await rpc('sz_check_sup', { p_token: TOKEN, p_pin: pin }); } catch (e) { $('#serr', m).textContent = e.code === 'too_many' ? 'محاولات كتير غلط. استنى 10 دقايق وجرب تاني.' : 'مفيش اتصال بالسيرفر.'; return; } if (u) u = S.users.find(x => x.id === u.id) || u; } else u = S.users.find(u => u.pin === pin && (u.role === 'sup' || u.role === 'admin') && !u.off); if (!u) { $('#serr', m).textContent = 'الرقم ده مش لمشرف.'; return; } close(); cb(u); };
+    const go = async () => { const pin = toLatin($('#spin', m).value).trim(); let u = null; if (ONLINE) { try { u = await rpc('sz_check_sup', { p_token: TOKEN, p_pin: pin }); } catch (e) { $('#serr', m).textContent = e.code === 'too_many' ? 'محاولات كتير غلط. استنى 10 دقايق وجرب تاني.' : 'مفيش اتصال بالسيرفر.'; return; } if (u) u = S.users.find(x => x.id === u.id) || u; } else u = S.users.find(u => u.pin === pin && (u.role === 'sup' || u.role === 'admin') && !u.off); if (!u) { $('#serr', m).textContent = 'الباسورد ده مش لمشرف.'; return; } close(); cb(u); };
     $('#sok', m).onclick = go; $('#spin', m).onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('#spin', m).focus(), 30);
   });
 }
@@ -528,8 +531,8 @@ document.addEventListener('keydown', e => {
     if (numField(a) && latin !== e.key) { e.preventDefault(); a.setRangeText(latin, a.selectionStart, a.selectionEnd, 'end'); a.dispatchEvent(new Event('input', { bubbles: true })); }
     return;
   }
-  // nothing focused (e.g. after tapping the on-screen keypad): send digits, Backspace and Enter to the PIN box on screen
-  const pin = document.querySelector('.mask #spin') || document.querySelector('#pin');
+  // nothing focused (e.g. after tapping the on-screen keypad): send digits, Backspace and Enter to the supervisor's password box
+  const pin = document.querySelector('.mask #spin') ;
   if (!pin) return;
   if (/^[0-9]$/.test(latin) || e.key === 'Backspace' || e.key === 'Enter') {
     e.preventDefault(); pin.focus();
@@ -565,19 +568,32 @@ function render() {
 }
 
 function renderLogin(app) {
-  let pin = '';
-  app.innerHTML = `<div class="login"><div class="box">
+  let last = ''; try { last = localStorage.getItem('sz-user') || ''; } catch (e) {}
+  app.innerHTML = `<div class="login"><form class="box" id="lf">
     <div class="brand"><i></i>شرمب زون <span class="mut sm" style="font-weight:400">سيستم الكول سنتر والفروع</span></div>
-    <label style="margin-top:18px">ادخل الرقم السري بتاعك</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" style="font-size:22px;text-align:center;letter-spacing:8px">
-    <p id="err" class="sm" style="color:var(--bad);min-height:20px;margin:6px 0"></p>
-    <div class="pins">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'مسح', 0, 'دخول'].map(k => `<button class="btn ${k === 'دخول' ? 'p' : ''}" data-k="${k}">${k}</button>`).join('')}</div>
-    ${ONLINE ? '' : `<div class="demo"><b>نسخة تجربة</b>، أرقام الدخول:<br>أدمن 1111 · مشرف 2222 · كول سنتر 3333 أو 3334<br>كاشير: شيراتون 4001 · مدينة نصر 4002 · التجمع 4003 · زايد 4004 · الساحل 1 4005 · الساحل 2 4006<br>افتح الكول سنتر في تاب والكاشير في تاب تاني وشوف الأوردر بيوصل.</div>`}
-  </div></div>`;
-  const inp = $('#pin');
-  const go = async () => { if ($('#err')) $('#err').textContent = ''; const ok = await login(inp.value); if (ok === 'shown') { inp.value = ''; return; } if (!ok && $('#err')) { $('#err').textContent = 'الرقم السري غلط، أو اليوزر ده موقوف.'; inp.value = ''; } };
-  app.querySelectorAll('[data-k]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const k = b.dataset.k; if (k === 'مسح') inp.value = ''; else if (k === 'دخول') go(); else inp.value += k; inp.focus(); }; });
-  inp.onkeydown = e => { if (e.key === 'Enter') go(); }; inp.focus();
+    <label for="usr" style="margin-top:18px">اليوزر</label>
+    <input id="usr" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(last)}">
+    <label for="pin">الباسورد</label>
+    <input id="pin" name="password" type="password" dir="ltr" autocomplete="current-password">
+    <p id="err" class="sm" role="alert" style="color:var(--bad);min-height:20px;margin:8px 0"></p>
+    <button class="btn p" id="lgo" style="width:100%;padding:12px;font-size:17px">دخول</button>
+    ${ONLINE ? '<p class="sm mut" style="margin:14px 0 0">الباسورد هو الرقم السري بتاعك، لو الأدمن ماغيرهوش. ولو مش عارف اليوزر بتاعك اسأل الأدمن.</p>' : `<div class="demo"><b>نسخة تجربة</b>، اليوزر والباسورد:<br>أدمن admin / 1111 · مشرف karim / 2222 · كول سنتر mona / 3333 أو ahmed / 3334<br>كاشير: شيراتون sher / 4001 · مدينة نصر nasr / 4002 · التجمع tag / 4003 · زايد zayed / 4004 · الساحل 1 sahel1 / 4005 · الساحل 2 sahel2 / 4006<br>افتح الكول سنتر في تاب والكاشير في تاب تاني وشوف الأوردر بيوصل.</div>`}
+  </form></div>`;
+  const u = $('#usr'), inp = $('#pin'), b = $('#lgo'); let busy = false;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); if (busy) return; $('#err').textContent = '';
+    if (!u.value.trim()) { $('#err').textContent = 'اكتب اليوزر بتاعك.'; return u.focus(); }
+    if (!inp.value) { $('#err').textContent = 'اكتب الباسورد.'; return inp.focus(); }
+    busy = b.disabled = true; const name = cleanLogin(u.value);
+    try {
+      const ok = await login(name, inp.value);
+      if (ok === true) { try { localStorage.setItem('sz-user', name); } catch (x) {} return; }
+      if (!$('#err')) return;
+      if (ok !== 'shown') $('#err').textContent = 'اليوزر أو الباسورد غلط، أو اليوزر موقوف.';
+      inp.value = ''; inp.focus();
+    } finally { busy = b.disabled = false; }
+  };
+  (last ? inp : u).focus();
 }
 
 /* ---------- menu + cart widget (shared by call center and POS) ---------- */
@@ -1707,9 +1723,9 @@ function vAdmin(m) {
   if (ATAB === 'users') {
     const noLoc = S.branches.filter(b => typeof b.lat !== 'number');
     ab.innerHTML = `<div class="card"><div class="row"><h3 class="grow">المستخدمين</h3><button class="btn p sm" id="nu">+ مستخدم جديد</button></div>
-      <p class="sm mut">اعمل يوزر لكل كاشير وموظف كول سنتر. "إيقاف" بيقفل اليوزر فورًا ويخرّجه من أي جهاز فاتح عليه، و"تشغيل" بيرجّعه.</p>
-      <table><tr><th>الاسم</th><th>الدور</th><th>الفرع</th><th>الرقم السري</th><th>الحالة</th><th></th></tr>
-      ${S.users.map(u => `<tr><td>${esc(u.n)}</td><td>${ROLES[u.role]}</td><td>${u.branch ? esc(br(u.branch).n) : '—'}</td><td class="num">${'••••'}</td><td>${u.off ? '<span style="color:var(--bad)">موقوف</span>' : '<span style="color:var(--ok)">شغال</span>'}</td><td style="white-space:nowrap"><button class="btn sm" data-e="${u.id}">تعديل</button> ${u.id === ME.id ? '' : `<button class="btn sm ${u.off ? 'g' : 'bad'}" data-t="${u.id}">${u.off ? 'تشغيل' : 'إيقاف'}</button>`}</td></tr>`).join('')}</table></div>
+      <p class="sm mut">اعمل يوزر لكل كاشير وموظف كول سنتر، وكل واحد بيدخل باليوزر والباسورد بتوعه. لو حد كتب الباسورد غلط 10 مرات اليوزر بتاعه بس بيقفل 10 دقايق. "إيقاف" بيقفل اليوزر فورًا ويخرّجه من أي جهاز فاتح عليه، و"تشغيل" بيرجّعه.</p>
+      <table><tr><th>الاسم</th><th>الدور</th><th>الفرع</th><th>اليوزر</th><th>الحالة</th><th></th></tr>
+      ${S.users.map(u => `<tr><td>${esc(u.n)}</td><td>${ROLES[u.role]}</td><td>${u.branch ? esc(br(u.branch).n) : '—'}</td><td><bdi dir="ltr">${esc(u.login || '')}</bdi></td><td>${u.off ? '<span style="color:var(--bad)">موقوف</span>' : '<span style="color:var(--ok)">شغال</span>'}</td><td style="white-space:nowrap"><button class="btn sm" data-e="${u.id}">تعديل</button> ${u.id === ME.id ? '' : `<button class="btn sm ${u.off ? 'g' : 'bad'}" data-t="${u.id}">${u.off ? 'تشغيل' : 'إيقاف'}</button>`}</td></tr>`).join('')}</table></div>
       <div class="card" style="margin-top:14px;max-width:760px"><h3>دخول الفروع من مكان الفرع بس</h3>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="geo" style="width:auto" ${S.settings.geoLock ? 'checked' : ''}> يوزر الكاشير يدخل بس وهو في الفرع بتاعه</label>
         <p class="sm mut">لما ده يكون شغال، البرنامج بيطلب مكان الجهاز وقت الدخول، ولو الجهاز برا الفرع الدخول بيترفض. ودخول الكاشير بيخلص بعد 16 ساعة (وردية) فلازم يدخل تاني من الفرع. الكول سنتر والمشرف والأدمن مش متأثرين.<br>حدد مكان كل فرع الأول من تبويب "المناطق والفروع".</p>
@@ -1724,17 +1740,19 @@ function vAdmin(m) {
         <label>الاسم</label><input id="un" value="${esc(u.n)}">
         <label>الدور</label><select id="ur">${Object.entries(ROLES).map(([k, n]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
         <div id="ubw"><label>الفرع</label><select id="ub">${S.branches.map(b => `<option value="${b.id}" ${u.branch === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></div>
-        <label>الرقم السري (4 لـ 8 أرقام)${ONLINE && !isNew ? ' <span class="mut">سيبه فاضي لو مش هتغيره</span>' : ''}</label><input id="up" inputmode="numeric" autocomplete="off" value="${ONLINE ? '' : esc(u.pin)}">
+        <label>اليوزر (إنجليزي)</label><input id="ul" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(u.login || '')}">
+        <label>الباسورد (6 حروف أو أرقام على الأقل)${ONLINE && !isNew ? ' <span class="mut">سيبه فاضي لو مش هتغيره</span>' : ''}</label><input id="up" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" value="${ONLINE ? '' : esc(u.pin)}">
         <label><input type="checkbox" id="uo" style="width:auto" ${u.off ? 'checked' : ''}> إيقاف المستخدم</label>
         <div class="row" style="margin-top:12px"><button class="btn p grow" id="us">حفظ</button></div>`, mk => {
         const bw = () => $('#ubw', mk).classList.toggle('hide', !BR_ROLES.includes($('#ur', mk).value)); bw(); $('#ur', mk).onchange = bw;
         $('#us', mk).onclick = () => {
-          const n = $('#un', mk).value.trim(), pin = $('#up', mk).value.trim(), role = $('#ur', mk).value;
-          if (n.length < 2) return toast('اكتب الاسم.'); if ((pin || isNew || !ONLINE) && !/^\d{4,8}$/.test(pin)) return toast('الرقم السري لازم يكون 4 لـ 8 أرقام.');
-          if (!ONLINE && S.users.some(x => x.pin === pin && x.id !== u.id)) return toast('الرقم السري ده مستخدم قبل كده.');
+          const n = $('#un', mk).value.trim(), pin = toLatin($('#up', mk).value).trim(), lg = cleanLogin($('#ul', mk).value), role = $('#ur', mk).value;
+          if (n.length < 2) return toast('اكتب الاسم.'); if (!okLogin(lg)) return toast(LOGIN_HINT); if (S.users.some(x => x.login === lg && x.id !== u.id)) return toast('اليوزر ده مستخدم لموظف تاني. اختار غيره.');
+          if ((isNew || pin !== (u.pin || '')) && (pin || isNew || !ONLINE) && !okPass(pin)) return toast(PASS_HINT);
+          if (!ONLINE && S.users.some(x => x.pin === pin && x.id !== u.id)) return toast('الباسورد ده مستخدم لموظف تاني. اختار غيره.');
           if (u.id === ME.id && (role !== 'admin' || $('#uo', mk).checked)) return toast('مينفعش تشيل صلاحية الأدمن من نفسك.');
           if (ONLINE && !pin) delete u.pin;
-          Object.assign(u, { n, ...(pin ? { pin } : {}), role, branch: BR_ROLES.includes(role) ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
+          Object.assign(u, { n, login: lg, ...(pin ? { pin } : {}), role, branch: BR_ROLES.includes(role) ? $('#ub', mk).value : null, off: $('#uo', mk).checked });
           if (isNew) S.users.push(u); audit(isNew ? 'إضافة مستخدم' : 'تعديل مستخدم', null, n + ' · ' + ROLES[role]); save(); close(); render();
         };
       });
