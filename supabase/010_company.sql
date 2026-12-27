@@ -173,7 +173,7 @@ begin
     'emps', coalesce((select jsonb_agg(public.sc_emp_json(e, me)) from public.sc_emp e where e.rev > since), '[]'::jsonb),
     'recs', coalesce((with ch as materialized (
         select r as x from public.sc_rec r where r.rev > since and (since > 0 or not r.del)
-           and (since > 0 or r.day is null or r.day > today - case when r.kind in ('sched','punch','gate','task') then 100 else 400 end))
+           and (since > 0 or r.day is null or r.kind in ('cash','bill','adv') or r.day > today - case when r.kind in ('sched','punch','gate','task') then 100 else 400 end))
       select jsonb_agg(case when me.role in ('bm','chef') then public.sc_rec_json(ch.x) #- '{d,cost}' else public.sc_rec_json(ch.x) end order by (ch.x).created_at) from ch where public.sc_can_read(me, ch.x)), '[]'::jsonb),
     'stock', case when me.role in ('owner','acc','store','chef','bm') then coalesce((select jsonb_agg(jsonb_build_object('l', s.loc, 'i', s.item, 'q', s.qty, 'c', case when me.role in ('owner','acc','store') then s.avg end))
         from public.sc_stock s where s.rev > since and (me.role in ('owner','acc') or (me.role = 'store' and me.branch is null) or s.loc = me.branch)), '[]'::jsonb) else '[]'::jsonb end
@@ -303,12 +303,15 @@ begin
       if cur.id is not null then
         if me.role = 'bm' or cur.status <> 'ok' or char_length(coalesce(d->>'why', '')) < 2 then raise exception 'forbidden'; end if;
         r := cur; r.status := 'void'; r.data := cur.data || jsonb_build_object('void', d->>'why', 'voidBy', me.id);
+        if cur.data ? 'pair' then   -- a transfer is cancelled whole
+          update public.sc_rec set status = 'void', data = data || jsonb_build_object('void', d->>'why', 'voidBy', me.id), rev = nextval('public.sc_rev') where kind = 'cash' and status = 'ok' and id <> cur.id and data->>'pair' = cur.data->>'pair';
+        end if;
         if cur.data->>'ref' like 'adv:%' then update public.sc_rec set status = 'ok', rev = nextval('public.sc_rev') where kind = 'adv' and id = substr(cur.data->>'ref', 5); end if;
         if cur.data->>'ref' like 'slip:%' then update public.sc_rec set status = 'closed', rev = nextval('public.sc_rev') where kind = 'slip' and id = substr(cur.data->>'ref', 6); end if;
       else
         amt := round((d->>'amt')::numeric, 2);
         if amt is null or amt <= 0 or coalesce(d->>'dir', '') not in ('in','out') or coalesce(d->>'acc', '') not in ('safe','bank','wallet') or char_length(coalesce(d->>'cat', '')) < 2 or r.day is null or r.day > public.sc_today() then raise exception 'bad_data'; end if;
-        r.data := (d - 'ref' - 'void') || jsonb_build_object('amt', amt); r.status := 'ok'; r.who := me.id;
+        r.data := (d - 'ref' - 'void' - 'pair') || jsonb_build_object('amt', amt); r.status := 'ok'; r.who := me.id;
         if me.role = 'bm' then r.branch := me.branch; r.status := 'pending'; r.data := r.data || '{"dir":"out"}'::jsonb; end if;
       end if;
     when 'sup' then
@@ -463,6 +466,20 @@ begin
     'note', case when p_kind = 'bill' then coalesce((select s.data->>'n' from public.sc_rec s where s.kind = 'sup' and s.id = r.data->>'sup'), '') else (select e.name from public.sc_emp e where e.id = r.emp) end);
   if amt > 0 then perform public.sc_put(me, 'cash_new', c); end if;
   return jsonb_build_object('ok', true);
+end $$;
+
+-- money moved between the company's own accounts: both sides are written together or not at all
+create or replace function public.sc_transfer(p_token uuid, p_amt numeric, p_from text, p_to text, p_note text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare me public.sc_emp := public.sc_me(p_token); r public.sc_rec; pair text := replace(gen_random_uuid()::text, '-', ''); amt numeric := round(p_amt, 2); d jsonb;
+begin
+  if me.role not in ('owner','acc') then raise exception 'forbidden'; end if;
+  if amt is null or amt <= 0 or coalesce(p_from, '') not in ('safe','bank','wallet') or coalesce(p_to, '') not in ('safe','bank','wallet') or p_from = p_to then raise exception 'bad_data'; end if;
+  d := jsonb_build_object('amt', amt, 'cat', 'تحويل بين الحسابات', 'note', left(p_note, 300), 'pair', pair);
+  r.kind := 'cash'; r.day := public.sc_today(); r.status := 'ok'; r.who := me.id; r.del := false;
+  r.id := pair || '-o'; r.data := d || jsonb_build_object('dir', 'out', 'acc', p_from); perform public.sc_put(me, 'cash_new', r);
+  r.id := pair || '-i'; r.data := d || jsonb_build_object('dir', 'in', 'acc', p_to); perform public.sc_put(me, 'cash_new', r);
+  return jsonb_build_object('id', pair);
 end $$;
 
 -- ---------- stock ----------
@@ -677,7 +694,7 @@ end $$;
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname as n from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and p.proname like 'sc\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.n in ('sc_login','sc_logout','sc_pin','sc_pull','sc_emp_save','sc_save','sc_decide','sc_task_done','sc_punch','sc_close','sc_reopen','sc_pay','sc_stock_do','sc_moves','sc_auto','sc_sales','sc_custs','sc_audit_list') then
+    if f.n in ('sc_login','sc_logout','sc_pin','sc_pull','sc_emp_save','sc_save','sc_decide','sc_task_done','sc_punch','sc_close','sc_reopen','sc_pay','sc_transfer','sc_stock_do','sc_moves','sc_auto','sc_sales','sc_custs','sc_audit_list') then
       execute format('grant execute on function %s to anon, authenticated', f.sig);
     end if;
   end loop;
