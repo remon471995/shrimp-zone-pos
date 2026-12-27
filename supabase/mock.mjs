@@ -35,7 +35,7 @@ http.createServer((req, res) => {
           return;
         }
         const r = await db.query(sql, vals);
-        res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
+        res.writeHead(r.rows[0].r && r.rows[0].r.message ? 400 : 200, { ...cors, 'Content-Type': 'application/json' });
         res.end(JSON.stringify(r.rows[0].r));
       } catch (e) {
         res.writeHead(400, { ...cors, 'Content-Type': 'application/json' });
