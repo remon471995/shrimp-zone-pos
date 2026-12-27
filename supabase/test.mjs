@@ -5,7 +5,7 @@ const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`create role anon nologin; create role authenticated nologin; create schema extensions;`);
 await db.exec(fs.readFileSync('schema.sql', 'utf8'));
 await db.exec(fs.readFileSync('seed.sql', 'utf8'));
-const call = async (role, fn, args) => { await db.exec(`set role ${role}`); try { const r = await db.query(`select public.${fn} as r`, args); return r.rows[0].r; } catch (e) { return { err: e.message }; } finally { await db.exec('reset role'); } };
+const call = async (role, fn, args) => { await db.exec(`set role ${role}`); try { const r = await db.query(`select public.${fn} as r`, args); const v = r.rows[0].r; return v && v.message ? { err: v.message } : v; } catch (e) { return { err: e.message }; } finally { await db.exec('reset role'); } };
 const ok = (n, c, x) => console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? ' | ' + JSON.stringify(x).slice(0, 200) : ''));
 let r = await call('anon', 'sz_login($1)', ['9999']); ok('bad pin refused', r.err === 'bad_pin', r);
 const call1 = await call('anon', 'sz_login($1)', ['3333']); ok('call login', call1.token, call1.me);
