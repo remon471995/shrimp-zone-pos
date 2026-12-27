@@ -28,7 +28,7 @@ async function seedDemo(db, menu) {
     emp(c + 4, 'e-wtr-' + b, i ? nm() : 'مينا وجدي', 'emp', b, 'ويتر', 7200, 'day', 2);
     if (i < 3) emp(c + 5, 'e-csh-' + b, nm(), 'emp', b, 'كاشير', 8500, 'night', 4);
   });
-  await q(`insert into public.sc_emp (id, code, name, role, branch, pin_hash, data) select x->>'id', (x->>'code')::int, x->>'n', x->>'role', x->>'branch', extensions.crypt($2, extensions.gen_salt('bf', 4)), x->'d' from jsonb_array_elements($1::jsonb) x`, [j(E), SEED_PIN]);
+  await q(`insert into public.sc_emp (id, code, login, name, role, branch, pin_hash, data) select x->>'id', (x->>'code')::int, 'emp' || (x->>'code'), x->>'n', x->>'role', x->>'branch', extensions.crypt($2, extensions.gen_salt('bf', 4)), x->'d' from jsonb_array_elements($1::jsonb) x`, [j(E), SEED_PIN]);
   const REC = [], rec = (kind, id, o) => REC.push({ kind, id, branch: null, emp: null, day: null, status: null, data: {}, by: 'auto', at: nowT, ...o });
   rec('shift', 'office', { data: { n: 'إداري', a: '09:00', z: '17:00' } });
 
@@ -88,7 +88,7 @@ async function seedDemo(db, menu) {
 
   // stock: prices first, then the month's sales leave the branches, then deliveries cover them
   await q(`insert into public.sc_stock (loc, item, qty, avg) select l, x->>0, 0, (x->>5)::numeric from jsonb_array_elements($1::jsonb) x cross join unnest($2::text[]) l`, [j(I), ['main', ...BR.map(b => b[0])]]);
-  const tok = (await q('select public.sc_login(1, $1) as r', [SEED_PIN]))[0].r.token; await q('select public.sc_auto($1::uuid)', [tok]);
+  const tok = (await q('select public.sc_signin(\'emp1\', $1) as r', [SEED_PIN]))[0].r.token; await q('select public.sc_auto($1::uuid)', [tok]);
   const need = await q(`select loc, item, qty::float8 as q, avg::float8 as c from public.sc_stock where loc <> 'main'`), MV = [], SUP = { shrimp: 's1', jumbo: 's1', fillet: 's1', squid: 's1', mussel: 's1', bread: 's3', soda: 's3', box: 's3' }, sum = {}, r1 = x => Math.round(x * 10) / 10;
   const wks = []; for (let d = m0; d < today; d = addD(d, 7)) wks.push(d); if (!wks.length) wks.push(today);
   need.forEach(n => { const I0 = I.find(i => i[0] === n.item), t = Math.ceil(-n.q + I0[4] * (n.loc === 'sher' && ['shrimp', 'cream'].includes(n.item) ? .6 : 1.4 + rnd() * 2)); sum[n.item] = (sum[n.item] || 0) + t; wks.forEach((d, i) => { const part = i === wks.length - 1 ? r1(t - r1(t / wks.length) * (wks.length - 1)) : r1(t / wks.length); if (part > 0) MV.push([d, 'main', n.item, -part, n.c, 'ship', 'x-' + n.loc + i, n.loc], [d, n.loc, n.item, part, n.c, 'recv', 'x-' + n.loc + i, null]); }); });
