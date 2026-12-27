@@ -3,11 +3,11 @@ const V = {}, A = {};
 let VIEW = 'home';
 const all = () => true;
 const NAV = [
-  ['', [['home', 'الرئيسية', all], ['tasks', 'المهام', all], ['me', 'حضوري', () => !is('owner')], ['leave', 'إجازاتي', () => !is('owner')], ['pay', 'مرتبي وسلفي', () => !is('owner')], ['asks', 'طلبات وشكاوى', all]]],
+  ['', [['home', 'الرئيسية', all], ['day', 'ملخص اليوم', () => is('owner')], ['tasks', 'المهام', all], ['me', 'حضوري', () => !is('owner')], ['leave', 'إجازاتي', () => !is('owner')], ['pay', 'مرتبي وسلفي', () => !is('owner')], ['asks', 'طلبات وشكاوى', all]]],
   ['الأمن', [['gate', 'سجل البوابة', () => is('sec', 'bm', 'owner', 'hr')]]],
-  ['الموظفين', [['appr', 'الموافقات', () => is('bm', 'hr', 'owner', 'acc')], ['team', 'الحضور', () => is('bm', 'hr', 'owner')], ['sched', 'جدول الشيفتات', () => is('bm', 'hr', 'owner')], ['emps', 'ملفات الموظفين', boss], ['adj', 'الجزاءات والمكافآت', () => is('bm', 'hr', 'owner')], ['payroll', 'المرتبات', () => is('hr', 'acc', 'owner')], ['rules', 'الشيفتات والقواعد', boss]]],
-  ['المخزن', [['stock', 'الأرصدة', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['sreq', 'طلبات الفروع', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['moves', 'حركة المخزن', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['items', 'الخامات', () => is('store', 'acc', 'owner')], ['recipes', 'مكونات الأطباق', () => is('store', 'chef', 'acc', 'owner')], ['bills', 'الموردين والفواتير', () => is('acc', 'store', 'owner')]]],
-  ['الحسابات', [['cash', 'الخزنة والمصاريف', () => is('acc', 'owner', 'bm')], ['sales', 'المبيعات', () => is('acc', 'owner', 'bm')], ['top', 'الأصناف والصواني', () => is('acc', 'owner', 'bm')], ['pnl', 'المكسب والخسارة', () => is('acc', 'owner')], ['custs', 'العملاء', () => is('acc', 'owner')]]],
+  ['الموظفين', [['appr', 'الموافقات', () => is('bm', 'hr', 'owner', 'acc')], ['team', 'الحضور', () => is('bm', 'hr', 'owner')], ['sched', 'جدول الشيفتات', () => is('bm', 'hr', 'owner')], ['emps', 'ملفات الموظفين', boss], ['docs', 'أوراق الموظفين', boss], ['adj', 'الجزاءات والمكافآت', () => is('bm', 'hr', 'owner')], ['payroll', 'المرتبات', () => is('hr', 'acc', 'owner')], ['rules', 'الشيفتات والقواعد', boss]]],
+  ['المخزن', [['stock', 'الأرصدة', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['sreq', 'طلبات الفروع', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['waste', 'الهالك اليومي', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['counts', 'الجرد الشهري', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['moves', 'حركة المخزن', () => is('store', 'chef', 'bm', 'acc', 'owner')], ['items', 'الخامات', () => is('store', 'acc', 'owner')], ['recipes', 'مكونات الأطباق', () => is('store', 'chef', 'acc', 'owner')], ['bills', 'الموردين والفواتير', () => is('acc', 'store', 'owner')]]],
+  ['الحسابات', [['cash', 'الخزنة والمصاريف', () => is('acc', 'owner', 'bm')], ['sales', 'المبيعات', () => is('acc', 'owner', 'bm')], ['top', 'الأصناف والصواني', () => is('acc', 'owner', 'bm')], ['margin', 'تكلفة ومكسب الأصناف', () => is('acc', 'owner')], ['pnl', 'المكسب والخسارة', () => is('acc', 'owner')], ['custs', 'العملاء', () => is('acc', 'owner')]]],
   ['الإدارة', [['audit', 'سجل التعديلات', () => is('owner')]]],
 ];
 const QUICK = { emp: ['home', 'me', 'tasks', 'leave'], sec: ['home', 'gate', 'me', 'tasks'], chef: ['home', 'stock', 'sreq', 'tasks'], store: ['home', 'stock', 'sreq', 'bills'], acc: ['home', 'cash', 'bills', 'sales'], hr: ['home', 'team', 'appr', 'emps'], bm: ['home', 'team', 'sched', 'appr'], owner: ['home', 'sales', 'team', 'appr'] };
@@ -34,7 +34,7 @@ const myTasks = () => R('task').filter(t => forMe(t) && !taskDone(t) && (t.d.dai
 const billPaid = b => R('cash').filter(c => c.st === 'ok' && c.d.ref === 'bill:' + b.id).reduce((s, c) => s + c.d.amt, 0);
 const billLeft = b => b.st === 'ok' ? r2(b.d.total - billPaid(b)) : 0;
 const low = () => [...D.stock.values()].map(s => [s, rec('item', s.i)]).filter(([s, i]) => i && +i.d.min > 0 && s.q <= (s.l === 'main' ? i.d.min : +i.d.bmin || 0) && (s.l === 'main' || +i.d.bmin));
-const badges = () => ({ appr: waiting().length + toPay().length, sreq: reqTodo().length, tasks: myTasks().length, stock: is('store', 'owner') ? low().length : 0 });
+const badges = () => ({ appr: waiting().length + toPay().length, sreq: reqTodo().length, tasks: myTasks().length, stock: is('store', 'owner') ? low().length : 0, docs: docAlerts().length });
 
 /* ---------- shell ---------- */
 function render(keep) {
@@ -122,10 +122,11 @@ V.home = () => {
   if (is('owner', 'hr', 'bm', 'acc')) ks.push(kpi('مستني موافقتك', w + toPay().length, '', w + toPay().length ? 'warn' : '', 'appr'));
   if (is('store', 'chef', 'bm', 'owner')) ks.push(kpi('أصناف قربت تخلص', l.length, l.slice(0, 2).map(([s]) => esc(iName(s.i))).join('، '), l.length ? 'bad' : '', 'stock'), kpi('طلبات مخزن مستنياك', rq, '', rq ? 'warn' : '', 'sreq'));
   if (is('owner', 'acc')) { const o = R('bill').reduce((s, b) => s + billLeft(b), 0); ks.push(kpi('للموردين علينا', egp(o) + ' ج', '', '', 'bills'), kpi('رصيد الخزنة', egp(accBal('safe')) + ' ج', 'البنك ' + egp(accBal('bank')) + ' ج', '', 'cash')); }
+  if (boss()) { const x = docAlerts().length; ks.push(kpi('أوراق منتهية أو قربت', x, '', x ? 'warn' : '', 'docs')); }
   if (is('sec')) ks.push(kpi('جوه دلوقتي', R('gate').filter(g => g.d.in && !g.d.out && g.d.t !== 'note').length, 'زوار وعربيات', '', 'gate'));
   const an = annCards();
   side = `<section class="card"><h2>مهامك</h2>${t.length ? `<ul class="tasks">${t.slice(0, 6).map(taskRow).join('')}</ul>` : '<p class="empty">مفيش مهام مستنياك.</p>'}</section><section class="card"><div class="row"><h2>الإعلانات</h2>${is('owner', 'hr', 'bm') ? btn('newAnn', '+ إعلان', 'sm') : ''}</div>${an || '<p class="empty">مفيش إعلانات جديدة.</p>'}</section>`;
-  return (is('owner') ? head('أهلاً ' + esc(ME.n.split(' ')[0]), '', dayN(TODAY) + ' ' + fmtD(TODAY)) : punchCard()) + top + (ks.length ? `<div class="kpis">${ks.join('')}</div>` : '') + `<div class="two">${side}</div>`;
+  return (is('owner') ? head('أهلاً ' + esc(ME.n.split(' ')[0]), '<button class="btn" data-go="day">ملخص اليوم</button>', dayN(TODAY) + ' ' + fmtD(TODAY)) : punchCard() + myDocs()) + top + (ks.length ? `<div class="kpis">${ks.join('')}</div>` : '') + `<div class="two">${side}</div>`;
 };
 A.newAnn = () => form('إعلان جديد', [{ k: 'n', l: 'العنوان' }, { k: 'txt', l: 'الكلام', t: 'area' }, is('bm') ? null : { k: 'b', l: 'لمين', t: 'select', o: [['', 'كل الشركة'], ...D.branches.map(b => [b.id, 'فرع ' + b.n])] }], v => saveRec('ann', { branch: v.b || '', d: { n: v.n, txt: v.txt } }, 'الإعلان اتنشر.'), 'انشر');
 A.delAnn = id => { const a = rec('ann', id); sure('تشيل الإعلان؟', a.d.n, () => saveRec('ann', { id, branch: a.branch, d: a.d, del: true }, 'الإعلان اتشال.')); };

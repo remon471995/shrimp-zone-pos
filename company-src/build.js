@@ -10,7 +10,7 @@ const page = (title, search, before) => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>${S('style.css')}</style></head><body><div id="app"><p class="empty" style="padding:40px;text-align:center">بيفتح...</p></div>
 ${before}
-<script>${S('core.js')}\n${S('views.js')}\n${S('views2.js')}</script></body></html>`;
+<script>${S('core.js')}\n${S('views.js')}\n${S('views2.js')}\n${S('views3.js')}</script></body></html>`;
 const search = 'سيستم إدارة شركة مطاعم مأكولات بحرية: حضور وانصراف، شيفتات، إجازات، مرتبات، مخزن وموردين، خزنة ومصاريف، مبيعات وأكتر الأصناف مبيعاً، بوابة الأمن والمهام. واجهة عربية داكنة. شبه برامج HR والمخازن.';
 if (process.argv[2] === 'demo') {
   const out = process.argv[3], pg = process.env.PGLITE || path.join(root, 'supabase/node_modules/@electric-sql/pglite/dist');

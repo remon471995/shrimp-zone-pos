@@ -55,7 +55,7 @@ async function pull1(first) {
   let ch = first;
   if (first) D = fresh();
   const sig = JSON.stringify(r.branches); if (D.bsig !== sig) { D.branches = r.branches; D.bsig = sig; ch = true; }
-  if (r.menu) D.menu = r.menu;
+  if (r.menu) { D.menu = r.menu; D.vat = r.vat; }
   const put = (m, k, v) => { const j = JSON.stringify(v), o = m.get(k); if (!o || o._j !== j) { Object.defineProperty(v, '_j', { value: j, enumerable: false }); m.set(k, v); ch = true; } };
   r.emps.forEach(e => put(D.emps, e.id, e));
   r.recs.forEach(x => { const m = D.recs[x.k] = D.recs[x.k] || new Map(); if (x.del) { if (m.delete(x.id)) ch = true; } else put(m, x.id, x); });

@@ -111,6 +111,7 @@ begin
     when 'cash' then return me.role = 'acc' or (me.role = 'bm' and r.who = me.id);
     when 'sup', 'bill' then return me.role in ('acc','store');
     when 'item', 'recipe' then return me.role in ('acc','store','chef','bm');
+    when 'cnt', 'wday' then return me.role = 'acc' or (me.role = 'store' and me.branch is null) or (me.role in ('store','chef','bm') and r.branch = me.branch);
     when 'sreq' then return me.role = 'acc' or (me.role = 'store' and me.branch is null) or (me.role in ('store','chef','bm') and r.branch = me.branch);
     else return false;
   end case;
@@ -168,11 +169,12 @@ begin
     'menu', case when since = 0 and me.role in ('owner','store','acc','chef','bm') then (select coalesce(jsonb_agg(jsonb_build_object('n', c->'n', 'vl', c->'vl', 'items',
                    (select coalesce(jsonb_agg(jsonb_build_object('id', i->'id', 'n', i->'n', 'p', i->'p')), '[]'::jsonb) from jsonb_array_elements(coalesce(c->'items', '[]'::jsonb)) i))), '[]'::jsonb)
                    from jsonb_array_elements(coalesce((select d.data from public.sz_docs d where d.key = 'menu')->'cats', '[]'::jsonb)) c) end,
+    'vat', (select case when coalesce((d.data->>'vatIncluded')::boolean, false) then d.data->'vat' else '0'::jsonb end from public.sz_docs d where d.key = 'settings'),
     'emps', coalesce((select jsonb_agg(public.sc_emp_json(e, me)) from public.sc_emp e where e.rev > since), '[]'::jsonb),
     'recs', coalesce((with ch as materialized (
         select r as x from public.sc_rec r where r.rev > since and (since > 0 or not r.del)
            and (since > 0 or r.day is null or r.day > today - case when r.kind in ('sched','punch','gate','task') then 100 else 400 end))
-      select jsonb_agg(public.sc_rec_json(ch.x) order by (ch.x).created_at) from ch where public.sc_can_read(me, ch.x)), '[]'::jsonb),
+      select jsonb_agg(case when me.role in ('bm','chef') then public.sc_rec_json(ch.x) #- '{d,cost}' else public.sc_rec_json(ch.x) end order by (ch.x).created_at) from ch where public.sc_can_read(me, ch.x)), '[]'::jsonb),
     'stock', case when me.role in ('owner','acc','store','chef','bm') then coalesce((select jsonb_agg(jsonb_build_object('l', s.loc, 'i', s.item, 'q', s.qty, 'c', case when me.role in ('owner','acc','store') then s.avg end))
         from public.sc_stock s where s.rev > since and (me.role in ('owner','acc') or (me.role = 'store' and me.branch is null) or s.loc = me.branch)), '[]'::jsonb) else '[]'::jsonb end
   );
@@ -329,6 +331,9 @@ begin
     when 'recipe' then
       if not (me.role = 'owner' or (me.role in ('store','chef') and me.branch is null)) then raise exception 'forbidden'; end if;
       if jsonb_typeof(d->'lines') is distinct from 'array' then raise exception 'bad_data'; end if;
+    when 'wday' then    -- a place confirms it threw nothing away today
+      if me.role not in ('chef','bm','store') then raise exception 'forbidden'; end if;
+      r.id := coalesce(me.branch, 'main') || ':' || public.sc_today(); r.branch := me.branch; r.day := public.sc_today(); r.emp := null; r.data := '{}'::jsonb; r.who := me.id; r.del := false;
     else raise exception 'bad_kind';
   end case;
   return public.sc_put(me, k || case when r.del then '_del' when cur.id is null then '_new' else '_edit' end, r);
@@ -481,7 +486,7 @@ create or replace function public.sc_stock_do(p_token uuid, p jsonb) returns jso
 language plpgsql security definer set search_path = '' as $$
 declare
   me public.sc_emp := public.sc_me(p_token); t text := p->>'t'; v_loc text := coalesce(nullif(p->>'loc', ''), me.branch, 'main'); l jsonb; q numeric; c numeric; have numeric;
-  main_store boolean := me.role = 'owner' or (me.role = 'store' and me.branch is null); r public.sc_rec; out_lines jsonb := '[]'::jsonb; total numeric := 0; n int := 0;
+  main_store boolean := me.role = 'owner' or (me.role = 'store' and me.branch is null); r public.sc_rec; out_lines jsonb := '[]'::jsonb; total numeric := 0; n int := 0; costs jsonb := '{}'::jsonb;
   nid text := replace(gen_random_uuid()::text, '-', '');
 begin
   if me.role not in ('owner','acc','store','chef','bm') then raise exception 'forbidden'; end if;
@@ -514,8 +519,11 @@ begin
     for l in select x from jsonb_array_elements(p->'lines') y(x) loop
       q := round((l->>'q')::numeric, 3); if q is null or q < 0 then raise exception 'bad_data'; end if;
       select s.qty into have from public.sc_stock s where s.loc = v_loc and s.item = l->>'i' for update;
+      select s.avg into c from public.sc_stock s where s.loc = v_loc and s.item = l->>'i';
       perform public.sc_mv(me, v_loc, l->>'i', q - coalesce(have, 0), null, 'count', nid, p->>'why', true);
+      out_lines := out_lines || jsonb_build_object('i', l->>'i', 'b', coalesce(have, 0), 'q', q); costs := costs || jsonb_build_object(l->>'i', coalesce(c, 0));
     end loop;
+    insert into public.sc_rec (kind, id, branch, day, status, data, who) values ('cnt', nid, nullif(v_loc, 'main'), public.sc_today(), 'ok', jsonb_build_object('lines', out_lines, 'cost', costs), me.id);
     perform public.sc_note(me.id, 'stock_count', v_loc, null, p);
   elsif t = 'req' then          -- a branch asks the main store for goods
     if v_loc = 'main' or me.role = 'acc' then raise exception 'bad_data'; end if;
@@ -553,14 +561,14 @@ begin
   return jsonb_build_object('id', nid, 'total', round(total, 2));
 end $$;
 
-create or replace function public.sc_moves(p_token uuid, p_from date, p_to date, p_loc text default null, p_item text default null) returns jsonb
+create or replace function public.sc_moves(p_token uuid, p_from date, p_to date, p_loc text default null, p_item text default null, p_type text default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare me public.sc_emp := public.sc_me(p_token);
 begin
   if me.role not in ('owner','acc','store','chef','bm') then raise exception 'forbidden'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('at', floor(extract(epoch from m.at) * 1000), 'day', m.day, 'l', m.loc, 'i', m.item, 'q', m.qty, 'c', case when me.role in ('owner','acc','store') then m.cost end, 't', m.type, 'n', m.note, 'by', m.who))
-    from (select * from public.sc_move m where m.day between p_from and p_to and (p_loc is null or m.loc = p_loc) and (p_item is null or m.item = p_item)
-            and (me.role in ('owner','acc') or (me.role = 'store' and me.branch is null) or m.loc = me.branch) order by m.day desc, m.id desc limit 1000) m), '[]'::jsonb);
+    from (select * from public.sc_move m where m.day between p_from and p_to and (p_loc is null or m.loc = p_loc) and (p_item is null or m.item = p_item) and (p_type is null or m.type = p_type)
+            and (me.role in ('owner','acc') or (me.role = 'store' and me.branch is null) or m.loc = me.branch) order by m.day desc, m.id desc limit case when p_type is null then 1000 else 5000 end) m), '[]'::jsonb);
 end $$;
 
 -- take what was sold out of each branch's stock, once per branch per finished day, from the day the owner or main store switched it on
