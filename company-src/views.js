@@ -46,7 +46,7 @@ function render(keep) {
   const q = QUICK[ME.role].map(k => ok.find(v => v[0] === k)).filter(Boolean), fid = keep && document.activeElement && document.activeElement.dataset.f, html = V[VIEW]();
   app.innerHTML = `<aside id="side"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 14c-6-7-19-7-25 1-6 9-1 21 10 22 6 0 10-3 11-7-4 2-9 2-12-1-4-4-2-11 3-13 5-1 9 1 13-2z"/><path d="M34 30c3 0 5 2 6 5-3 0-6 0-8-2z"/></svg><b>شرمب زون</b><span>سيستم الشركة</span></div>
     <nav>${nav.map(([g, v]) => (g ? `<h3>${g}</h3>` : '') + v.map(([k, n]) => `<button data-go="${k}" ${k === VIEW ? 'aria-current="page"' : ''}>${n}${b(k)}</button>`).join('')).join('')}</nav>
-    <div class="who"><b>${esc(ME.n)}</b><span>${esc(ME.job || ROLES[ME.role])}، ${esc(place(ME))}، كود ${ME.code}</span><div><button data-a="pin">غيّر الرقم السري</button><button data-a="out">خروج</button></div>${is('owner', 'acc', 'bm') && !DEMO ? '<a href="../">الكاشير والكول سنتر</a>' : ''}</div></aside>
+    <div class="who"><b>${esc(ME.n)}</b><span>${esc(ME.job || ROLES[ME.role])}، ${esc(place(ME))}، يوزر <bdi dir="ltr">${esc(ME.login || '')}</bdi></span><div><button data-a="pin">غيّر الباسورد</button><button data-a="out">خروج</button></div>${is('owner', 'acc', 'bm') && !DEMO ? '<a href="../">الكاشير والكول سنتر</a>' : ''}</div></aside>
     <div class="scrim" data-a="nav"></div>
     <main id="main"><p id="net" ${NET ? 'hidden' : ''}>مفيش اتصال بالسيرفر. اللي قدامك آخر حاجة اتحملت.</p>${DEMO ? DEMO.bar() : ''}${html}</main>
     <nav id="dock">${q.map(([k, n]) => `<button data-go="${k}" ${k === VIEW ? 'aria-current="page"' : ''}>${ico(k)}<span>${n.split(' ')[0]}</span>${b(k)}</button>`).join('')}<button data-a="nav">${ico('more')}<span>القائمة</span></button></nav>`;
@@ -63,16 +63,16 @@ A.nav = () => document.body.classList.toggle('nav') && undefined;
 A.out = async () => { const t = TOKEN; stop(); if (!DEMO) rpc('sc_logout', { p_token: t }).catch(() => {}); };
 A.stepM = v => { const [k, n] = v.split(':'); F[k] = addM(F[k], +n); render(true); };
 A.print = () => print();
-A.pin = () => form('غيّر الرقم السري', [{ k: 'a', l: 'الرقم الحالي', im: 'numeric' }, { k: 'b', l: 'الرقم الجديد', im: 'numeric', hint: 'من 4 لـ 8 أرقام' }], async v => { const r = await call('sc_pin', { p_old: toLatin(v.a), p_new: toLatin(v.b) }); if (r.err) return r.err === 'bad_pin' ? 'الرقم الحالي غلط.' : ERR[r.err]; toast('الرقم السري اتغيّر.'); });
+A.pin = () => form('غيّر الباسورد', [{ k: 'a', l: 'الباسورد الحالي', ltr: 1 }, { k: 'b', l: 'الباسورد الجديد', ltr: 1, hint: '6 حروف أو أرقام على الأقل، إنجليزي' }], async v => { const r = await call('sc_pin', { p_old: toLatin(v.a), p_new: toLatin(v.b) }); if (r.err) return r.err === 'bad_pin' ? 'الباسورد الحالي غلط.' : ERR[r.err]; toast('الباسورد اتغيّر.'); });
 
 function login(app) {
   app.innerHTML = `<section class="login"><div class="tide" aria-hidden="true"></div><form><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 14c-6-7-19-7-25 1-6 9-1 21 10 22 6 0 10-3 11-7-4 2-9 2-12-1-4-4-2-11 3-13 5-1 9 1 13-2z"/><path d="M34 30c3 0 5 2 6 5-3 0-6 0-8-2z"/></svg></div>
-    <h1>سيستم شرمب زون</h1>${DEMO ? DEMO.login() : `<label for="code">كود الموظف</label><input id="code" inputmode="numeric" autocomplete="username"><label for="pw">الرقم السري</label><input id="pw" type="password" inputmode="numeric" autocomplete="current-password"><p class="ferr" role="alert"></p><button class="btn p">دخول</button><small>الكود والرقم السري بتاخدهم من الموارد البشرية.</small>`}</form></section>`;
+    <h1>سيستم شرمب زون</h1>${DEMO ? DEMO.login() : `<label for="usr">اليوزر</label><input id="usr" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(ls.get('sc-user') || '')}"><label for="pw">الباسورد</label><input id="pw" name="password" type="password" dir="ltr" autocomplete="current-password"><p class="ferr" role="alert"></p><button class="btn p">دخول</button><small>اليوزر والباسورد بتاخدهم من الموارد البشرية.</small>`}</form></section>`;
   $('form', app).onsubmit = async e => { e.preventDefault(); if (DEMO) return; const er = $('.ferr', app), b = $('.btn', app); er.textContent = ''; b.disabled = true;
-    try { const m = await signIn(toLatin($('#code').value.trim()), toLatin($('#pw').value.trim())); if (m) er.textContent = m; } catch (x) { er.textContent = errText(x); } b.disabled = false; };
+    try { const m = await signIn(toLatin($('#usr').value.trim()).toLowerCase(), toLatin($('#pw').value.trim())); if (m) er.textContent = m; } catch (x) { er.textContent = errText(x); } b.disabled = false; };
 }
-async function signIn(code, pin) {
-  const r = await rpc('sc_login', { p_code: +code || 0, p_pin: pin }); if (r.err) return ERR[r.err];
+async function signIn(user, pass) {
+  const r = await rpc('sc_signin', { p_user: user, p_pass: pass }); if (r.err) return ERR[r.err]; if (!DEMO) ls.set('sc-user', user);
   TOKEN = r.token; ls.set('sc-token', TOKEN); QC.clear(); REV = 0; Object.keys(F).forEach(k => delete F[k]); await pull(true); VIEW = 'home'; render(); poll(); if (is('store', 'owner', 'acc')) call('sc_auto', {}).then(x => x.n && pull()).catch(() => {});
 }
 async function boot() {
@@ -223,12 +223,12 @@ A.emp = id => {
     { k: 'phone', l: 'الموبايل', v: x.phone, im: 'tel', opt: 1, half: 1 }, { k: 'nid', l: 'الرقم القومي', v: x.nid, im: 'numeric', opt: 1, half: 1 }, { k: 'hire', l: 'تاريخ التعيين', t: 'date', v: x.hire || (nw ? TODAY : ''), opt: 1, half: 1 }, { k: 'left', l: 'تاريخ ترك الشغل', t: 'date', v: x.left, opt: 1, half: 1 },
     { k: 'sal', l: 'المرتب الأساسي في الشهر', t: 'num', v: s0, opt: 1, half: 1 }, { k: 'alw', l: 'بدلات ثابتة', t: 'num', v: x.alw || '', opt: 1, half: 1 }, { k: 'from', l: 'المرتب الجديد يبدأ من', t: 'date', v: thisM() + '-01', when: v => !nw && s0 != null && v.sal !== s0 }, { k: 'ins', l: 'تأمينات وضرايب تتخصم كل شهر', t: 'num', v: x.ins || '', opt: 1, half: 1 }, { k: 'annual', l: 'رصيد السنوية لو مختلف', t: 'num', v: x.annual || '', opt: 1, half: 1, ph: String(RULES().annual) },
     { k: 'shift', l: 'الشيفت العادي', t: 'select', o: [['', 'مفيش شيفت ثابت'], ...shOpts()], v: x.shift || (nw ? 'day' : ''), hint: 'لو مفيش شيفت ثابت ولا جدول، السيستم مش هيحسب عليه غياب أو تأخير.' }, { k: 'offd', l: 'الراحة الأسبوعية', t: 'days', v: x.offd || [] }, { k: 'notes', l: 'ملاحظات', t: 'area', v: x.notes, opt: 1 },
-    { k: 'pin', l: nw ? 'الرقم السري' : 'رقم سري جديد', v: nw ? pin : '', im: 'numeric', opt: !nw, ph: nw ? '' : 'سيبه فاضي لو مش هتغيره' }, nw ? null : { k: 'off', t: 'check', txt: 'موقوف، ميقدرش يدخل السيستم', v: e.off }], async v => {
+    { k: 'login', l: 'اليوزر', v: e ? e.login : '', ltr: 1, half: 1, opt: nw, ph: nw ? 'لو سبته فاضي هيبقى emp ورقمه' : '', hint: 'إنجليزي وأرقام، وبيدخل بيه السيستم' }, { k: 'pin', l: nw ? 'الباسورد' : 'باسورد جديد', v: nw ? pin : '', ltr: 1, half: 1, opt: !nw, hint: '6 حروف أو أرقام على الأقل', ph: nw ? '' : 'سيبه فاضي لو مش هتغيره' }, nw ? null : { k: 'off', t: 'check', txt: 'موقوف، ميقدرش يدخل السيستم', v: e.off }], async v => {
     let sal = (x.sal || []).slice(); if (v.sal != null && v.sal !== s0) { const from = s0 == null ? (v.hire || '2000-01-01') : v.from; sal = sal.filter(q => q.from < from); sal.push({ from, amt: v.sal }); }
     const d = { ...x, job: v.job, phone: v.phone, nid: v.nid, hire: v.hire, left: v.left, sal, alw: v.alw || 0, ins: v.ins || 0, annual: v.annual || 0, shift: v.shift, offd: v.offd, notes: v.notes };
     if (v.left && v.hire && v.left < v.hire) return 'تاريخ ترك الشغل قبل تاريخ التعيين.';
-    const r = await done(call('sc_emp_save', { p: { id: e ? e.id : uid(), n: v.n, role: v.role, branch: v.branch, off: !!v.off, d, pin: v.pin ? toLatin(v.pin) : undefined } }), nw ? '' : 'الملف اتحفظ.');
-    if (nw || v.pin) { modal('بيانات دخول ' + v.n, `<div class="creds"><div><span>كود الموظف</span><b>${r.code}</b></div><div><span>الرقم السري</span><b>${esc(toLatin(v.pin))}</b></div></div><p class="mut">اكتبهم للموظف دلوقتي. الرقم السري مش هيظهر تاني، والموظف يقدر يغيّره من القائمة.</p><footer><button class="btn p" data-x>تمام</button></footer>`); return; }
+    const r = await done(call('sc_emp_save', { p: { id: e ? e.id : uid(), n: v.n, role: v.role, branch: v.branch, off: !!v.off, d, login: v.login ? toLatin(v.login).toLowerCase() : undefined, pin: v.pin ? toLatin(v.pin) : undefined } }), nw ? '' : 'الملف اتحفظ.');
+    if (nw || v.pin) { modal('بيانات دخول ' + v.n, `<div class="creds"><div><span>اليوزر</span><b dir="ltr">${esc(r.login)}</b></div><div><span>الباسورد</span><b dir="ltr">${esc(toLatin(v.pin))}</b></div></div><p class="mut">اكتبهم للموظف دلوقتي. الباسورد مش هيظهر تاني، والموظف يقدر يغيّره من القائمة.</p><footer><button class="btn p" data-x>تمام</button></footer>`); return; }
   }); $('.modal', m).classList.add('wide');
 };
 

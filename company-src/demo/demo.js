@@ -13,7 +13,7 @@ window.SC_DEMO = (() => {
         create function extensions.gen_salt(text, int) returns text language sql as $$ select 'demo' $$;
         create function extensions.crypt(p text, s text) returns text language sql immutable as $$ select 'demo:' || md5(p) $$;`);
       await db.exec(JSON.parse(txt('sql-base'))); await db.exec(JSON.parse(txt('sql-co')));
-      await db.query(`insert into public.sc_emp (id, code, name, role, pin_hash, data) values ('own-u1', 1, 'المدير العام', 'owner', extensions.crypt($1, 'demo'), '{"job":"المدير العام"}')`, [SEED_PIN]);
+      await db.query(`insert into public.sc_emp (id, code, login, name, role, pin_hash, data) values ('own-u1', 1, 'emp1', 'المدير العام', 'owner', extensions.crypt($1, 'demo'), '{"job":"المدير العام"}')`, [SEED_PIN]);
       await seedDemo(db, JSON.parse(txt('menu')));
       const r = await db.query(`select data from public.sz_docs where key = 'branches'`); r.rows[0].data.forEach(b => BP[b.id] = b);
     } catch (e) { console.error(e); document.getElementById('app').innerHTML = '<p class="empty" style="padding:30px;text-align:center">نسخة التجربة مشتغلتش على المتصفح ده. جرّب تفتحها من كروم أو سفاري محدّث.</p>'; throw e; }
@@ -23,8 +23,8 @@ window.SC_DEMO = (() => {
     await db.exec('set role anon'); try { return (await db.query(`select public.${fn}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as r`, v)).rows[0].r; }
     catch (e) { const x = new Error(e.message); x.code = e.message; x.detail = e.detail; throw x; } finally { await db.exec('reset role'); }
   }); q = run.catch(() => {}); return run; };
-  document.addEventListener('click', async e => { const b = e.target.closest('[data-as]'); if (!b) return; e.preventDefault(); b.disabled = true; b.querySelector('span').textContent = 'بيفتح...'; const m = await signIn(b.dataset.as, SEED_PIN); if (m) toast(m); });
-  document.addEventListener('change', async e => { if (e.target.id === 'as') { const c = e.target.value; e.target.blur(); const m = await signIn(c, SEED_PIN); if (m) toast(m); scrollTo(0, 0); } });
+  document.addEventListener('click', async e => { const b = e.target.closest('[data-as]'); if (!b) return; e.preventDefault(); b.disabled = true; b.querySelector('span').textContent = 'بيفتح...'; const m = await signIn('emp' + b.dataset.as, SEED_PIN); if (m) toast(m); });
+  document.addEventListener('change', async e => { if (e.target.id === 'as') { const c = e.target.value; e.target.blur(); const m = await signIn('emp' + c, SEED_PIN); if (m) toast(m); scrollTo(0, 0); } });
   return {
     rpc, ready,
     bar: () => `<div class="demo"><span>نسخة تجربة، كل الأسماء والأرقام فيها وهمية</span><label for="as">افتح بحساب</label><select id="as">${P.map(([c, n, t]) => `<option value="${c}" ${+c === ME.code ? 'selected' : ''}>${n}، ${t.split(':')[0]}</option>`).join('')}${P.some(p => +p[0] === ME.code) ? '' : `<option selected>${esc(ME.n)}</option>`}</select></div>`,

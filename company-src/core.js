@@ -23,7 +23,7 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 const ST = { pending: ['مستني', 'w'], ok: ['موافق عليه', 'g'], no: ['مرفوض', 'b'], cancel: ['ملغي', 'm'], open: ['مفتوح', 'w'], done: ['تم', 'g'], new: ['جديد', 'w'], sent: ['في الطريق', 'c'], paid: ['اتصرف', 'g'], closed: ['مقفول', 'c'], void: ['ملغي', 'b'] };
 const pill = (st, txt) => `<span class="pill ${(ST[st] || ['', 'm'])[1]}">${txt || (ST[st] || [st])[0]}</span>`;
 
-const ERR = { bad_pin: 'الكود أو الرقم السري غلط.', too_many: 'محاولات كتير غلط. استنى 10 دقايق وجرّب تاني.', forbidden: 'معندكش صلاحية للخطوة دي.', self_lock: 'مينفعش تغيّر صلاحيتك أو توقف نفسك.', bad_name: 'اكتب الاسم.', bad_new: 'الرقم السري لازم يكون من 4 لـ 8 أرقام.', need_branch: 'اختار الفرع.', code_taken: 'الكود ده مستخدم لموظف تاني.', bad_data: 'فيه خانة ناقصة أو رقم مش مظبوط.', overlap: 'عندك إجازة تانية في نفس الأيام.', own_request: 'مينفعش توافق على طلبك إنت.', already: 'الطلب ده اتعمل قبل كده.', month_open: 'الشهر لسه مخلصش. المرتبات تتقفل من أول يوم في الشهر اللي بعده.', month_closed: 'مرتبات الشهر ده مقفولة.', has_payments: 'فيه فلوس اتصرفت عليه، الغي الصرف الأول.', has_stock: 'الصنف ده لسه ليه رصيد في المخزن.', no_stock: 'الرصيد مش مكفي', too_much: 'الرقم أكبر من المتاح.', bad_sup: 'اختار المورد.', bad_item: 'فيه صنف مش موجود.', already_in: 'إنت مسجل حضور بالفعل.', not_in: 'مفيش حضور مسجل عشان تعمل انصراف.', need_location: 'لازم تسمح للموقع عشان تسجل من الفرع.' };
+const ERR = { bad_pin: 'اليوزر أو الباسورد غلط، أو اليوزر موقوف.', too_many: 'اليوزر ده اتقفل 10 دقايق عشان الباسورد اتكتب غلط كتير. باقي الموظفين يقدروا يدخلوا عادي.', bad_login: 'اليوزر من 3 حروف أو أكتر، إنجليزي وأرقام من غير مسافات.', login_taken: 'اليوزر ده مستخدم لموظف تاني. اختار غيره.', forbidden: 'معندكش صلاحية للخطوة دي.', self_lock: 'مينفعش تغيّر صلاحيتك أو توقف نفسك.', bad_name: 'اكتب الاسم.', bad_new: 'الباسورد 6 حروف أو أرقام على الأقل، إنجليزي ومن غير مسافات.', need_branch: 'اختار الفرع.', code_taken: 'الكود ده مستخدم لموظف تاني.', bad_data: 'فيه خانة ناقصة أو رقم مش مظبوط.', overlap: 'عندك إجازة تانية في نفس الأيام.', own_request: 'مينفعش توافق على طلبك إنت.', already: 'الطلب ده اتعمل قبل كده.', month_open: 'الشهر لسه مخلصش. المرتبات تتقفل من أول يوم في الشهر اللي بعده.', month_closed: 'مرتبات الشهر ده مقفولة.', has_payments: 'فيه فلوس اتصرفت عليه، الغي الصرف الأول.', has_stock: 'الصنف ده لسه ليه رصيد في المخزن.', no_stock: 'الرصيد مش مكفي', too_much: 'الرقم أكبر من المتاح.', bad_sup: 'اختار المورد.', bad_item: 'فيه صنف مش موجود.', already_in: 'إنت مسجل حضور بالفعل.', not_in: 'مفيش حضور مسجل عشان تعمل انصراف.', need_location: 'لازم تسمح للموقع عشان تسجل من الفرع.' };
 
 /* ---------- server ---------- */
 const CFG = window.SC_CONFIG || {}, DEMO = window.SC_DEMO || null;
@@ -74,7 +74,7 @@ function poll() {
   }, DEMO ? 60000 : 15000);
 }
 const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
-function ended() { stop(); toast('اتعمل خروج. ادخل تاني بالكود والرقم السري.'); }
+function ended() { stop(); toast('اتعمل خروج. ادخل تاني باليوزر والباسورد.'); }
 function stop() { TOKEN = null; ls.del('sc-token'); clearInterval(pollT); ME = null; D = fresh(); QC.clear(); REV = 0; closeModal(); render(); }
 
 /* ---------- lookups ---------- */
@@ -232,7 +232,7 @@ function form(title, fields, save, btn = 'حفظ') {
     if (f.t === 'check') return `<label class="ck"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> ${esc(f.txt)}</label>`;
     if (f.t === 'num') return `<input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(v)}" placeholder="${esc(f.ph)}">`;
     if (f.t === 'date' || f.t === 'time') return `<input id="${id}" type="${f.t}" value="${esc(v)}">`;
-    return `<input id="${id}" autocomplete="off" value="${esc(v)}" placeholder="${esc(f.ph)}" ${f.list ? `list="${id}-l"` : ''} ${f.im ? `inputmode="${f.im}"` : ''}>${f.list ? `<datalist id="${id}-l">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
+    return `<input id="${id}" autocomplete="off" ${f.ltr ? 'dir="ltr" autocapitalize="none" spellcheck="false"' : ''} value="${esc(v)}" placeholder="${esc(f.ph)}" ${f.list ? `list="${id}-l"` : ''} ${f.im ? `inputmode="${f.im}"` : ''}>${f.list ? `<datalist id="${id}-l">${f.list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
   };
   const m = modal(title, `<form>${fl.map(f => `<div class="fld ${f.half ? 'half' : ''}" data-k="${f.k}">${f.l ? `<label for="f-${f.k}">${esc(f.l)}${f.opt ? ' <i>اختياري</i>' : ''}</label>` : ''}${f.html || inp(f)}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</div>`).join('')}<p class="ferr" role="alert"></p><footer><button type="button" class="btn" data-x>رجوع</button><button class="btn p">${esc(btn)}</button></footer></form>`);
   const vals = () => { const o = {}; fl.forEach(f => { if (f.html) return; const el = $('#f-' + f.k, m); o[f.k] = f.t === 'check' ? el.checked : f.t === 'days' ? $$('input:checked', el).map(x => +x.value) : f.t === 'num' ? (el.value.trim() === '' ? null : +toLatin(el.value)) : el.value.trim(); }); return o; };
