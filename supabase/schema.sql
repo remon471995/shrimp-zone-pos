@@ -874,3 +874,9 @@ grant execute on function public.sz_signin(text, text, float8, float8, float8) t
 -- update 13: the PIN-only login is gone; run it after the page that asks for a username is live
 drop function if exists public.sz_login(text, float8, float8, float8);
 drop function if exists public.sz_locked();
+
+-- update 16 (the part that touches these tables; the functions, sz_pts included, are in 016_alerts_points_buying.sql because they use the company system's)
+-- the points rules live next to the other shared lists so the branches system reads them; sz_push still refuses to write them
+alter table public.sz_docs drop constraint if exists sz_docs_key_check;
+alter table public.sz_docs add constraint sz_docs_key_check check (key in ('settings','branches','areas','drivers','menu','off','points'));
+create index if not exists sz_orders_phone on public.sz_orders ((data->'cust'->>'phone'));

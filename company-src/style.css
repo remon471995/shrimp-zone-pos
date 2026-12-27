@@ -127,9 +127,6 @@ td.sc.on button,td.sc .on{background:#1d4a50}
 .ann{padding:9px 0;border-top:1px solid var(--line)}.ann h3{font-size:15px;font-weight:700}
 .ann .lnk{display:block;font-size:13px}
 blockquote{margin:10px 0 0;padding:8px 14px;background:#10272d;border-radius:8px}blockquote small{display:block}
-.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:16px}
-.gates b,.gates small{display:block}.gates .btn{margin-top:8px}
-.gates>*{background:var(--bg);border-radius:12px;padding:14px 16px}
 .appr{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
 .appr>:first-child{flex:1 1 260px}
 .appr p{margin:2px 0}
@@ -222,3 +219,5 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--coral);flex:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff;color:#000;padding:0}#side,#dock,.acts,.demo,.flt,.btn{display:none!important}#main{margin:0}.card,.lead,.kpi{background:#fff;color:#000;border:1px solid #bbb}small,th,.mut,.kpi span{color:#444}}
+.als{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-bottom:16px}.als .card{margin:0;display:flex;flex-direction:column}.als .acts{margin-top:auto;padding-top:8px}.al.seen{opacity:.62}
+@media(max-width:700px){.als{grid-template-columns:minmax(0,1fr)}}

@@ -306,7 +306,7 @@ async function rpc(fn, args) {
 }
 function netState(ok) { if (ok === NET_OK) return; NET_OK = ok; const b = $('#net'); if (b) b.classList.toggle('hide', ok); if (!ok) toast('مفيش اتصال بالسيرفر. التعديلات هتتبعت أول ما النت يرجع.'); }
 function snapshot() {
-  SYNCED = { orders: new Map(S.orders.map(o => [o.id, JSON.stringify(o)])), customers: new Map(S.customers.map(c => [c.phone, JSON.stringify(c)])), docs: new Map(DOCS.map(k => [k, JSON.stringify(S[k === 'menu' ? 'menu' : k])])), users: new Map(S.users.map(u => [u.id, JSON.stringify(u)])), shifts: new Map((S.shifts || []).map(x => [x.id, JSON.stringify(x)])) };
+  SYNCED = { orders: new Map(S.orders.map(o => [o.id, JSON.stringify(o)])), customers: new Map(S.customers.map(c => [c.phone, JSON.stringify(c)])), docs: new Map([...DOCS, 'points'].map(k => [k, JSON.stringify(S[k])])), users: new Map(S.users.map(u => [u.id, JSON.stringify(u)])), shifts: new Map((S.shifts || []).map(x => [x.id, JSON.stringify(x)])) };
 }
 function diff() {
   const p = {}, ord = S.orders.filter(o => SYNCED.orders.get(o.id) !== JSON.stringify(o));
@@ -680,7 +680,7 @@ function totalsHtml(o) {
   const c = calc(o);
   return `<div class="tot">
     <div class="row"><span>المجموع</span><b class="num">${money(c.sub)}</b></div>
-    ${c.disc ? `<div class="row" style="color:var(--ok)"><span>خصم ${o.disc.kind === 'pct' ? o.disc.val + '%' : ''} <span class="sm mut">(موافقة ${esc(user(o.disc.by).n)})</span></span><b class="num">− ${money(c.disc)}</b></div>` : ''}
+    ${c.disc ? `<div class="row" style="color:var(--ok)"><span>خصم ${o.disc.kind === 'pct' ? o.disc.val + '%' : ''} <span class="sm mut">(${o.disc.pts ? o.disc.pts + ' نقطة من رصيده' : 'موافقة ' + esc(user(o.disc.by).n)})</span></span><b class="num">− ${money(c.disc)}</b></div>` : ''}
     ${S.settings.vatIncluded && !o.noTax && !c.service && !c.tourism ? '' : `<div class="row sm mut"><span>قبل الضرايب</span><span class="num">${money(c.net)}</span></div>`}
     ${c.service ? `<div class="row"><span>خدمة ${S.settings.service}%</span><b class="num">${money(c.service)}</b></div>` : ''}
     ${o.noService ? `<div class="row sm" style="color:var(--ok)"><span>من غير خدمة (موافقة ${esc(user(o.noService.by).n)})</span><span></span></div>` : ''}
@@ -692,7 +692,7 @@ function totalsHtml(o) {
   </div>`;
 }
 function adjustButtons(o, after) {
-  return { html: `<div class="row w" style="margin-top:8px"><button class="btn sm" data-adj="disc">${o.disc ? 'تعديل الخصم' : 'خصم'}</button><button class="btn sm" data-adj="tax">${o.noTax ? 'رجّع الضرايب' : 'شيل الضرايب'}</button>${S.settings.service && S.settings.serviceOn[o.type] ? `<button class="btn sm" data-adj="svc">${o.noService ? 'رجّع الخدمة' : 'شيل الخدمة'}</button>` : ''}</div>`,
+  return { html: `<div class="row w" style="margin-top:8px"><button class="btn sm" data-adj="disc">${o.disc ? 'تعديل الخصم' : 'خصم'}</button><button class="btn sm" data-adj="tax">${o.noTax ? 'رجّع الضرايب' : 'شيل الضرايب'}</button>${S.settings.service && S.settings.serviceOn[o.type] ? `<button class="btn sm" data-adj="svc">${o.noService ? 'رجّع الخدمة' : 'شيل الخدمة'}</button>` : ''}${pointsOn() ? `<button class="btn sm" data-adj="pts">${o.disc && o.disc.pts ? 'شيل خصم النقاط' : 'استخدم النقاط'}</button>` : ''}</div>`,
     bind(root) {
       root.querySelectorAll('[data-adj]').forEach(b => b.onclick = () => {
         if (b.dataset.adj === 'tax') {
@@ -701,9 +701,32 @@ function adjustButtons(o, after) {
         } else if (b.dataset.adj === 'svc') {
           if (o.noService) { o.noService = null; after(); return; }
           needSup('شيل الخدمة', sup => { o.noService = { by: sup.id, at: now() }; o._approvals = (o._approvals || []).concat([['شيل الخدمة', sup.id, '']]); after(); });
-        } else discountDialog(o, after);
+        } else if (b.dataset.adj === 'pts') pointsDialog(o, after);
+        else discountDialog(o, after);
       });
     } };
+}
+/* customer points: rules and balances live on the server (company system > نقاط العملاء); a customer's own points need no supervisor */
+const pointsOn = () => ONLINE && S.points && S.points.on;
+const phoneOf = o => normPhone(o.cust ? o.cust.phone : o.phone || '');
+const ptsStale = d => !!(d.disc && d.disc.pts && d.disc.ph !== phoneOf(d));
+async function pointsDialog(o, after) {
+  if (o.disc && o.disc.pts) { o.disc = null; return after(); }
+  if (o.disc) return toast('الفاتورة عليها خصم. النقاط مش بتتجمع مع خصم تاني.');
+  const ph = phoneOf(o); if (!/^01[0125]\d{8}$/.test(ph)) return toast('اكتب موبايل العميل الأول.');
+  let r; try { r = await rpc('sz_pts', { p_token: TOKEN, p_phone: ph }); } catch (e) { return e.code === 'no_session' ? sessionEnded() : toast('مفيش اتصال بالسيرفر. جرّب تاني.'); }
+  if (!r.on) return toast('نظام النقاط موقوف.');
+  if (r.bal < r.min) return toast(`العميل معاه ${Math.max(0, r.bal)} نقطة. لازم يوصل ${r.min} عشان يستخدمهم.`);
+  const max = Math.min(r.bal, Math.floor(calc(o).sub / r.val + 1e-6)); if (max < 1) return toast('الفاتورة صغيرة على استخدام النقاط.');
+  modal(`<h2>نقاط العميل <button class="btn sm" data-x>✕</button></h2>
+    <p>معاه <b class="num">${r.bal}</b> نقطة بـ <b class="num">${money(r.bal * r.val)}</b> ج.</p>
+    <label>هيستخدم كام نقطة (لحد ${max})</label><input id="ptn" type="text" inputmode="numeric" value="${max}"><p class="sm" id="ptv"></p>
+    <div class="row" style="margin-top:12px"><button class="btn p grow" id="ptk">اخصم من الفاتورة</button></div>`, m => {
+    const n = () => Math.floor(+toLatin($('#ptn', m).value)), show = () => { $('#ptv', m).textContent = n() > 0 ? 'خصم ' + money(n() * r.val) + ' ج' : ''; };
+    $('#ptn', m).oninput = show; show();
+    $('#ptk', m).onclick = () => { const k = n(); if (!(k >= 1 && k <= max)) return toast('اكتب رقم من 1 لحد ' + max + '.'); if (o.disc) { close(); return toast('الفاتورة عليها خصم. النقاط مش بتتجمع مع خصم تاني.'); }
+      o.disc = { kind: 'amt', val: Math.round(k * r.val * 100) / 100, reason: 'نقاط العميل (' + k + ')', by: ME.id, at: now(), pts: k, ph }; close(); after(); };
+  });
 }
 function discountDialog(o, after) {
   modal(`<h2>خصم على الفاتورة <button class="btn sm" data-x>✕</button></h2>
@@ -724,7 +747,7 @@ function discountDialog(o, after) {
     };
   });
 }
-function flushApprovals(o) { (o._approvals || []).forEach(([a, by, d]) => audit(a, o, d + ' · طلب ' + ME.n, user(by))); delete o._approvals; }
+function flushApprovals(o) { if (o.disc && o.disc.pts && !o.disc.log) { o.disc.log = 1; audit('استخدام نقاط', o, o.disc.pts + ' نقطة = ' + money(o.disc.val) + ' ج'); } (o._approvals || []).forEach(([a, by, d]) => audit(a, o, d + ' · طلب ' + ME.n, user(by))); delete o._approvals; }
 
 /* ---------- call center ---------- */
 let CD = null;
@@ -811,6 +834,7 @@ function vCall(m) {
     if (d.type === 'delivery' && (!d.area || d.addr.trim().length < 5)) return toast('اختار المنطقة واكتب العنوان.');
     if (!d.branch) return toast('اختار الفرع.');
     if (!d.lines.length) return toast('الأوردر فاضي.');
+    if (ptsStale(d)) { d.disc = null; upd(); return toast('رقم الموبايل اتغيّر، فخصم النقاط اتشال. راجع الإجمالي وابعت تاني.'); }
     const offL = d.lines.filter(l => isOff(d.branch, l.id)); if (offL.length) return toast('في أصناف واقفة في الفرع ده: ' + offL.map(l => l.n).join('، '));
     const hold = d.type === 'delivery' && isNewCustomer(p);
     let c = cust(p);
@@ -1340,6 +1364,7 @@ function vPos(m) {
   const make = () => {
     if (!d.lines.length) { toast('الفاتورة فاضية.'); return null; }
     if (d.type === 'dine' && !d.table) { toast('اكتب رقم الترابيزة.'); return null; }
+    if (ptsStale(d)) { d.disc = null; upd(); toast('رقم الموبايل اتغيّر، فخصم النقاط اتشال. راجع الإجمالي.'); return null; }
     const offL = d.lines.filter(l => isOff(d.branch, l.id)); if (offL.length) { toast('أصناف واقفة: ' + offL.map(l => l.n).join('، ')); return null; }
     const ot = d.type === 'dine' && openTable(d.branch, d.table); merged = !!ot;
     if (ot) { if (d.disc || d.noTax || d.noService) { toast('ترابيزة ' + d.table + ' مفتوحة. الخصم يتعمل من حسابها في "الترابيزات".'); return null; } if ((d.notes || '').trim()) ot.notes = [ot.notes, d.notes.trim()].filter(Boolean).join(' · '); addLinesTo(ot, d.lines); PD = null; toast('اتضاف على حساب ترابيزة ' + ot.table + ' (#' + (ot.no || '…') + ')'); return ot; }
