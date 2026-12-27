@@ -7,7 +7,7 @@ const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`create role anon nologin; create role authenticated nologin; create schema extensions;`);
 await db.exec(fs.readFileSync('schema.sql', 'utf8'));
 await db.exec(fs.readFileSync('seed.sql', 'utf8'));
-for (const f of ['010_company', '014_company_username', '015_drop_company_code_login', '016_alerts_points_buying']) await db.exec(fs.readFileSync(f + '.sql', 'utf8'));
+for (const f of ['010_company', '014_company_username', '015_drop_company_code_login', '016_alerts_points_buying', '017_calc_exempt_bills']) await db.exec(fs.readFileSync(f + '.sql', 'utf8'));
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 let q = Promise.resolve();
 http.createServer((req, res) => {
